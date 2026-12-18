@@ -1,0 +1,957 @@
+{
+  "components" : {
+    "schemas" : {
+      "AccountPageResponse" : {
+        "properties" : {
+          "accounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AccountSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "AccountResponse" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "age" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "annualIncome" : {
+            "type" : "number"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "countryName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "currentYearTarget" : {
+            "type" : "number"
+          },
+          "dateOfBirth" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "investmentFocus" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FocusIndustry"
+            },
+            "type" : "array"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "profession" : {
+            "$ref" : "#/components/schemas/Named"
+          },
+          "retirementTargetAmount" : {
+            "type" : "number"
+          },
+          "retirementTargetYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "riskCapacity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "riskTolerance" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "stateCode" : {
+            "type" : "string"
+          },
+          "stateName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AccountSummaryResponse" : {
+        "properties" : {
+          "countryCode" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AdminLoginRequest" : {
+        "properties" : {
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "username" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password", "username" ],
+        "type" : "object"
+      },
+      "CountryOption" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "states" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StateOption"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "FocusIndustry" : {
+        "properties" : {
+          "industryId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "industryName" : {
+            "type" : "string"
+          },
+          "sectorName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "IndustryOption" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "IndustryRequest" : {
+        "properties" : {
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sectorId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name", "sectorId" ],
+        "type" : "object"
+      },
+      "IndustryResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sectorName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LoginRequest" : {
+        "properties" : {
+          "email" : {
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "Named" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ProfessionOption" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ProfessionRequest" : {
+        "properties" : {
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "ProfessionResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "RefreshRequest" : {
+        "properties" : {
+          "refreshToken" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "refreshToken" ],
+        "type" : "object"
+      },
+      "RegistrationOptionsResponse" : {
+        "properties" : {
+          "countries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CountryOption"
+            },
+            "type" : "array"
+          },
+          "professions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProfessionOption"
+            },
+            "type" : "array"
+          },
+          "sectors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SectorOption"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "RegistrationRequest" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "annualIncome" : {
+            "maximum" : 1000000000000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "city" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "countryCode" : {
+            "maxLength" : 5,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "currentYearTarget" : {
+            "maximum" : 1000000000000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "dateOfBirth" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^\\p{L}[\\p{L} '.-]*$",
+            "type" : "string"
+          },
+          "industryIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 30,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "lastName" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^\\p{L}[\\p{L} '.-]*$",
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 8,
+            "pattern" : "^(?=.*\\p{L})(?=.*\\d).+$",
+            "type" : "string"
+          },
+          "professionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "retirementTargetAmount" : {
+            "maximum" : 1000000000000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "retirementTargetYear" : {
+            "format" : "int32",
+            "maximum" : 2300,
+            "minimum" : 1900,
+            "type" : "integer"
+          },
+          "riskCapacity" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "riskTolerance" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "stateCode" : {
+            "maxLength" : 10,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "countryCode", "dateOfBirth", "email", "firstName", "industryIds", "lastName", "password" ],
+        "type" : "object"
+      },
+      "SectorOption" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "industries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/IndustryOption"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StateOption" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TokenResponse" : {
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
+          },
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "expiresInSeconds" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "refreshToken" : {
+            "type" : "string"
+          },
+          "role" : {
+            "enum" : [ "USER", "ADMIN" ],
+            "type" : "string"
+          },
+          "tokenType" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Registration, sign in, tokens and admin of Folio Pro. A sign in gives a short-lived access token (send it as \"Authorization: Bearer ...\") and a refresh token. The admin account is a development placeholder (see application.yml).",
+    "title" : "Folio Accounts API",
+    "version" : "v1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/v1/accounts/me" : {
+      "get" : {
+        "description" : "Needs an access token. Only the owner's own account can be read.",
+        "operationId" : "getMyAccount",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get my account",
+        "tags" : [ "Accounts" ]
+      }
+    },
+    "/api/v1/admin/accounts" : {
+      "get" : {
+        "description" : "Names, email, country and status only: no income, address or targets.",
+        "operationId" : "listAccounts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List accounts, newest first",
+        "tags" : [ "Admin accounts" ]
+      }
+    },
+    "/api/v1/admin/industries" : {
+      "get" : {
+        "operationId" : "listIndustries",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/IndustryResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List all industries, including hidden ones",
+        "tags" : [ "Admin industries" ]
+      },
+      "post" : {
+        "description" : "404 for an unknown sector; 400 for a duplicate.",
+        "operationId" : "createIndustry",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IndustryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IndustryResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add an industry to a sector",
+        "tags" : [ "Admin industries" ]
+      }
+    },
+    "/api/v1/admin/industries/{industryId}" : {
+      "put" : {
+        "description" : "The sector cannot be changed. Accounts that chose a hidden industry keep it.",
+        "operationId" : "replaceIndustry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "industryId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IndustryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IndustryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rename, hide or show an industry",
+        "tags" : [ "Admin industries" ]
+      }
+    },
+    "/api/v1/admin/professions" : {
+      "get" : {
+        "operationId" : "listProfessions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProfessionResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List all professions, including hidden ones",
+        "tags" : [ "Admin professions" ]
+      },
+      "post" : {
+        "description" : "400 when the name already exists.",
+        "operationId" : "createProfession",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfessionResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a profession",
+        "tags" : [ "Admin professions" ]
+      }
+    },
+    "/api/v1/admin/professions/{professionId}" : {
+      "put" : {
+        "description" : "Accounts that chose a hidden profession keep it. 404 for an unknown id.",
+        "operationId" : "replaceProfession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "professionId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfessionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rename, reorder, hide or show a profession",
+        "tags" : [ "Admin professions" ]
+      }
+    },
+    "/api/v1/auth/admin/login" : {
+      "post" : {
+        "description" : "Development placeholder: the name and password come from configuration. The token has role ADMIN and no refresh token.",
+        "operationId" : "loginAdmin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sign in as the admin",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/v1/auth/jwks" : {
+      "get" : {
+        "description" : "A JWK Set (RS256). The other Folio services load it to check tokens.",
+        "operationId" : "getPublicKeys",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the public key that checks access tokens",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/v1/auth/login" : {
+      "post" : {
+        "description" : "401 for a wrong email or password (the answer never says which); 429 after too many wrong passwords, with Retry-After in seconds.",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sign in with email and password",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "description" : "Ends the sign in of the refresh token. Always 204.",
+        "operationId" : "logout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Sign out",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "description" : "The old refresh token stops working. 401 when it is unknown, used, ended or expired.",
+        "operationId" : "refresh",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Swap a refresh token for a new access token and refresh token",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/v1/registration" : {
+      "post" : {
+        "description" : "No sign in needed. 201 with the saved account (no password); 400 with the field messages in details; 409 when the email already has an account. Sign in afterwards.",
+        "operationId" : "registerAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegistrationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Register a new account",
+        "tags" : [ "Registration" ]
+      }
+    },
+    "/api/v1/registration/options" : {
+      "get" : {
+        "description" : "Professions, countries with their states, and investment sectors with their industries. Hidden entries are left out. No sign in needed.",
+        "operationId" : "getOptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RegistrationOptionsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the lists of the registration form",
+        "tags" : [ "Registration" ]
+      }
+    }
+  },
+  "tags" : [ {
+    "description" : "Creating a new account",
+    "name" : "Registration"
+  }, {
+    "description" : "The industries of the investment focus list. Needs an admin token.",
+    "name" : "Admin industries"
+  }, {
+    "description" : "The signed-in person's own account",
+    "name" : "Accounts"
+  }, {
+    "description" : "Sign in, renew a sign in, sign out, and the key that checks tokens",
+    "name" : "Auth"
+  }, {
+    "description" : "Who has registered. Needs an admin token.",
+    "name" : "Admin accounts"
+  }, {
+    "description" : "The professions of the registration form. Needs an admin token.",
+    "name" : "Admin professions"
+  } ]
+}

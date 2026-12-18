@@ -1,0 +1,50 @@
+# Plan and progress
+
+Tick a box when the task is done and tested; add new tasks as they appear.
+
+## Decisions
+
+- Own repository and service (`folio-accounts-api`, port 8083); tables in schema `accounts` of the shared `folio_pro` database.
+- Real sign in: email and password, BCrypt, RS256 access tokens, rotating refresh tokens.
+- Admin is `admin` / `admin` from configuration until real admin accounts exist.
+- One person, one account: only that person sees their data (US and India both). Needs phase 3.
+- Risk profile is optional; at least one investment focus is required.
+
+## Phase 1: the service
+
+- [x] Repository from the shared standards (rules, skills, docs checks, CI)
+- [x] Schema and starter lists (professions, countries, US and India states, sectors and industries)
+- [x] Registration endpoint with validation and the options endpoint
+- [x] Sign in, refresh, sign out, attempt limit, admin sign in, public key
+- [x] Admin endpoints: professions, industries, account list
+- [x] Tests (33) and coverage gate (90%)
+- [x] Docs, OpenAPI snapshot, Postman collection
+- [ ] Publish the repository to GitHub and turn on its CI
+- [ ] Docker and Kubernetes deploy (`scripts/deploy-local-k8s.sh`, ingress, CI deploy job)
+- [ ] Dashboard panel for `accounts.logins` and `accounts.registrations` (in the observability repo)
+
+## Phase 2: the web app
+
+- [ ] Proxy and nginx entries for `/api/v1/auth`, `/api/v1/registration`, `/api/v1/accounts`, `/api/v1/admin`
+- [ ] Registration page (new design, all sections)
+- [ ] Real sign in page, token storage, guard for signed-in pages
+- [ ] Run the whole flow in a browser against the running service
+
+## Phase 3: separate each person's data (waiting for phases 1 and 2 to work end to end)
+
+- [ ] folio-portfolio-api and folio-market-feed-svc check tokens (public key from `/api/v1/auth/jwks`)
+- [ ] Filter every endpoint by the signed-in account instead of the fixed user 1
+- [ ] Move the existing user 1 data to the first account
+- [ ] Attach the token to every web call; handle expiry with a refresh
+
+## Phase 4: move the admin work here
+
+- [ ] List every admin endpoint of the other services and agree the order
+- [ ] Move prompt editing and the admin actions; point the Admin page at this service
+- [ ] Real admin accounts instead of the placeholder
+
+## Later
+
+- [ ] Profile page: show and edit the saved details
+- [ ] Change password, forgot password, email check
+- [ ] iOS sign in

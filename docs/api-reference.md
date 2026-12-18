@@ -1,0 +1,50 @@
+# API reference
+
+Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
+
+**Folio Accounts API** (v1). 15 endpoints. `*` marks a required parameter.
+
+## Accounts
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/accounts/me` | Get my account |  |  | 200 |
+
+## Admin accounts
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/accounts` | List accounts, newest first | page (query), size (query) |  | 200 |
+
+## Admin industries
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/industries` | List all industries, including hidden ones |  |  | 200 |
+| POST | `/api/v1/admin/industries` | Add an industry to a sector |  | IndustryRequest | 201 |
+| PUT | `/api/v1/admin/industries/{industryId}` | Rename, hide or show an industry | industryId* (path) | IndustryRequest | 200 |
+
+## Admin professions
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/professions` | List all professions, including hidden ones |  |  | 200 |
+| POST | `/api/v1/admin/professions` | Add a profession |  | ProfessionRequest | 201 |
+| PUT | `/api/v1/admin/professions/{professionId}` | Rename, reorder, hide or show a profession | professionId* (path) | ProfessionRequest | 200 |
+
+## Auth
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/auth/admin/login` | Sign in as the admin |  | AdminLoginRequest | 200 |
+| GET | `/api/v1/auth/jwks` | Get the public key that checks access tokens |  |  | 200 |
+| POST | `/api/v1/auth/login` | Sign in with email and password |  | LoginRequest | 200 |
+| POST | `/api/v1/auth/logout` | Sign out |  | RefreshRequest | 204 |
+| POST | `/api/v1/auth/refresh` | Swap a refresh token for a new access token and refresh token |  | RefreshRequest | 200 |
+
+## Registration
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/registration` | Register a new account |  | RegistrationRequest | 201 |
+| GET | `/api/v1/registration/options` | Get the lists of the registration form |  |  | 200 |

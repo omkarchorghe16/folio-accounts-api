@@ -1,0 +1,9 @@
+.git
+.idea
+target
+.env
+.env.*
+application-secrets.yml
+application-secrets.yaml
+application-k8s.env
+*.dump

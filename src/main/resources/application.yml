@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: folio-accounts-api
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/folio_pro}
+    username: ${POSTGRES_USER:folio_pro}
+    password: ${POSTGRES_PASSWORD:admin}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      # Every table of this service lives in its own schema of the shared folio_pro database.
+      hibernate.default_schema: accounts
+  flyway:
+    enabled: true
+    schemas: accounts
+    default-schema: accounts
+    create-schemas: true
+  jackson:
+    default-property-inclusion: non_null
+server:
+  port: ${SERVER_PORT:8083}
+app:
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
+  auth:
+    issuer: folio-accounts-api
+    access-token-minutes: ${AUTH_ACCESS_TOKEN_MINUTES:15}
+    refresh-token-days: ${AUTH_REFRESH_TOKEN_DAYS:30}
+    # Wrong passwords allowed per email (or the admin name) before sign in is refused for lock-minutes.
+    max-failed-attempts: 5
+    lock-minutes: 15
+    # Admin sign in until real admin accounts exist. The defaults are for local development only.
+    admin-username: ${ADMIN_USERNAME:admin}
+    admin-password: ${ADMIN_PASSWORD:admin}
+    # PEM text of the RSA key pair that signs tokens; other services check tokens with the public key (/api/v1/auth/jwks).
+    private-key-pem: ${AUTH_PRIVATE_KEY_PEM:}
+    public-key-pem: ${AUTH_PUBLIC_KEY_PEM:}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+logging:
+  pattern:
+    # requestId groups the lines of one request.
+    level: "%5p [%X{requestId:-}]"
+  level:
+    com.foliopro.accounts: ${APP_LOG_LEVEL:INFO}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    distribution:
+      slo:
+        http.server.requests: 100ms,250ms,500ms,1s,2500ms,5s,10s

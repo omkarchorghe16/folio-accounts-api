@@ -1,0 +1,89 @@
+package com.foliopro.accounts.auth;
+
+import com.foliopro.accounts.common.exception.InvalidTokenException;
+import org.junit.jupiter.api.Test;
+
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Base64;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class TokenServiceTest {
+    private static final Instant NOW = Instant.parse("2026-12-18T10:00:00Z");
+
+    private static AuthProperties properties(String privatePem, String publicPem) {
+        return new AuthProperties("folio-accounts-api", 15, 30, 5, 15, "admin", "admin", privatePem, publicPem);
+    }
+
+    private static TokenService service(Instant at) {
+        return new TokenService(properties("", ""), Clock.fixed(at, ZoneOffset.UTC));
+    }
+
+    @Test
+    void aTokenCarriesTheAccountAndRoleAndExpires() {
+        TokenService tokens = service(NOW);
+        String token = tokens.createAccessToken(new AuthenticatedUser(42L, Role.USER));
+
+        assertThat(tokens.readAccessToken(token)).isEqualTo(new AuthenticatedUser(42L, Role.USER));
+        TokenService later = new TokenService(properties("", ""), Clock.fixed(NOW.plus(Duration.ofMinutes(16)),
+                ZoneOffset.UTC));
+        assertThatThrownBy(() -> later.readAccessToken(token)).isInstanceOf(InvalidTokenException.class);
+    }
+
+    @Test
+    void anAdminTokenHasNoAccount() {
+        TokenService tokens = service(NOW);
+
+        AuthenticatedUser admin = tokens.readAccessToken(
+                tokens.createAccessToken(new AuthenticatedUser(null, Role.ADMIN)));
+
+        assertThat(admin.accountId()).isNull();
+        assertThat(admin.role()).isEqualTo(Role.ADMIN);
+    }
+
+    @Test
+    void aChangedTokenAndATokenFromAnotherKeyAreRefused() {
+        TokenService tokens = service(NOW);
+        TokenService other = service(NOW);
+        String token = tokens.createAccessToken(new AuthenticatedUser(1L, Role.USER));
+        String[] parts = token.split("\\.");
+        String promoted = parts[0] + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(
+                "{\"sub\":\"1\",\"role\":\"ADMIN\",\"iss\":\"folio-accounts-api\",\"exp\":9999999999}".getBytes())
+                + "." + parts[2];
+
+        assertThatThrownBy(() -> tokens.readAccessToken(promoted)).isInstanceOf(InvalidTokenException.class);
+        assertThatThrownBy(() -> other.readAccessToken(token)).isInstanceOf(InvalidTokenException.class);
+        assertThatThrownBy(() -> tokens.readAccessToken("not a token")).isInstanceOf(InvalidTokenException.class);
+        assertThatThrownBy(() -> tokens.readAccessToken("")).isInstanceOf(InvalidTokenException.class);
+    }
+
+    @Test
+    void aConfiguredKeyPairSurvivesARestart() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        KeyPair pair = generator.generateKeyPair();
+        String privatePem = "-----BEGIN PRIVATE KEY-----\n"
+                + Base64.getEncoder().encodeToString(pair.getPrivate().getEncoded()) + "\n-----END PRIVATE KEY-----";
+        String publicPem = "-----BEGIN PUBLIC KEY-----\n"
+                + Base64.getEncoder().encodeToString(pair.getPublic().getEncoded()) + "\n-----END PUBLIC KEY-----";
+        Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
+
+        String token = new TokenService(properties(privatePem, publicPem), clock)
+                .createAccessToken(new AuthenticatedUser(7L, Role.USER));
+
+        assertThat(new TokenService(properties(privatePem.replace("\n", "\\n"), publicPem), clock)
+                .readAccessToken(token).accountId()).isEqualTo(7L);
+    }
+
+    @Test
+    void anUnreadableKeyStopsTheService() {
+        assertThatThrownBy(() -> new TokenService(properties("not a key", "not a key"), Clock.systemUTC()))
+                .isInstanceOf(IllegalStateException.class);
+    }
+}

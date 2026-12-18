@@ -1,0 +1,24 @@
+# The database is the shared folio_pro PostgreSQL (also used by the other services) running on the Mac host.
+# Compose runs only this API.
+services:
+  folio-accounts-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: folio-accounts-api:local
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8083:8083"
+    environment:
+      SERVER_PORT: 8083
+      POSTGRES_URL: jdbc:postgresql://host.docker.internal:${POSTGRES_HOST_PORT:-5432}/${POSTGRES_DB:-folio_pro}
+      POSTGRES_USER: ${POSTGRES_USER:-folio_pro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:4200}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      AUTH_PRIVATE_KEY_PEM: ${AUTH_PRIVATE_KEY_PEM:-}
+      AUTH_PUBLIC_KEY_PEM: ${AUTH_PUBLIC_KEY_PEM:-}
+      APP_LOG_LEVEL: ${APP_LOG_LEVEL:-INFO}

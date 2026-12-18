@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: folio-accounts-api
+  namespace: dev
+spec:
+  replicas: 1
+  # Stop the old pod before starting the new one: it frees its database connections. The API is
+  # unavailable until the new pod is ready. rollingUpdate: null clears the default on an existing Deployment.
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  selector:
+    matchLabels:
+      app: folio-accounts-api
+  template:
+    metadata:
+      labels:
+        app: folio-accounts-api
+    spec:
+      containers:
+        - name: app
+          image: folio-accounts-api:REPLACE_WITH_LOCAL_TAG
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8083
+          env:
+            - name: SERVER_PORT
+              value: "8083"
+            # PostgreSQL on the Mac is shared (max 100 connections by default), so keep this service's pool small.
+            - name: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+              value: "5"
+          envFrom:
+            - secretRef:
+                name: folio-pro-secrets
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3

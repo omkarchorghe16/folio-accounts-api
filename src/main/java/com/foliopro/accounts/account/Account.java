@@ -1,0 +1,234 @@
+package com.foliopro.accounts.account;
+
+import com.foliopro.accounts.reference.InvestmentIndustry;
+import com.foliopro.accounts.reference.Profession;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/** One person's account: who they are, what they invest for, and how they sign in. */
+@Entity
+@Table(name = "accounts")
+public class Account {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "first_name", nullable = false, length = 60)
+    private String firstName;
+
+    @Column(name = "last_name", nullable = false, length = 60)
+    private String lastName;
+
+    @Column(nullable = false, length = 254)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false, length = 100)
+    private String passwordHash;
+
+    @Column(name = "date_of_birth", nullable = false)
+    private LocalDate dateOfBirth;
+
+    @Column(name = "country_code", nullable = false, length = 5)
+    private String countryCode;
+
+    @Column(name = "state_code", length = 10)
+    private String stateCode;
+
+    @Column(length = 80)
+    private String city;
+
+    @Column(length = 200)
+    private String address;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "profession_id")
+    private Profession profession;
+
+    @Column(name = "annual_income", precision = 15, scale = 2)
+    private BigDecimal annualIncome;
+
+    @Column(name = "risk_tolerance")
+    private Integer riskTolerance;
+
+    @Column(name = "risk_capacity")
+    private Integer riskCapacity;
+
+    @Column(name = "retirement_target_amount", precision = 15, scale = 2)
+    private BigDecimal retirementTargetAmount;
+
+    @Column(name = "retirement_target_year")
+    private Integer retirementTargetYear;
+
+    @Column(name = "current_year_target", precision = 15, scale = 2)
+    private BigDecimal currentYearTarget;
+
+    @Column(nullable = false, length = 12)
+    private String status = "ACTIVE";
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "account_investment_focus",
+            joinColumns = @JoinColumn(name = "account_id"),
+            inverseJoinColumns = @JoinColumn(name = "industry_id"))
+    private Set<InvestmentIndustry> investmentFocus = new LinkedHashSet<>();
+
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    protected Account() {
+    }
+
+    public Account(String firstName, String lastName, String email, String passwordHash, LocalDate dateOfBirth,
+            String countryCode, Instant now) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.dateOfBirth = dateOfBirth;
+        this.countryCode = countryCode;
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public String getCountryCode() {
+        return countryCode;
+    }
+
+    public String getStateCode() {
+        return stateCode;
+    }
+
+    public void setStateCode(String stateCode) {
+        this.stateCode = stateCode;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public Profession getProfession() {
+        return profession;
+    }
+
+    public void setProfession(Profession profession) {
+        this.profession = profession;
+    }
+
+    public BigDecimal getAnnualIncome() {
+        return annualIncome;
+    }
+
+    public void setAnnualIncome(BigDecimal annualIncome) {
+        this.annualIncome = annualIncome;
+    }
+
+    public Integer getRiskTolerance() {
+        return riskTolerance;
+    }
+
+    public void setRiskTolerance(Integer riskTolerance) {
+        this.riskTolerance = riskTolerance;
+    }
+
+    public Integer getRiskCapacity() {
+        return riskCapacity;
+    }
+
+    public void setRiskCapacity(Integer riskCapacity) {
+        this.riskCapacity = riskCapacity;
+    }
+
+    public BigDecimal getRetirementTargetAmount() {
+        return retirementTargetAmount;
+    }
+
+    public void setRetirementTargetAmount(BigDecimal retirementTargetAmount) {
+        this.retirementTargetAmount = retirementTargetAmount;
+    }
+
+    public Integer getRetirementTargetYear() {
+        return retirementTargetYear;
+    }
+
+    public void setRetirementTargetYear(Integer retirementTargetYear) {
+        this.retirementTargetYear = retirementTargetYear;
+    }
+
+    public BigDecimal getCurrentYearTarget() {
+        return currentYearTarget;
+    }
+
+    public void setCurrentYearTarget(BigDecimal currentYearTarget) {
+        this.currentYearTarget = currentYearTarget;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public Set<InvestmentIndustry> getInvestmentFocus() {
+        return investmentFocus;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+}
