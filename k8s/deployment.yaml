@@ -31,6 +31,10 @@ spec:
             # PostgreSQL on the Mac is shared (max 100 connections by default), so keep this service's pool small.
             - name: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
               value: "5"
+            # Where people open the web app on this cluster: the links in emails start with it. Emails are written to the
+            # log (MAIL_MODE=log) until an SMTP server is set in folio-accounts-secrets (MAIL_MODE=smtp, SPRING_MAIL_*).
+            - name: APP_PUBLIC_URL
+              value: "http://localhost:8090"
           envFrom:
             - secretRef:
                 name: folio-accounts-secrets

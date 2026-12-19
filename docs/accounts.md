@@ -52,8 +52,8 @@ folio-market-feed-svc, so the two services do not read each other's tables.
 All under `/api/v1/accounts/me`, for the signed-in person (the admin has a profile too):
 
 - `GET` the account; `PUT` changes it. `PUT` takes the whole form (everything except email and password), follows the same
-  rules as registration (`AccountDetailsService`), and clears an optional value that is left out. The email cannot be
-  changed yet.
+  rules as registration (`AccountDetailsService`), and clears an optional value that is left out. The email is changed
+  with `POST /email` (below).
 - `POST /password` with the current and the new password: a wrong current password is a 400 on `currentPassword` (and
   counts toward the same 5-attempt limit); on success every other session of the account is ended.
 - `GET /sessions` lists the active sign-ins (`current` marks the one that asked); `DELETE /sessions/{id}` ends one
@@ -62,6 +62,22 @@ All under `/api/v1/accounts/me`, for the signed-in person (the admin has a profi
 
 Admin: `GET /api/v1/admin/activity?accountId=` (everyone's, or one account's), `GET /api/v1/admin/sessions` (the 200 most
 recently active), `DELETE /api/v1/admin/sessions/{id}`.
+
+## Forgot password and changing the email (table `account_tokens`)
+
+Both start from a one-time link sent by email (`mail/EmailSender`; in `log` mode the email is written to the service log).
+A token is 256 random bits; only its SHA-256 hash is stored, a link works once, and asking again closes the earlier link.
+
+- `POST /api/v1/auth/forgot-password {email}` always answers 202, whatever the address, so it cannot show who has an account.
+  An active person's account gets a link valid for 60 minutes; the admin account (its address is not a real mailbox; another
+  admin sets its password) and deleted accounts get nothing. More than 5 requests for one address in the lock window give 429.
+- `POST /api/v1/auth/reset-password {token, newPassword}` sets the password (same rules as a password change), uses the link
+  up, ends every sign-in of the account, lifts a sign-in lock and emails a notice. A bad, used or expired link is a 400 on `token`.
+- `POST /api/v1/accounts/me/email {newEmail, password}` (signed in) checks the password (a wrong one counts toward the password
+  limit), refuses the current or a taken address (400 on `newEmail`), emails a confirmation link to the NEW address (valid 24
+  hours) and a notice, with the new address partly hidden, to the old one. The address does not change yet.
+- `POST /api/v1/auth/confirm-email {token}` (no sign in: the link is the proof) makes the new address the account's, tells the
+  old address, and answers `{email}`. Other sign-ins stay; the next sign in uses the new address.
 
 ## Page access by role (tables `feature_flags`, `role_feature_access`)
 
@@ -100,7 +116,7 @@ web app's About page. `GET /api/v1/site` is open to everyone (no token; an empty
 
 Events: `LOGIN_SUCCESS`, `LOGIN_FAILED` (detail: unknown email, wrong password, not a person account), `LOGIN_BLOCKED`
 (too many wrong passwords), `LOGOUT`, `SESSION_ENDED` (by the person, from another device, or by an admin),
-`PASSWORD_CHANGED`, `PASSWORD_CHANGE_FAILED`, `PROFILE_UPDATED`. Each line has the account (empty when the email of a
+`PASSWORD_CHANGED`, `PASSWORD_CHANGE_FAILED`, `PROFILE_UPDATED`, `ACCOUNT_DELETED`, `PASSWORD_RESET_REQUESTED`, `PASSWORD_RESET`, `EMAIL_CHANGE_REQUESTED`, `EMAIL_CHANGED`. Each line has the account (empty when the email of a
 failed sign in is nobody's), the session, the time, the device address and the browser text. The email, password and
 tokens are never stored there. The address is the first `X-Forwarded-For` value or the connection's address; a caller can
 set that header, so it is for people to read and never decides anything. Lines are never deleted yet (see
@@ -108,6 +124,6 @@ set that header, so it is for people to read and never decides anything. Lines a
 
 ## Privacy
 
-Passwords, tokens, emails and request bodies are never logged; error logs name fields only. The admin account list shows
+Passwords, tokens, emails and request bodies are never logged (the one exception is `MAIL_MODE=log`, a development setting that writes whole emails, links included, to the log); error logs name fields only. The admin account list shows
 no income, address or targets. Metrics: `accounts.registrations` and `accounts.logins` (tag `outcome`), `accounts.activity` (tag `event`), plus the
 framework's request metrics at `/actuator/prometheus`.

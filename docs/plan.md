@@ -54,7 +54,9 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 
 - [x] Profile page and API: show and edit the saved details, change password (2026-12-19)
 - [x] Sessions (one per sign in, token carries its id) and the activity log of sign-ins, sign-outs and password changes; admin view (V3, 2026-12-19)
-- [ ] Forgot password, email check, email change (needs email sending)
+- [x] Forgot password and email change with emailed one-time links (V11, 2026-12-19). Emails go to the log until SMTP is configured
+- [ ] Email check at registration (the same links, not wired yet)
+- [ ] Set `MAIL_MODE=smtp` with a real provider (owner), then check a reset email arrives
 - [ ] Purge old `login_activity` lines and ended sessions (retention)
 - [ ] Trusted client address (`X-Forwarded-For` only from the proxy); keep the sign-in limiter across restarts
 - [ ] Notify by email on a new sign-in or password change; limit sessions per account; MFA

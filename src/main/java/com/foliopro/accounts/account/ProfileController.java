@@ -2,6 +2,8 @@ package com.foliopro.accounts.account;
 
 import com.foliopro.accounts.auth.AuthInterceptor;
 import com.foliopro.accounts.auth.AuthenticatedUser;
+import com.foliopro.accounts.recovery.EmailChangeRequest;
+import com.foliopro.accounts.recovery.EmailChangeService;
 import com.foliopro.accounts.session.ActivityEvent;
 import com.foliopro.accounts.session.ActivityPageResponse;
 import com.foliopro.accounts.session.ActivityRecorder;
@@ -43,9 +45,11 @@ public class ProfileController {
     private final ProfileService profileService;
     private final SessionService sessionService;
     private final ActivityRecorder activityRecorder;
+    private final EmailChangeService emailChangeService;
 
     public ProfileController(ProfileService profileService, SessionService sessionService,
-            ActivityRecorder activityRecorder) {
+            ActivityRecorder activityRecorder, EmailChangeService emailChangeService) {
+        this.emailChangeService = emailChangeService;
         this.profileService = profileService;
         this.sessionService = sessionService;
         this.activityRecorder = activityRecorder;
@@ -54,7 +58,7 @@ public class ProfileController {
     @PutMapping
     @Operation(summary = "Change my profile",
             description = "Send the whole form: an optional value left out is cleared. 400 with a message per field "
-                    + "when a rule is broken. The email cannot be changed.")
+                    + "when a rule is broken. The email is changed with POST /api/v1/accounts/me/email.")
     public AccountResponse updateMyProfile(
             @Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user,
             @Valid @RequestBody ProfileUpdateRequest request, HttpServletRequest http) {
@@ -70,6 +74,18 @@ public class ProfileController {
             @Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user,
             @Valid @RequestBody PasswordChangeRequest request, HttpServletRequest http) {
         profileService.changePassword(user.accountId(), user.sessionId(), request, ClientInfo.from(http));
+    }
+
+    @PostMapping("/email")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(summary = "Ask to change my email address",
+            description = "Needs the password (400 on the field password when it is wrong; 429 after too many wrong ones) "
+                    + "and a new address that is not used (400 on the field newEmail). A link goes to the NEW address and "
+                    + "the address changes only when it is opened (POST /api/v1/auth/confirm-email); the old address is told.")
+    public void requestEmailChange(
+            @Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user,
+            @Valid @RequestBody EmailChangeRequest request, HttpServletRequest http) {
+        emailChangeService.requestChange(user.accountId(), user.sessionId(), request, ClientInfo.from(http));
     }
 
     @DeleteMapping

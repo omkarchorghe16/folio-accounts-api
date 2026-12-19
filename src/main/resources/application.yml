@@ -37,6 +37,13 @@ app:
     # PEM text of the RSA key pair that signs tokens; other services check tokens with the public key (/api/v1/auth/jwks).
     private-key-pem: ${AUTH_PRIVATE_KEY_PEM:}
     public-key-pem: ${AUTH_PUBLIC_KEY_PEM:}
+  mail:
+    # "log" writes each email (reset and confirmation links included) to this service's log, for development. "smtp" sends
+    # it with the spring.mail.* settings (SPRING_MAIL_HOST, SPRING_MAIL_PORT, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD).
+    mode: ${MAIL_MODE:log}
+    from: ${MAIL_FROM:no-reply@folio-pro.local}
+    # Where people open the web app; the links in emails start with it.
+    public-url: ${APP_PUBLIC_URL:http://localhost:4200}
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

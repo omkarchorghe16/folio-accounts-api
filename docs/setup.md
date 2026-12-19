@@ -29,9 +29,15 @@ and smoke-tests readiness and the registration lists. There is no ingress: the U
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | admin, admin | the admin account's username and password, used only when the admin account is first created; change outside local use |
 | `AUTH_PRIVATE_KEY_PEM`, `AUTH_PUBLIC_KEY_PEM` | empty | RSA key pair (PKCS#8 and X.509 PEM) that signs tokens. Empty creates a key per start, so tokens stop working after a restart |
 | `AUTH_ACCESS_TOKEN_MINUTES`, `AUTH_REFRESH_TOKEN_DAYS` | 15, 30 | token lifetimes |
+| `MAIL_MODE` | `log` | `log` writes each email (a reset or confirmation link included) to the service log instead of sending it, for development; `smtp` sends it |
+| `MAIL_FROM` | no-reply@folio-pro.local | sender address of every email |
+| `APP_PUBLIC_URL` | http://localhost:4200 | where people open the web app; the links in emails start with it (the Kubernetes deployment sets http://localhost:8090) |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | empty, 587 | the SMTP server, used only when `MAIL_MODE=smtp` (also set `SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true` and `..._STARTTLS_ENABLE=true` for most providers) |
 
 Make a key pair: `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out private.pem`, then
 `openssl pkcs8 -topk8 -nocrypt -in private.pem -out private-pkcs8.pem` and `openssl rsa -in private.pem -pubout -out public.pem`.
 Put the PEM text in `.env` (never commit it).
+
+**Sending real emails.** Until `MAIL_MODE=smtp` is set with a provider's SMTP details, a reset link is only written to the log: open Grafana > Logs (see the UI repository's `docs/logs.md`) and search for `Email not sent (log mode)`. Never leave `log` on where other people use the app, because the log would hold their reset links. On Kubernetes put the `MAIL_*` and `SPRING_MAIL_*` values in the secret `folio-accounts-secrets`.
 
 Configuration changes take effect only after a restart.

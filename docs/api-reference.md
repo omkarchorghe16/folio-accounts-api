@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 34 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 38 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -91,9 +91,18 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | PUT | `/api/v1/accounts/me` | Change my profile |  | ProfileUpdateRequest | 200 |
 | DELETE | `/api/v1/accounts/me` | Delete my account |  | AccountDeleteRequest | 204 |
 | GET | `/api/v1/accounts/me/activity` | List my sign-in activity | page (query), size (query) |  | 200 |
+| POST | `/api/v1/accounts/me/email` | Ask to change my email address |  | EmailChangeRequest | 202 |
 | POST | `/api/v1/accounts/me/password` | Change my password |  | PasswordChangeRequest | 204 |
 | GET | `/api/v1/accounts/me/sessions` | List my active sign-ins |  |  | 200 |
 | DELETE | `/api/v1/accounts/me/sessions/{sessionId}` | End one of my sign-ins | sessionId* (path) |  | 204 |
+
+## Recovery
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/auth/confirm-email` | Confirm a new email address with the emailed link |  | ConfirmEmailRequest | 200 |
+| POST | `/api/v1/auth/forgot-password` | Email a link to reset the password |  | ForgotPasswordRequest | 202 |
+| POST | `/api/v1/auth/reset-password` | Choose a new password with the emailed link |  | ResetPasswordRequest | 204 |
 
 ## Registration
 

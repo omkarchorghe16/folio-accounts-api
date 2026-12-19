@@ -6,9 +6,10 @@ Keep this file in step with the code: when a controller, table or migration is a
 | Controller | Base path | Service | Tables |
 |---|---|---|---|
 | `registration/RegistrationController` | `/api/v1/registration` (`POST`, `GET /options`) | `RegistrationService`, `RegistrationOptionsService` | accounts, account_investment_focus; reads professions, countries, states, investment_sectors, investment_industries |
+| `recovery/RecoveryController` | `/api/v1/auth` (`forgot-password`, `reset-password`, `confirm-email`; no sign in) | `recovery/PasswordRecoveryService`, `recovery/EmailChangeService`, `mail/EmailSender` (`LoggingEmailSender` or `SmtpEmailSender`) | accounts, account_tokens, refresh_tokens |
 | `auth/AuthController` | `/api/v1/auth` (`login`, `admin/login`, `refresh`, `logout`, `jwks`) | `AuthService`, `TokenService`, `LoginAttemptLimiter` | accounts (read), refresh_tokens |
 | `account/AccountController` | `/api/v1/accounts/me` (`GET`) | `AccountService` | accounts, account_investment_focus |
-| `account/ProfileController` | `/api/v1/accounts/me` (`PUT`, `password`, `sessions`, `sessions/{id}`, `activity`) | `account/ProfileService`, `account/AccountDetailsService` (the rules shared with registration), `session/SessionService`, `session/ActivityRecorder` | accounts, account_investment_focus, sessions, refresh_tokens, login_activity |
+| `account/ProfileController` | `/api/v1/accounts/me` (`PUT`, `password`, `email`, `sessions`, `sessions/{id}`, `activity`) | `account/ProfileService`, `account/AccountDetailsService` (the rules shared with registration), `session/SessionService`, `session/ActivityRecorder` | accounts, account_investment_focus, sessions, refresh_tokens, login_activity |
 | `feature/FeatureController` | `/api/v1/accounts/features` | `feature/FeatureService` | feature_flags |
 | `admin/AdminFeatureController` | `/api/v1/admin/features` | `feature/FeatureService` | feature_flags, role_feature_access |
 | `preferences/PreferencesController` | `/api/v1/accounts/me/preferences` | `preferences/PreferencesService` | account_preferences |
@@ -32,6 +33,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V6__crypto_for_users.sql` | opens the Crypto page to the USER role |
 | `V7__site_settings.sql` | `site_settings`: company contact and app store links for the About page |
 | `V8__account_preferences.sql` | `account_preferences`: start page, default market and hide-amounts choice of the Settings page |
+| `V11__account_tokens.sql` | `account_tokens`: one-time emailed links (password reset, new email), stored as hashes |
 | `V10__theme_preference.sql` | the colour theme (DARK or LIGHT) of the Settings page |
 | `V9__display_preferences_and_account_deletion.sql` | date and number format, compact tables and AI provider choices; `accounts.deleted_at` for a soft delete |
 | `V3__sessions_and_activity.sql` | `sessions` (one per sign in), `login_activity` (the log), and `refresh_tokens.session_id` |

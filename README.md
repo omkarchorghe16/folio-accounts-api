@@ -29,4 +29,4 @@ own data. All tables live in the schema `accounts` of the shared `folio_pro` Pos
 
 - The admin is an account row (`role ADMIN`, username `admin`, password `admin` for now), created at start-up when missing.
 - Other services do not check tokens yet, so data is not separated per person yet ([docs/plan.md](docs/plan.md), phase 3).
-- No password change, password reset, email check or account edit yet (the profile page comes later).
+- Emails (password reset, new address) are written to the service log until an SMTP server is configured: see `docs/setup.md`, "Sending real emails". There is no email check at registration yet.
