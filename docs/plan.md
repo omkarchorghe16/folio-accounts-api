@@ -21,7 +21,8 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 - [x] Docs, OpenAPI snapshot, Postman collection
 - [ ] Publish the repository to GitHub and turn on its CI
 - [x] Local Kubernetes deploy (`scripts/deploy-local-k8s.sh`, own secret `folio-accounts-secrets`, signing key kept in it; wired into the UI repo's `deploy-local-k8s.sh` and `folio-pro.sh`; running in `dev` 2026-12-18)
-- [ ] CI deploy job (needs the GitHub repository first)
+- [x] CI deploy workflow `.github/workflows/deploy-dev.yml` (no GitHub secrets needed; off until `KUBE_DEPLOY_ENABLED` is `true`)
+- [ ] Register the `folio-dev` self-hosted runner for this repository, set `KUBE_DEPLOY_ENABLED`, and watch the first deploy
 - [ ] Dashboard panel for `accounts.logins` and `accounts.registrations` (in the observability repo)
 
 ## Phase 2: the web app

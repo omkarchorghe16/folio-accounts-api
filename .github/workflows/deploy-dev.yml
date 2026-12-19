@@ -1,0 +1,85 @@
+name: Deploy to dev
+
+# After CI passes on main (and on manual runs from main): build the image on the developer Mac and deploy it to Docker
+# Desktop Kubernetes (namespace dev), through the self-hosted runner there with the label folio-dev (register it for this
+# repository like the other Folio Pro repositories; folio-pro-ui docs/running-and-deploy.md, "Deploy from GitHub to
+# Docker Desktop (dev)"). The job runs only when the repository variable KUBE_DEPLOY_ENABLED is "true". It needs no
+# GitHub secrets: the Kubernetes Secret folio-accounts-secrets is created by scripts/deploy-local-k8s.sh and kept.
+# Never runs for pull requests, so code from a fork cannot reach the runner.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to dev (Docker Desktop Kubernetes)
+    runs-on: [self-hosted, macOS, folio-dev]
+    if: >-
+      vars.KUBE_DEPLOY_ENABLED == 'true' && github.repository == 'omkarchorghe16/folio-accounts-api' &&
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.event == 'push') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    environment: dev
+    concurrency:
+      group: deploy-dev-${{ github.repository }}
+      cancel-in-progress: false
+    env:
+      KUBE_CONTEXT: docker-desktop
+      KUBE_NAMESPACE: dev
+      IMAGE_NAME: folio-accounts-api
+    steps:
+      - name: Add Docker Desktop tools to PATH
+        run: |
+          for dir in /opt/homebrew/bin /usr/local/bin "$HOME/.docker/bin" /Applications/Docker.app/Contents/Resources/bin; do
+            if [ -d "$dir" ]; then echo "$dir" >> "$GITHUB_PATH"; fi
+          done
+
+      - name: Check Docker Desktop and Kubernetes
+        run: |
+          if ! docker info >/dev/null 2>&1; then
+            echo "::error::Docker Desktop is not running on the runner Mac. Start it and re-run this job."
+            exit 1
+          fi
+          if ! kubectl --context "$KUBE_CONTEXT" get nodes >/dev/null 2>&1; then
+            echo "::error::Kubernetes context $KUBE_CONTEXT is not reachable. Enable Kubernetes in Docker Desktop."
+            exit 1
+          fi
+
+      - name: Checkout the commit CI tested
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Build image
+        run: docker build --tag "${IMAGE_NAME}:${GITHUB_SHA}" .
+
+      - name: Check the application secret
+        run: |
+          kubectl --context "$KUBE_CONTEXT" apply -f k8s/00-namespace.yaml
+          if ! kubectl --context "$KUBE_CONTEXT" get secret --namespace "$KUBE_NAMESPACE" folio-accounts-secrets >/dev/null 2>&1; then
+            echo "::error::Kubernetes Secret folio-accounts-secrets is missing. Deploy once locally (scripts/deploy-local-k8s.sh)."
+            exit 1
+          fi
+
+      - name: Apply Kubernetes manifests
+        run: |
+          kubectl --context "$KUBE_CONTEXT" apply -f k8s/service.yaml
+          sed "s|${IMAGE_NAME}:REPLACE_WITH_LOCAL_TAG|${IMAGE_NAME}:${GITHUB_SHA}|" k8s/deployment.yaml \
+            | kubectl --context "$KUBE_CONTEXT" apply -f -
+          kubectl --context "$KUBE_CONTEXT" rollout status --namespace "$KUBE_NAMESPACE" \
+            deployment/folio-accounts-api --timeout=300s
+
+      - name: Remove older deploy images
+        if: success()
+        run: |
+          old_tags="$(docker images "$IMAGE_NAME" --format '{{.Tag}}' | grep -E '^[0-9a-f]{40}$' | grep -vx "$GITHUB_SHA" || true)"
+          for tag in $old_tags; do
+            docker rmi "${IMAGE_NAME}:${tag}" >/dev/null 2>&1 || true
+          done
