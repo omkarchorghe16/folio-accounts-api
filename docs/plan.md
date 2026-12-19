@@ -46,10 +46,15 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 - [x] The admin is stored in the accounts tables (V2 migration, seeder; done 2026-12-19)
 - [x] More than one admin: list, add, set password (`/api/v1/admin/admins`, 2026-12-19)
 - [ ] Move prompt editing and the sync/run actions into this service. Not done on purpose: they depend on folio-market-feed-svc's prompt files, `ai_prompts.prompts` logic and sync jobs, so moving them means duplicating that code, and that service must check admin tokens first (phase 3). Decide next session: move, or keep them there and protect them with the admin token.
-- [ ] Real personal details for account 1, change own password, disable an admin
+- [x] Change own password (the admin has a profile like anyone, 2026-12-19)
+- [ ] Real personal details for account 1 (now editable on the Profile page), disable an admin
 
 ## Later
 
-- [ ] Profile page: show and edit the saved details
-- [ ] Change password, forgot password, email check
+- [x] Profile page and API: show and edit the saved details, change password (2026-12-19)
+- [x] Sessions (one per sign in, token carries its id) and the activity log of sign-ins, sign-outs and password changes; admin view (V3, 2026-12-19)
+- [ ] Forgot password, email check, email change (needs email sending)
+- [ ] Purge old `login_activity` lines and ended sessions (retention)
+- [ ] Trusted client address (`X-Forwarded-For` only from the proxy); keep the sign-in limiter across restarts
+- [ ] Notify by email on a new sign-in or password change; limit sessions per account; MFA
 - [ ] iOS sign in
