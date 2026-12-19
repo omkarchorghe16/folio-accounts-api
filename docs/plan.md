@@ -20,7 +20,8 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 - [x] Tests (33) and coverage gate (90%)
 - [x] Docs, OpenAPI snapshot, Postman collection
 - [ ] Publish the repository to GitHub and turn on its CI
-- [ ] Docker and Kubernetes deploy (`scripts/deploy-local-k8s.sh`, ingress, CI deploy job)
+- [x] Local Kubernetes deploy (`scripts/deploy-local-k8s.sh`, own secret `folio-accounts-secrets`, signing key kept in it; wired into the UI repo's `deploy-local-k8s.sh` and `folio-pro.sh`; running in `dev` 2026-12-18)
+- [ ] CI deploy job (needs the GitHub repository first)
 - [ ] Dashboard panel for `accounts.logins` and `accounts.registrations` (in the observability repo)
 
 ## Phase 2: the web app

@@ -7,6 +7,14 @@
 2. `mvn spring-boot:run` serves http://localhost:8083 (Swagger UI at `/swagger-ui.html`, health at `/actuator/health`).
 3. Flyway keeps its history in schema `accounts`, so it never touches the tables of the other services.
 
+## Run on Kubernetes (Docker Desktop)
+
+`docker build --tag folio-accounts-api:<tag> .` then `bash scripts/deploy-local-k8s.sh <tag>`. The script creates the
+git-ignored `application-k8s.env` when missing (database values copied from `../folio-portfolio-api/application-k8s.env`,
+admin `admin` / `admin`, a new RSA key pair so tokens survive restarts), keeps it in the secret `folio-accounts-secrets`
+and smoke-tests readiness and the registration lists. There is no ingress: the UI's nginx forwards `/api/v1/auth`,
+`registration`, `accounts` and `admin` to the service.
+
 ## Run in Docker
 
 `cp .env.example .env`, then `docker compose up --build -d`. Compose runs only this API; the database stays on the Mac.
