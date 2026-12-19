@@ -35,8 +35,11 @@ folio-market-feed-svc, so the two services do not read each other's tables.
 - `POST /api/v1/auth/refresh` swaps a refresh token for a new pair; the old one stops working. `logout` ends it.
 - A wrong email and a wrong password give the same 401 and take about the same time. Five wrong passwords for one email
   within 15 minutes give 429 with `Retry-After` (kept in memory, so a restart forgets it).
-- `POST /api/v1/auth/admin/login` signs in the placeholder admin (`ADMIN_USERNAME`, `ADMIN_PASSWORD`); the token has role
-  `ADMIN`, no refresh token. Paths under `/api/v1/admin` need it (403 for a normal token).
+- `POST /api/v1/auth/admin/login` signs in the admin: an `accounts` row with `role = ADMIN` found by `username` (BCrypt
+  password). The row is created at start-up by `AdminAccountSeeder` when no admin exists (account 1 in the dev database:
+  username `admin`, password `admin` from `ADMIN_USERNAME` / `ADMIN_PASSWORD`, email `admin@folio-pro.local`, placeholder
+  details: born 1990-01-01, US, risk 50 / 50, first industry as focus; replace them later). The token has role
+  `ADMIN`, no account id and no refresh token yet. The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
 - `GET /api/v1/auth/jwks` is the public key as a JWK Set. Other services will check tokens with it, so only this service
   can make one.
 

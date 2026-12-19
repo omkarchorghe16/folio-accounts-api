@@ -27,6 +27,6 @@ own data. All tables live in the schema `accounts` of the shared `folio_pro` Pos
 
 ## Known gaps
 
-- The admin account is a development placeholder (`admin` / `admin` from configuration).
+- The admin is an account row (`role ADMIN`, username `admin`, password `admin` for now), created at start-up when missing.
 - Other services do not check tokens yet, so data is not separated per person yet ([docs/plan.md](docs/plan.md), phase 3).
 - No password change, password reset, email check or account edit yet (the profile page comes later).

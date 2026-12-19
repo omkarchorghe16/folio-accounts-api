@@ -21,8 +21,9 @@ also apply; where this file is more specific, it wins. Edit this file here.
   RS256 JWTs made by `TokenService`; `AuthInterceptor` guards `/api/v1/accounts/**` and `/api/v1/admin/**`. Refresh tokens
   are stored as SHA-256 hashes. Never log a password, token, email or request body; error logs name fields only. A wrong
   email and a wrong password must stay indistinguishable (same message, status and rough timing).
-- The admin sign in (`app.auth.admin-username` and `admin-password`) is a development placeholder; do not add more logic
-  on it until real admin accounts exist.
+- The admin is an `accounts` row with role ADMIN, created by `AdminAccountSeeder` from `app.auth.admin-username` and
+  `admin-password` when no admin exists (development defaults admin / admin; its personal details are placeholders).
+  Do not give it more logic until the next session decides what it owns.
 - Tests: MockMvc against in-memory H2 with the `test` profile (set by surefire, `application-test.yml`). The H2 URL needs
   `DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE` for the lower-case schema. Use a new email per test.
 - Observability: Micrometer counters `accounts.registrations` and `accounts.logins` (tag `outcome`); request metrics

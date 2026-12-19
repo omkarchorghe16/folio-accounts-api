@@ -33,6 +33,8 @@ public class AuthService {
     private static final String LOGINS_METRIC = "accounts.logins";
     private static final String ADMIN_LIMIT_KEY = "admin:";
     private static final String ACTIVE = "ACTIVE";
+    private static final String USER_ROLE = "USER";
+    private static final String ADMIN_ROLE = "ADMIN";
     private static final String TOKEN_TYPE = "Bearer";
     private static final int REFRESH_TOKEN_BYTES = 32;
 
@@ -69,7 +71,8 @@ public class AuthService {
         Optional<Account> found = accountRepository.findByEmail(email);
         String hash = found.map(Account::getPasswordHash).orElse(unknownAccountHash);
         boolean isPasswordRight = passwordEncoder.matches(request.password(), hash);
-        if (found.isEmpty() || !isPasswordRight || !ACTIVE.equals(found.get().getStatus())) {
+        if (found.isEmpty() || !isPasswordRight || !ACTIVE.equals(found.get().getStatus())
+                || !USER_ROLE.equals(found.get().getRole())) {
             loginAttemptLimiter.recordFailure(email);
             countLogin("failed");
             throw new InvalidCredentialsException();
@@ -81,12 +84,16 @@ public class AuthService {
         return issueTokens(account.getId());
     }
 
+    /** Admin sign in: an account with the role ADMIN, found by its username. */
+    @Transactional(readOnly = true)
     public TokenResponse loginAdmin(AdminLoginRequest request) {
         String limitKey = ADMIN_LIMIT_KEY + request.username().trim().toLowerCase(Locale.ROOT);
         loginAttemptLimiter.checkAllowed(limitKey);
-        boolean isNameRight = isSame(request.username().trim(), properties.adminUsername());
-        boolean isPasswordRight = isSame(request.password(), properties.adminPassword());
-        if (!isNameRight || !isPasswordRight) {
+        Optional<Account> found = accountRepository.findByUsernameIgnoreCase(request.username().trim())
+                .filter(account -> ADMIN_ROLE.equals(account.getRole()) && ACTIVE.equals(account.getStatus()));
+        String hash = found.map(Account::getPasswordHash).orElse(unknownAccountHash);
+        boolean isPasswordRight = passwordEncoder.matches(request.password(), hash);
+        if (found.isEmpty() || !isPasswordRight) {
             loginAttemptLimiter.recordFailure(limitKey);
             countLogin("admin_failed");
             throw new InvalidCredentialsException();
@@ -143,10 +150,6 @@ public class AuthService {
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is not available", exception);
         }
-    }
-
-    private static boolean isSame(String given, String expected) {
-        return MessageDigest.isEqual(given.getBytes(StandardCharsets.UTF_8), expected.getBytes(StandardCharsets.UTF_8));
     }
 
     private void countLogin(String outcome) {

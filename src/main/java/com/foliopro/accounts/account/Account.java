@@ -78,6 +78,12 @@ public class Account {
     @Column(name = "current_year_target", precision = 15, scale = 2)
     private BigDecimal currentYearTarget;
 
+    @Column(length = 80)
+    private String username;
+
+    @Column(nullable = false, length = 10)
+    private String role = "USER";
+
     @Column(nullable = false, length = 12)
     private String status = "ACTIVE";
 
@@ -110,6 +116,23 @@ public class Account {
 
     public Long getId() {
         return id;
+    }
+
+    /** The sign in name of an admin; null for people who sign in with their email. */
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public String getFirstName() {

@@ -26,7 +26,7 @@ and smoke-tests readiness and the registration lists. There is no ingress: the U
 | `POSTGRES_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | local `folio_pro` | database |
 | `SERVER_PORT` | 8083 | port |
 | `FRONTEND_ORIGIN` | http://localhost:4200 | the origin allowed by CORS |
-| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | admin, admin | the development admin; change outside local use |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | admin, admin | the admin account's username and password, used only when the admin account is first created; change outside local use |
 | `AUTH_PRIVATE_KEY_PEM`, `AUTH_PUBLIC_KEY_PEM` | empty | RSA key pair (PKCS#8 and X.509 PEM) that signs tokens. Empty creates a key per start, so tokens stop working after a restart |
 | `AUTH_ACCESS_TOKEN_MINUTES`, `AUTH_REFRESH_TOKEN_DAYS` | 15, 30 | token lifetimes |
 

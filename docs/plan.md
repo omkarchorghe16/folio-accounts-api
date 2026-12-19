@@ -6,7 +6,7 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 
 - Own repository and service (`folio-accounts-api`, port 8083); tables in schema `accounts` of the shared `folio_pro` database.
 - Real sign in: email and password, BCrypt, RS256 access tokens, rotating refresh tokens.
-- Admin is `admin` / `admin` from configuration until real admin accounts exist.
+- Admin is an account row (account 1: username `admin`, password `admin`, placeholder details), seeded at start-up. Its tokens still carry no account id; what the admin account owns in the other services is decided in the next session (phase 3).
 - One person, one account: only that person sees their data (US and India both). Needs phase 3.
 - Risk profile is optional; at least one investment focus is required.
 
@@ -42,7 +42,8 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 
 - [ ] List every admin endpoint of the other services and agree the order
 - [ ] Move prompt editing and the admin actions; point the Admin page at this service
-- [ ] Real admin accounts instead of the placeholder
+- [x] The admin is stored in the accounts tables (V2 migration, seeder; done 2026-12-19)
+- [ ] More than one admin, change password, real personal details for the admin account
 
 ## Later
 
