@@ -9,6 +9,8 @@ Keep this file in step with the code: when a controller, table or migration is a
 | `auth/AuthController` | `/api/v1/auth` (`login`, `admin/login`, `refresh`, `logout`, `jwks`) | `AuthService`, `TokenService`, `LoginAttemptLimiter` | accounts (read), refresh_tokens |
 | `account/AccountController` | `/api/v1/accounts/me` (`GET`) | `AccountService` | accounts, account_investment_focus |
 | `account/ProfileController` | `/api/v1/accounts/me` (`PUT`, `password`, `sessions`, `sessions/{id}`, `activity`) | `account/ProfileService`, `account/AccountDetailsService` (the rules shared with registration), `session/SessionService`, `session/ActivityRecorder` | accounts, account_investment_focus, sessions, refresh_tokens, login_activity |
+| `feature/FeatureController` | `/api/v1/accounts/features` | `feature/FeatureService` | feature_flags |
+| `admin/AdminFeatureController` | `/api/v1/admin/features/{key}` | `feature/FeatureService` | feature_flags |
 | `admin/AdminSessionController` | `/api/v1/admin` (`activity`, `sessions`, `sessions/{id}`) | `session/SessionService`, `session/ActivityRecorder` | sessions, login_activity |
 | `admin/AdminProfessionController` | `/api/v1/admin/professions` | `reference/ProfessionService` | professions |
 | `admin/AdminIndustryController` | `/api/v1/admin/industries` | `reference/IndustryService` | investment_industries, investment_sectors |
@@ -22,5 +24,6 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | Migration | What it does |
 |---|---|
 | `V1__create_accounts.sql` | Schema `accounts`: professions, countries, states, investment_sectors, investment_industries, accounts, account_investment_focus, refresh_tokens, with the starter lists |
+| `V4__feature_flags.sql` | `feature_flags`: one on/off switch per menu page of the web app (all on at first) |
 | `V3__sessions_and_activity.sql` | `sessions` (one per sign in), `login_activity` (the log), and `refresh_tokens.session_id` |
 | `V2__admin_account.sql` | Adds `username` and `role` to accounts (the admin is an account; `auth/AdminAccountSeeder` creates it at start-up) |

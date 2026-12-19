@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 26 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 28 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -32,6 +32,12 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/admins` | Add an admin |  | AdminCreateRequest | 201 |
 | PUT | `/api/v1/admin/admins/{adminId}/password` | Set an admin's password | adminId* (path) | AdminPasswordRequest | 204 |
 
+## Admin features
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| PUT | `/api/v1/admin/features/{key}` | Turn a page on or off for every user | key* (path) | FeatureUpdateRequest | 200 |
+
 ## Admin industries
 
 | Method | Path | Summary | Parameters | Body | Responses |
@@ -57,6 +63,12 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/auth/login` | Sign in with email and password |  | LoginRequest | 200 |
 | POST | `/api/v1/auth/logout` | Sign out |  | RefreshRequest | 204 |
 | POST | `/api/v1/auth/refresh` | Swap a refresh token for a new access token and refresh token |  | RefreshRequest | 200 |
+
+## Features
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/accounts/features` | List the switches |  |  | 200 |
 
 ## Profile
 

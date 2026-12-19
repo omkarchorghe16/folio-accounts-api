@@ -22,7 +22,7 @@ All broken rules are returned together in `details` (field name to message), so 
 
 ## Tables (schema `accounts`)
 
-`accounts`, `account_investment_focus`, `refresh_tokens`, `sessions`, `login_activity`, and the lists `professions`, `countries`, `states`,
+`accounts`, `account_investment_focus`, `refresh_tokens`, `sessions`, `login_activity`, `feature_flags`, and the lists `professions`, `countries`, `states`,
 `investment_sectors`, `investment_industries`. The lists are seeded by `V1__create_accounts.sql`; the admin endpoints add,
 rename and hide professions and industries (hidden ones disappear from the form; accounts that chose them keep them).
 The industry list is this service's own (11 sectors, about 55 industries), not a copy of the sector catalog of
@@ -62,6 +62,15 @@ All under `/api/v1/accounts/me`, for the signed-in person (the admin has a profi
 
 Admin: `GET /api/v1/admin/activity?accountId=` (everyone's, or one account's), `GET /api/v1/admin/sessions` (the 200 most
 recently active), `DELETE /api/v1/admin/sessions/{id}`.
+
+## Feature switches (table `feature_flags`)
+
+One switch per menu page of the web app: `dashboard`, `portfolio`, `sectors`, `stocks`, `ipo`, `etfs`, `crypto`,
+`mutual-funds`, `watchlist-us`, `watchlist-india`, all on at first. `GET /api/v1/accounts/features` (any signed-in person)
+lists them; `PUT /api/v1/admin/features/{key}` with `{"isEnabled": false}` (admin) turns one off for every user, and it
+stays off until turned on, also after a restart. The web app hides an off page from the menus and sends a direct visit to
+the dashboard. Profile and Admin cannot be switched off. This only hides pages: the data services still answer, since they
+do not check tokens yet (phase 3).
 
 ## Activity log (table `login_activity`)
 
