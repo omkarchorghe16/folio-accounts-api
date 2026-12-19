@@ -11,6 +11,7 @@ Keep this file in step with the code: when a controller, table or migration is a
 | `admin/AdminProfessionController` | `/api/v1/admin/professions` | `reference/ProfessionService` | professions |
 | `admin/AdminIndustryController` | `/api/v1/admin/industries` | `reference/IndustryService` | investment_industries, investment_sectors |
 | `admin/AdminAccountController` | `/api/v1/admin/accounts` | `AccountService` | accounts |
+| `admin/AdminUserController` | `/api/v1/admin/admins` (list, add, set password) | `account/AdminManagementService` | accounts |
 
 Other code: `auth/AuthInterceptor` (checks the token on `/api/v1/accounts/**` and `/api/v1/admin/**`),
 `common/config/RequestLoggingFilter` (request id and one log line per request), `common/exception/ApiExceptionHandler`

@@ -36,6 +36,12 @@ public class ApiExceptionHandler {
         return response(HttpStatus.CONFLICT, exception.getMessage(), Map.of("email", exception.getMessage()));
     }
 
+    @ExceptionHandler(DuplicateUsernameException.class)
+    ResponseEntity<ApiError> duplicateUsername(DuplicateUsernameException exception, HttpServletRequest request) {
+        logClientFailure(HttpStatus.CONFLICT, "duplicate username", request);
+        return response(HttpStatus.CONFLICT, exception.getMessage(), Map.of("username", exception.getMessage()));
+    }
+
     @ExceptionHandler({InvalidCredentialsException.class, InvalidTokenException.class})
     ResponseEntity<ApiError> unauthorized(RuntimeException exception, HttpServletRequest request) {
         logClientFailure(HttpStatus.UNAUTHORIZED, "unauthorized", request);

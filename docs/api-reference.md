@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 15 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 18 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -15,6 +15,14 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/accounts` | List accounts, newest first | page (query), size (query) |  | 200 |
+
+## Admin admins
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/admins` | List the admin accounts |  |  | 200 |
+| POST | `/api/v1/admin/admins` | Add an admin |  | AdminCreateRequest | 201 |
+| PUT | `/api/v1/admin/admins/{adminId}/password` | Set an admin's password | adminId* (path) | AdminPasswordRequest | 204 |
 
 ## Admin industries
 

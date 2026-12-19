@@ -151,6 +151,11 @@ public class Account {
         return passwordHash;
     }
 
+    public void setPasswordHash(String passwordHash, Instant now) {
+        this.passwordHash = passwordHash;
+        this.updatedAt = now;
+    }
+
     public LocalDate getDateOfBirth() {
         return dateOfBirth;
     }

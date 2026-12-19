@@ -1,0 +1,80 @@
+package com.foliopro.accounts.account;
+
+import com.foliopro.accounts.common.exception.DuplicateEmailException;
+import com.foliopro.accounts.common.exception.DuplicateUsernameException;
+import com.foliopro.accounts.common.exception.InvalidRegistrationException;
+import com.foliopro.accounts.common.exception.ResourceNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** Lists admins, adds an admin, and sets an admin's password. Only an admin token reaches these calls. */
+@Service
+public class AdminManagementService {
+    private static final Logger log = LoggerFactory.getLogger(AdminManagementService.class);
+    public static final String ADMIN_ROLE = "ADMIN";
+    private static final int MAXIMUM_PASSWORD_BYTES = 72;
+    private static final LocalDate PLACEHOLDER_BIRTH_DATE = LocalDate.of(1990, 1, 1);
+    private static final String PLACEHOLDER_COUNTRY = "US";
+
+    private final AccountRepository accountRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final Clock clock;
+
+    public AdminManagementService(AccountRepository accountRepository, PasswordEncoder passwordEncoder, Clock clock) {
+        this.accountRepository = accountRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminResponse> listAdmins() {
+        return accountRepository.findByRoleOrderByIdAsc(ADMIN_ROLE).stream().map(AdminResponse::from).toList();
+    }
+
+    @Transactional
+    public AdminResponse createAdmin(AdminCreateRequest request) {
+        String username = request.username().trim();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        checkPasswordBytes(request.password());
+        if (accountRepository.findByUsernameIgnoreCase(username).isPresent()) {
+            throw new DuplicateUsernameException();
+        }
+        if (accountRepository.existsByEmail(email)) {
+            throw new DuplicateEmailException();
+        }
+        Account admin = new Account(request.firstName().trim(), request.lastName().trim(), email,
+                passwordEncoder.encode(request.password()), PLACEHOLDER_BIRTH_DATE, PLACEHOLDER_COUNTRY,
+                clock.instant());
+        admin.setUsername(username);
+        admin.setRole(ADMIN_ROLE);
+        Account saved = accountRepository.save(admin);
+        log.info("Created an admin account: accountId={}", saved.getId());
+        return AdminResponse.from(saved);
+    }
+
+    @Transactional
+    public void changePassword(Long adminId, AdminPasswordRequest request) {
+        checkPasswordBytes(request.newPassword());
+        Account admin = accountRepository.findById(adminId)
+                .filter(account -> ADMIN_ROLE.equals(account.getRole()))
+                .orElseThrow(() -> new ResourceNotFoundException("No admin with this id"));
+        admin.setPasswordHash(passwordEncoder.encode(request.newPassword()), clock.instant());
+        log.info("Changed an admin password: accountId={}", admin.getId());
+    }
+
+    private void checkPasswordBytes(String password) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAXIMUM_PASSWORD_BYTES) {
+            throw new InvalidRegistrationException(Map.of("password", "Use at most " + MAXIMUM_PASSWORD_BYTES + " bytes"));
+        }
+    }
+}

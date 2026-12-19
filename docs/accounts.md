@@ -39,7 +39,7 @@ folio-market-feed-svc, so the two services do not read each other's tables.
   password). The row is created at start-up by `AdminAccountSeeder` when no admin exists (account 1 in the dev database:
   username `admin`, password `admin` from `ADMIN_USERNAME` / `ADMIN_PASSWORD`, email `admin@folio-pro.local`, placeholder
   details: born 1990-01-01, US, risk 50 / 50, first industry as focus; replace them later). The token has role
-  `ADMIN`, no account id and no refresh token yet. The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
+  `ADMIN`, no account id and no refresh token yet. More admins: `GET/POST /api/v1/admin/admins` and `PUT /api/v1/admin/admins/{id}/password` (admin token; a new admin gets placeholder birth date and country; username has no `@`). The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
 - `GET /api/v1/auth/jwks` is the public key as a JWK Set. Other services will check tokens with it, so only this service
   can make one.
 

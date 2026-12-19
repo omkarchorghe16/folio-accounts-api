@@ -120,4 +120,75 @@ class AdminApiTest {
         mvc.perform(get("/api/v1/admin/accounts?size=0").header("Authorization", admin()))
                 .andExpect(status().isBadRequest());
     }
+
+    private String newAdminJson(String username, String email, String password) {
+        return "{\"username\":\"%s\",\"password\":\"%s\",\"firstName\":\"Second\",\"lastName\":\"Admin\",\"email\":\"%s\"}"
+                .formatted(username, password, email);
+    }
+
+    @Test
+    void anAdminAddsAnotherAdminWhoSignsInAndWhosePasswordCanBeReset() throws Exception {
+        String username = "ops" + System.nanoTime();
+        String email = username + "@example.com";
+        String created = mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin())
+                        .contentType("application/json").content(newAdminJson(username, email, "Sunrise2026")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.username").value(username))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.password").doesNotExist())
+                .andReturn().getResponse().getContentAsString();
+        long id = mapper.readTree(created).get("id").asLong();
+
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
+                        .content("{\"username\":\"" + username.toUpperCase() + "\",\"password\":\"Sunrise2026\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ADMIN"));
+        mvc.perform(get("/api/v1/admin/admins").header("Authorization", admin()))
+                .andExpect(status().isOk()).andExpect(content().string(containsString(username)))
+                .andExpect(content().string(containsString("\"username\":\"admin\"")));
+
+        mvc.perform(put("/api/v1/admin/admins/" + id + "/password").header("Authorization", admin())
+                        .contentType("application/json").content("{\"newPassword\":\"Moonrise2027\"}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
+                        .content("{\"username\":\"" + username + "\",\"password\":\"Sunrise2026\"}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
+                        .content("{\"username\":\"" + username + "\",\"password\":\"Moonrise2027\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void addingAnAdminChecksTheFieldsAndRefusesATakenUsernameOrEmail() throws Exception {
+        mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin()).contentType("application/json")
+                        .content(newAdminJson("a@b", "not-an-email", "short")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details.username").exists())
+                .andExpect(jsonPath("$.details.password").exists())
+                .andExpect(jsonPath("$.details.email").exists());
+        mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin()).contentType("application/json")
+                        .content(newAdminJson("ADMIN", "other" + System.nanoTime() + "@example.com", "Sunrise2026")))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.details.username").exists());
+        mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin()).contentType("application/json")
+                        .content(newAdminJson("fresh" + System.nanoTime(), "admin@folio-pro.local", "Sunrise2026")))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.details.email").exists());
+        mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin()).contentType("application/json")
+                        .content(newAdminJson("long" + System.nanoTime(), "long" + System.nanoTime() + "@example.com",
+                                "Aa1" + "é".repeat(35))))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.password").exists());
+    }
+
+    @Test
+    void passwordResetNeedsAnAdminTokenAndAnAdminId() throws Exception {
+        String email = TestAccounts.newEmail();
+        JsonNode registered = TestAccounts.register(mvc, email);
+        String userToken = TestAccounts.login(mvc, email).get("accessToken").asText();
+
+        mvc.perform(post("/api/v1/admin/admins").header("Authorization", "Bearer " + userToken)
+                        .contentType("application/json").content(newAdminJson("x" + System.nanoTime(), "x@example.com", "Sunrise2026")))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/api/v1/admin/admins/" + registered.get("id").asLong() + "/password")
+                        .header("Authorization", admin()).contentType("application/json")
+                        .content("{\"newPassword\":\"Moonrise2027\"}"))
+                .andExpect(status().isNotFound());
+    }
 }

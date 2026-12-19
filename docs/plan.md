@@ -39,12 +39,14 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 - [ ] Move the existing user 1 data to the first account
 - [ ] Attach the token to every web call; handle expiry with a refresh
 
-## Phase 4: move the admin work here
+## Phase 4: the admin work
 
-- [ ] List every admin endpoint of the other services and agree the order
-- [ ] Move prompt editing and the admin actions; point the Admin page at this service
+- [x] Every admin endpoint of the other services listed: only folio-market-feed-svc has them (`/api/prompts` for the AI prompts; the sync and run actions `/api/digest/run`, `/api/india/nse/sync`, `/api/us/nasdaq/sync`, `/api/mutual-funds/sync`; health checks). folio-portfolio-api has none.
+- [x] Admin page is admin-only in the web app (`adminGuard`, Admin link hidden for people); the page has an Admin accounts section
 - [x] The admin is stored in the accounts tables (V2 migration, seeder; done 2026-12-19)
-- [ ] More than one admin, change password, real personal details for the admin account
+- [x] More than one admin: list, add, set password (`/api/v1/admin/admins`, 2026-12-19)
+- [ ] Move prompt editing and the sync/run actions into this service. Not done on purpose: they depend on folio-market-feed-svc's prompt files, `ai_prompts.prompts` logic and sync jobs, so moving them means duplicating that code, and that service must check admin tokens first (phase 3). Decide next session: move, or keep them there and protect them with the admin token.
+- [ ] Real personal details for account 1, change own password, disable an admin
 
 ## Later
 
