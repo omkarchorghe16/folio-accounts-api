@@ -19,3 +19,4 @@ Other code: `auth/AuthInterceptor` (checks the token on `/api/v1/accounts/**` an
 | Migration | What it does |
 |---|---|
 | `V1__create_accounts.sql` | Schema `accounts`: professions, countries, states, investment_sectors, investment_industries, accounts, account_investment_focus, refresh_tokens, with the starter lists |
+| `V2__admin_account.sql` | Adds `username` and `role` to accounts (the admin is an account; `auth/AdminAccountSeeder` creates it at start-up) |
