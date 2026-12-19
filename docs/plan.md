@@ -25,10 +25,10 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 
 ## Phase 2: the web app
 
-- [ ] Proxy and nginx entries for `/api/v1/auth`, `/api/v1/registration`, `/api/v1/accounts`, `/api/v1/admin`
-- [ ] Registration page (new design, all sections)
-- [ ] Real sign in page, token storage, guard for signed-in pages
-- [ ] Run the whole flow in a browser against the running service
+- [x] nginx entries (`ACCOUNTS_API_URL`, compose, k8s env) for `/api/v1/auth`, `registration`, `accounts`, `admin`; the dev server calls 8083 directly (CORS), so `proxy.conf.json` needs none
+- [x] Registration page (new design, all sections)
+- [x] Real sign in page, token storage (`sessionStorage`), guard for signed-in pages, sign out button
+- [x] Run the whole flow in a browser against the running service (register, wrong password, sign in, reload; 2026-12-18)
 
 ## Phase 3: separate each person's data (waiting for phases 1 and 2 to work end to end)
 
