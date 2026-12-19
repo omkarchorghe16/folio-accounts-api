@@ -28,5 +28,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V1__create_accounts.sql` | Schema `accounts`: professions, countries, states, investment_sectors, investment_industries, accounts, account_investment_focus, refresh_tokens, with the starter lists |
 | `V4__feature_flags.sql` | `feature_flags`: one on/off switch per menu page of the web app (all on at first) |
 | `V5__role_page_access.sql` | `role_feature_access`: page access per role; the switches of V4 become the USER row, ADMIN gets all |
+| `V6__crypto_for_users.sql` | opens the Crypto page to the USER role |
+| `V7__site_settings.sql` | `site_settings`: company contact and app store links for the About page |
 | `V3__sessions_and_activity.sql` | `sessions` (one per sign in), `login_activity` (the log), and `refresh_tokens.session_id` |
 | `V2__admin_account.sql` | Adds `username` and `role` to accounts (the admin is an account; `auth/AdminAccountSeeder` creates it at start-up) |
