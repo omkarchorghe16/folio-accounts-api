@@ -22,7 +22,7 @@ All broken rules are returned together in `details` (field name to message), so 
 
 ## Tables (schema `accounts`)
 
-`accounts`, `account_investment_focus`, `refresh_tokens`, and the lists `professions`, `countries`, `states`,
+`accounts`, `account_investment_focus`, `refresh_tokens`, `sessions`, `login_activity`, and the lists `professions`, `countries`, `states`,
 `investment_sectors`, `investment_industries`. The lists are seeded by `V1__create_accounts.sql`; the admin endpoints add,
 rename and hide professions and industries (hidden ones disappear from the form; accounts that chose them keep them).
 The industry list is this service's own (11 sectors, about 55 industries), not a copy of the sector catalog of
@@ -39,12 +39,42 @@ folio-market-feed-svc, so the two services do not read each other's tables.
   password). The row is created at start-up by `AdminAccountSeeder` when no admin exists (account 1 in the dev database:
   username `admin`, password `admin` from `ADMIN_USERNAME` / `ADMIN_PASSWORD`, email `admin@folio-pro.local`, placeholder
   details: born 1990-01-01, US, risk 50 / 50, first industry as focus; replace them later). The token has role
-  `ADMIN`, no account id and no refresh token yet. More admins: `GET/POST /api/v1/admin/admins` and `PUT /api/v1/admin/admins/{id}/password` (admin token; a new admin gets placeholder birth date and country; username has no `@`). The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
+  `ADMIN`; like anyone's sign in it is a session with a refresh token. More admins: `GET/POST /api/v1/admin/admins` and `PUT /api/v1/admin/admins/{id}/password` (admin token; a new admin gets placeholder birth date and country; username has no `@`). The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
+- Every sign in is a **session** (table `sessions`: device address and browser text, last active, expiry). The access
+  token carries the session id (`sid`); a token works only while its session is active, so signing out, ending a session
+  or changing the password stops a token at once, not after 15 minutes. Renewing a sign in keeps the session; `last
+  active` is the time of the last renewal.
 - `GET /api/v1/auth/jwks` is the public key as a JWK Set. Other services will check tokens with it, so only this service
   can make one.
+
+## Profile
+
+All under `/api/v1/accounts/me`, for the signed-in person (the admin has a profile too):
+
+- `GET` the account; `PUT` changes it. `PUT` takes the whole form (everything except email and password), follows the same
+  rules as registration (`AccountDetailsService`), and clears an optional value that is left out. The email cannot be
+  changed yet.
+- `POST /password` with the current and the new password: a wrong current password is a 400 on `currentPassword` (and
+  counts toward the same 5-attempt limit); on success every other session of the account is ended.
+- `GET /sessions` lists the active sign-ins (`current` marks the one that asked); `DELETE /sessions/{id}` ends one
+  (404 for anyone else's id).
+- `GET /activity` is the person's own activity log, newest first.
+
+Admin: `GET /api/v1/admin/activity?accountId=` (everyone's, or one account's), `GET /api/v1/admin/sessions` (the 200 most
+recently active), `DELETE /api/v1/admin/sessions/{id}`.
+
+## Activity log (table `login_activity`)
+
+Events: `LOGIN_SUCCESS`, `LOGIN_FAILED` (detail: unknown email, wrong password, not a person account), `LOGIN_BLOCKED`
+(too many wrong passwords), `LOGOUT`, `SESSION_ENDED` (by the person, from another device, or by an admin),
+`PASSWORD_CHANGED`, `PASSWORD_CHANGE_FAILED`, `PROFILE_UPDATED`. Each line has the account (empty when the email of a
+failed sign in is nobody's), the session, the time, the device address and the browser text. The email, password and
+tokens are never stored there. The address is the first `X-Forwarded-For` value or the connection's address; a caller can
+set that header, so it is for people to read and never decides anything. Lines are never deleted yet (see
+`docs/plan.md`).
 
 ## Privacy
 
 Passwords, tokens, emails and request bodies are never logged; error logs name fields only. The admin account list shows
-no income, address or targets. Metrics: `accounts.registrations` and `accounts.logins` (tag `outcome`), plus the
+no income, address or targets. Metrics: `accounts.registrations` and `accounts.logins` (tag `outcome`), `accounts.activity` (tag `event`), plus the
 framework's request metrics at `/actuator/prometheus`.

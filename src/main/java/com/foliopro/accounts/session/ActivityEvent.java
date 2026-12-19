@@ -1,0 +1,13 @@
+package com.foliopro.accounts.session;
+
+/** What the activity log records about an account's sign in. */
+public enum ActivityEvent {
+    LOGIN_SUCCESS,
+    LOGIN_FAILED,
+    LOGIN_BLOCKED,
+    LOGOUT,
+    SESSION_ENDED,
+    PASSWORD_CHANGED,
+    PASSWORD_CHANGE_FAILED,
+    PROFILE_UPDATED
+}

@@ -133,6 +133,62 @@
         },
         "type" : "object"
       },
+      "ActivityPageResponse" : {
+        "properties" : {
+          "activity" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ActivityResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ActivityResponse" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "event" : {
+            "enum" : [ "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGIN_BLOCKED", "LOGOUT", "SESSION_ENDED", "PASSWORD_CHANGED", "PASSWORD_CHANGE_FAILED", "PROFILE_UPDATED" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "ipAddress" : {
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "sessionId" : {
+            "type" : "string"
+          },
+          "userAgent" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AdminCreateRequest" : {
         "properties" : {
           "email" : {
@@ -337,6 +393,23 @@
         },
         "type" : "object"
       },
+      "PasswordChangeRequest" : {
+        "properties" : {
+          "currentPassword" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "newPassword" : {
+            "maxLength" : 72,
+            "minLength" : 8,
+            "pattern" : "^(?=.*\\p{L})(?=.*\\d).+$",
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ],
+        "type" : "object"
+      },
       "ProfessionOption" : {
         "properties" : {
           "id" : {
@@ -384,6 +457,94 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "ProfileUpdateRequest" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "annualIncome" : {
+            "maximum" : 1000000000000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "city" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "countryCode" : {
+            "maxLength" : 5,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "currentYearTarget" : {
+            "maximum" : 1000000000000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "dateOfBirth" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^\\p{L}[\\p{L} '.-]*$",
+            "type" : "string"
+          },
+          "industryIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 30,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "lastName" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^\\p{L}[\\p{L} '.-]*$",
+            "type" : "string"
+          },
+          "professionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "retirementTargetAmount" : {
+            "maximum" : 1000000000000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "retirementTargetYear" : {
+            "format" : "int32",
+            "maximum" : 2300,
+            "minimum" : 1900,
+            "type" : "integer"
+          },
+          "riskCapacity" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "riskTolerance" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "stateCode" : {
+            "maxLength" : 10,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "countryCode", "dateOfBirth", "firstName", "industryIds", "lastName" ],
         "type" : "object"
       },
       "RefreshRequest" : {
@@ -538,6 +699,39 @@
         },
         "type" : "object"
       },
+      "SessionResponse" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "current" : {
+            "type" : "boolean"
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "ipAddress" : {
+            "type" : "string"
+          },
+          "lastActiveAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "userAgent" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "StateOption" : {
         "properties" : {
           "code" : {
@@ -578,7 +772,7 @@
     }
   },
   "info" : {
-    "description" : "Registration, sign in, tokens and admin of Folio Pro. A sign in gives a short-lived access token (send it as \"Authorization: Bearer ...\") and a refresh token. The admin account is a development placeholder (see application.yml).",
+    "description" : "Registration, sign in, tokens and admin of Folio Pro. A sign in gives a short-lived access token (send it as \"Authorization: Bearer ...\") and a refresh token. Every sign in is a session that can be listed and ended, and sign-ins, failures and sign-outs are logged. The admin is an account with the role ADMIN.",
     "title" : "Folio Accounts API",
     "version" : "v1"
   },
@@ -602,6 +796,143 @@
         },
         "summary" : "Get my account",
         "tags" : [ "Accounts" ]
+      },
+      "put" : {
+        "description" : "Send the whole form: an optional value left out is cleared. 400 with a message per field when a rule is broken. The email cannot be changed.",
+        "operationId" : "updateMyProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfileUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change my profile",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/accounts/me/activity" : {
+      "get" : {
+        "description" : "Newest first.",
+        "operationId" : "listMyActivity",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActivityPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List my sign-in activity",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/accounts/me/password" : {
+      "post" : {
+        "description" : "Needs the current password (400 on the field currentPassword when it is wrong; 429 after too many wrong ones). Every other sign-in of the account is ended.",
+        "operationId" : "changeMyPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Change my password",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/accounts/me/sessions" : {
+      "get" : {
+        "description" : "The one that asked has current = true.",
+        "operationId" : "listMySessions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SessionResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List my active sign-ins",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/accounts/me/sessions/{sessionId}" : {
+      "delete" : {
+        "description" : "404 for an id that is not one of my active sign-ins. Ending the current one signs me out.",
+        "operationId" : "endMySession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "End one of my sign-ins",
+        "tags" : [ "Profile" ]
       }
     },
     "/api/v1/admin/accounts" : {
@@ -644,6 +975,56 @@
         },
         "summary" : "List accounts, newest first",
         "tags" : [ "Admin accounts" ]
+      }
+    },
+    "/api/v1/admin/activity" : {
+      "get" : {
+        "description" : "Of one account with accountId, else of everyone, including failed sign-ins of unknown emails.",
+        "operationId" : "listActivity",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "accountId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActivityPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List sign-in activity, newest first",
+        "tags" : [ "Admin activity" ]
       }
     },
     "/api/v1/admin/admins" : {
@@ -906,9 +1287,53 @@
         "tags" : [ "Admin professions" ]
       }
     },
+    "/api/v1/admin/sessions" : {
+      "get" : {
+        "description" : "The 200 most recently active.",
+        "operationId" : "listSessions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SessionResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List the active sign-ins of everyone",
+        "tags" : [ "Admin activity" ]
+      }
+    },
+    "/api/v1/admin/sessions/{sessionId}" : {
+      "delete" : {
+        "description" : "404 for an id that is not an active sign-in.",
+        "operationId" : "endSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "End any sign-in",
+        "tags" : [ "Admin activity" ]
+      }
+    },
     "/api/v1/auth/admin/login" : {
       "post" : {
-        "description" : "Development placeholder: the name and password come from configuration. The token has role ADMIN and no refresh token.",
+        "description" : "The admin is an account with the role ADMIN, signed in by username. The token has role ADMIN; like any sign in it is a session with a refresh token.",
         "operationId" : "loginAdmin",
         "requestBody" : {
           "content" : {
@@ -988,7 +1413,7 @@
     },
     "/api/v1/auth/logout" : {
       "post" : {
-        "description" : "Ends the sign in of the refresh token. Always 204.",
+        "description" : "Ends the session of the refresh token and records it. Always 204.",
         "operationId" : "logout",
         "requestBody" : {
           "content" : {
@@ -1091,8 +1516,14 @@
     }
   },
   "tags" : [ {
+    "description" : "The signed-in person's profile, password, sign-ins and activity",
+    "name" : "Profile"
+  }, {
     "description" : "Creating a new account",
     "name" : "Registration"
+  }, {
+    "description" : "Everyone's sign-ins and activity. Needs an admin token.",
+    "name" : "Admin activity"
   }, {
     "description" : "The industries of the investment focus list. Needs an admin token.",
     "name" : "Admin industries"

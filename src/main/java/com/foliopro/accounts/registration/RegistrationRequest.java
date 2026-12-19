@@ -1,5 +1,6 @@
 package com.foliopro.accounts.registration;
 
+import com.foliopro.accounts.account.AccountDetails;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -77,7 +78,7 @@ public record RegistrationRequest(
         BigDecimal currentYearTarget,
         @NotEmpty(message = "Pick at least one industry")
         @Size(max = 30, message = "Pick at most 30 industries")
-        List<@NotNull(message = "Not a known industry") Long> industryIds) {
+        List<@NotNull(message = "Not a known industry") Long> industryIds) implements AccountDetails {
 
     public static final String NAME_PATTERN = "^\\p{L}[\\p{L} '.-]*$";
     public static final String PASSWORD_PATTERN = "^(?=.*\\p{L})(?=.*\\d).+$";

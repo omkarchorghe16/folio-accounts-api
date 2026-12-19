@@ -4,8 +4,10 @@ import com.foliopro.accounts.account.AdminCreateRequest;
 import com.foliopro.accounts.account.AdminManagementService;
 import com.foliopro.accounts.account.AdminPasswordRequest;
 import com.foliopro.accounts.account.AdminResponse;
+import com.foliopro.accounts.session.ClientInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,7 +49,8 @@ public class AdminUserController {
     @PutMapping("/{adminId}/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Set an admin's password", description = "404 for an id that is not an admin.")
-    public void changePassword(@PathVariable Long adminId, @Valid @RequestBody AdminPasswordRequest request) {
-        adminManagementService.changePassword(adminId, request);
+    public void changePassword(@PathVariable Long adminId, @Valid @RequestBody AdminPasswordRequest request,
+            HttpServletRequest http) {
+        adminManagementService.changePassword(adminId, request, ClientInfo.from(http));
     }
 }

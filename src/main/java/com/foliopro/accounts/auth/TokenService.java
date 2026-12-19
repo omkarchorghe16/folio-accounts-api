@@ -40,6 +40,7 @@ import java.util.UUID;
 public class TokenService {
     private static final Logger log = LoggerFactory.getLogger(TokenService.class);
     private static final String ROLE_CLAIM = "role";
+    private static final String SESSION_CLAIM = "sid";
     private static final String KEY_ID = "accounts-1";
 
     private final AuthProperties properties;
@@ -59,8 +60,9 @@ public class TokenService {
         Instant now = clock.instant();
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
                 .issuer(properties.issuer())
-                .subject(user.accountId() == null ? "admin" : user.accountId().toString())
+                .subject(user.accountId().toString())
                 .claim(ROLE_CLAIM, user.role().name())
+                .claim(SESSION_CLAIM, user.sessionId())
                 .issueTime(Date.from(now))
                 .expirationTime(Date.from(now.plus(accessTokenLifetime())))
                 .jwtID(UUID.randomUUID().toString())
@@ -90,8 +92,11 @@ public class TokenService {
                 throw new InvalidTokenException();
             }
             Role role = Role.valueOf(claims.getStringClaim(ROLE_CLAIM));
-            Long accountId = role == Role.ADMIN ? null : Long.valueOf(claims.getSubject());
-            return new AuthenticatedUser(accountId, role);
+            String sessionId = claims.getStringClaim(SESSION_CLAIM);
+            if (sessionId == null || sessionId.isBlank()) {
+                throw new InvalidTokenException();
+            }
+            return new AuthenticatedUser(Long.valueOf(claims.getSubject()), role, sessionId);
         } catch (ParseException | JOSEException | IllegalArgumentException | NullPointerException exception) {
             throw new InvalidTokenException();
         }

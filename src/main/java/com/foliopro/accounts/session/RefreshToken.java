@@ -1,4 +1,4 @@
-package com.foliopro.accounts.auth;
+package com.foliopro.accounts.session;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,6 +21,9 @@ public class RefreshToken {
     @Column(name = "account_id", nullable = false)
     private Long accountId;
 
+    @Column(name = "session_id", length = 36)
+    private String sessionId;
+
     @Column(name = "token_hash", nullable = false, length = 64)
     private String tokenHash;
 
@@ -36,8 +39,9 @@ public class RefreshToken {
     protected RefreshToken() {
     }
 
-    public RefreshToken(Long accountId, String tokenHash, Instant createdAt, Instant expiresAt) {
+    public RefreshToken(Long accountId, String sessionId, String tokenHash, Instant createdAt, Instant expiresAt) {
         this.accountId = accountId;
+        this.sessionId = sessionId;
         this.tokenHash = tokenHash;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
@@ -45,6 +49,11 @@ public class RefreshToken {
 
     public Long getAccountId() {
         return accountId;
+    }
+
+    /** The session this token renews; null for a token made before sessions existed. */
+    public String getSessionId() {
+        return sessionId;
     }
 
     public Instant getExpiresAt() {

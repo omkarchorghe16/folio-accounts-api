@@ -484,6 +484,245 @@
           }
         }
       ]
+    },
+    {
+      "name": "Profile and sign-ins",
+      "item": [
+        {
+          "name": "Change my profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/accounts/me",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Asha\",\n  \"lastName\": \"Rao\",\n  \"dateOfBirth\": \"1990-05-17\",\n  \"countryCode\": \"US\",\n  \"stateCode\": \"CA\",\n  \"city\": \"San Jose\",\n  \"address\": \"1 Main Street\",\n  \"annualIncome\": 120000.5,\n  \"riskTolerance\": 60,\n  \"riskCapacity\": 40,\n  \"retirementTargetAmount\": 2000000,\n  \"retirementTargetYear\": 2055,\n  \"currentYearTarget\": 30000,\n  \"industryIds\": [\n    1\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Change my password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/accounts/me/password",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts",
+                "me",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Sunrise2026\",\n  \"newPassword\": \"Moonrise2027\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My sign-ins",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/accounts/me/sessions",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts",
+                "me",
+                "sessions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "End one of my sign-ins",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/accounts/me/sessions/SESSION-ID",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts",
+                "me",
+                "sessions",
+                "SESSION-ID"
+              ]
+            }
+          }
+        },
+        {
+          "name": "My activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/accounts/me/activity?page=0&size=20",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts",
+                "me",
+                "activity"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin: activity of everyone",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/admin/activity?page=0&size=20",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "activity"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin: active sign-ins",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/admin/sessions",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "sessions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin: end any sign-in",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/admin/sessions/SESSION-ID",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "sessions",
+                "SESSION-ID"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

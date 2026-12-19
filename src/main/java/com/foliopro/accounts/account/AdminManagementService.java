@@ -4,6 +4,10 @@ import com.foliopro.accounts.common.exception.DuplicateEmailException;
 import com.foliopro.accounts.common.exception.DuplicateUsernameException;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;
+import com.foliopro.accounts.session.ActivityEvent;
+import com.foliopro.accounts.session.ActivityRecorder;
+import com.foliopro.accounts.session.ClientInfo;
+import com.foliopro.accounts.session.SessionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,10 +32,15 @@ public class AdminManagementService {
 
     private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SessionService sessionService;
+    private final ActivityRecorder activityRecorder;
     private final Clock clock;
 
-    public AdminManagementService(AccountRepository accountRepository, PasswordEncoder passwordEncoder, Clock clock) {
+    public AdminManagementService(AccountRepository accountRepository, PasswordEncoder passwordEncoder,
+            SessionService sessionService, ActivityRecorder activityRecorder, Clock clock) {
         this.accountRepository = accountRepository;
+        this.sessionService = sessionService;
+        this.activityRecorder = activityRecorder;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
     }
@@ -63,13 +72,16 @@ public class AdminManagementService {
     }
 
     @Transactional
-    public void changePassword(Long adminId, AdminPasswordRequest request) {
+    public void changePassword(Long adminId, AdminPasswordRequest request, ClientInfo client) {
         checkPasswordBytes(request.newPassword());
         Account admin = accountRepository.findById(adminId)
                 .filter(account -> ADMIN_ROLE.equals(account.getRole()))
                 .orElseThrow(() -> new ResourceNotFoundException("No admin with this id"));
         admin.setPasswordHash(passwordEncoder.encode(request.newPassword()), clock.instant());
-        log.info("Changed an admin password: accountId={}", admin.getId());
+        int ended = sessionService.endOtherSessions(adminId, null, "PASSWORD_RESET");
+        activityRecorder.record(adminId, null, ActivityEvent.PASSWORD_CHANGED, "Reset by an admin; " + ended
+                + " sign-in(s) ended", client);
+        log.info("Changed an admin password: accountId={} sessionsEnded={}", admin.getId(), ended);
     }
 
     private void checkPasswordBytes(String password) {

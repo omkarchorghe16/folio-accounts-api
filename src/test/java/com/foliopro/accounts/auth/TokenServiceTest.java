@@ -28,30 +28,40 @@ class TokenServiceTest {
     @Test
     void aTokenCarriesTheAccountAndRoleAndExpires() {
         TokenService tokens = service(NOW);
-        String token = tokens.createAccessToken(new AuthenticatedUser(42L, Role.USER));
+        String token = tokens.createAccessToken(new AuthenticatedUser(42L, Role.USER, "session-1"));
 
-        assertThat(tokens.readAccessToken(token)).isEqualTo(new AuthenticatedUser(42L, Role.USER));
+        assertThat(tokens.readAccessToken(token)).isEqualTo(new AuthenticatedUser(42L, Role.USER, "session-1"));
         TokenService later = new TokenService(properties("", ""), Clock.fixed(NOW.plus(Duration.ofMinutes(16)),
                 ZoneOffset.UTC));
         assertThatThrownBy(() -> later.readAccessToken(token)).isInstanceOf(InvalidTokenException.class);
     }
 
     @Test
-    void anAdminTokenHasNoAccount() {
+    void anAdminTokenHasTheAdminAccountAndTheSession() {
         TokenService tokens = service(NOW);
 
         AuthenticatedUser admin = tokens.readAccessToken(
-                tokens.createAccessToken(new AuthenticatedUser(null, Role.ADMIN)));
+                tokens.createAccessToken(new AuthenticatedUser(1L, Role.ADMIN, "session-9")));
 
-        assertThat(admin.accountId()).isNull();
+        assertThat(admin.accountId()).isEqualTo(1L);
         assertThat(admin.role()).isEqualTo(Role.ADMIN);
+        assertThat(admin.sessionId()).isEqualTo("session-9");
+    }
+
+    @Test
+    void aTokenWithoutASessionIsRefused() {
+        TokenService tokens = service(NOW);
+
+        String token = tokens.createAccessToken(new AuthenticatedUser(5L, Role.USER, null));
+
+        assertThatThrownBy(() -> tokens.readAccessToken(token)).isInstanceOf(InvalidTokenException.class);
     }
 
     @Test
     void aChangedTokenAndATokenFromAnotherKeyAreRefused() {
         TokenService tokens = service(NOW);
         TokenService other = service(NOW);
-        String token = tokens.createAccessToken(new AuthenticatedUser(1L, Role.USER));
+        String token = tokens.createAccessToken(new AuthenticatedUser(1L, Role.USER, "session-1"));
         String[] parts = token.split("\\.");
         String promoted = parts[0] + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(
                 "{\"sub\":\"1\",\"role\":\"ADMIN\",\"iss\":\"folio-accounts-api\",\"exp\":9999999999}".getBytes())
@@ -75,7 +85,7 @@ class TokenServiceTest {
         Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 
         String token = new TokenService(properties(privatePem, publicPem), clock)
-                .createAccessToken(new AuthenticatedUser(7L, Role.USER));
+                .createAccessToken(new AuthenticatedUser(7L, Role.USER, "session-1"));
 
         assertThat(new TokenService(properties(privatePem.replace("\n", "\\n"), publicPem), clock)
                 .readAccessToken(token).accountId()).isEqualTo(7L);

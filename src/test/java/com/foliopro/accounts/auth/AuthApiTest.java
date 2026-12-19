@@ -152,8 +152,8 @@ class AuthApiTest {
                         .content("{\"username\":\"admin\",\"password\":\"admin\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("ADMIN"))
-                .andExpect(jsonPath("$.refreshToken").doesNotExist())
-                .andExpect(jsonPath("$.accountId").doesNotExist());
+                .andExpect(jsonPath("$.refreshToken").exists())
+                .andExpect(jsonPath("$.accountId").value(org.hamcrest.Matchers.greaterThan(0)));
         mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
                         .content("{\"username\":\"admin\",\"password\":\"nope\"}"))
                 .andExpect(status().isUnauthorized());

@@ -118,6 +118,10 @@ public class Account {
         return id;
     }
 
+    public void touch(Instant now) {
+        this.updatedAt = now;
+    }
+
     /** The sign in name of an admin; null for people who sign in with their email. */
     public String getUsername() {
         return username;
@@ -139,8 +143,16 @@ public class Account {
         return firstName;
     }
 
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
     public String getLastName() {
         return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
     public String getEmail() {
@@ -160,8 +172,16 @@ public class Account {
         return dateOfBirth;
     }
 
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+
     public String getCountryCode() {
         return countryCode;
+    }
+
+    public void setCountryCode(String countryCode) {
+        this.countryCode = countryCode;
     }
 
     public String getStateCode() {

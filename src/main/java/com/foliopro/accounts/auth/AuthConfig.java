@@ -1,5 +1,6 @@
 package com.foliopro.accounts.auth;
 
+import com.foliopro.accounts.session.SessionService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -12,9 +13,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class AuthConfig implements WebMvcConfigurer {
 
     private final TokenService tokenService;
+    private final SessionService sessionService;
 
-    public AuthConfig(TokenService tokenService) {
+    public AuthConfig(TokenService tokenService, SessionService sessionService) {
         this.tokenService = tokenService;
+        this.sessionService = sessionService;
     }
 
     @Bean
@@ -24,7 +27,7 @@ public class AuthConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new AuthInterceptor(tokenService, null)).addPathPatterns("/api/v1/accounts/**");
-        registry.addInterceptor(new AuthInterceptor(tokenService, Role.ADMIN)).addPathPatterns("/api/v1/admin/**");
+        registry.addInterceptor(new AuthInterceptor(tokenService, sessionService, null)).addPathPatterns("/api/v1/accounts/**");
+        registry.addInterceptor(new AuthInterceptor(tokenService, sessionService, Role.ADMIN)).addPathPatterns("/api/v1/admin/**");
     }
 }

@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 18 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 26 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -15,6 +15,14 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/accounts` | List accounts, newest first | page (query), size (query) |  | 200 |
+
+## Admin activity
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/activity` | List sign-in activity, newest first | accountId (query), page (query), size (query) |  | 200 |
+| GET | `/api/v1/admin/sessions` | List the active sign-ins of everyone |  |  | 200 |
+| DELETE | `/api/v1/admin/sessions/{sessionId}` | End any sign-in | sessionId* (path) |  | 204 |
 
 ## Admin admins
 
@@ -49,6 +57,16 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/auth/login` | Sign in with email and password |  | LoginRequest | 200 |
 | POST | `/api/v1/auth/logout` | Sign out |  | RefreshRequest | 204 |
 | POST | `/api/v1/auth/refresh` | Swap a refresh token for a new access token and refresh token |  | RefreshRequest | 200 |
+
+## Profile
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| PUT | `/api/v1/accounts/me` | Change my profile |  | ProfileUpdateRequest | 200 |
+| GET | `/api/v1/accounts/me/activity` | List my sign-in activity | page (query), size (query) |  | 200 |
+| POST | `/api/v1/accounts/me/password` | Change my password |  | PasswordChangeRequest | 204 |
+| GET | `/api/v1/accounts/me/sessions` | List my active sign-ins |  |  | 200 |
+| DELETE | `/api/v1/accounts/me/sessions/{sessionId}` | End one of my sign-ins | sessionId* (path) |  | 204 |
 
 ## Registration
 
