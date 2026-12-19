@@ -77,8 +77,18 @@ the data is protected by the token check of folio-portfolio-api (a user only eve
 ## Settings choices (table `account_preferences`)
 
 What a person picks on the Settings page, kept with the account so it follows them to every device: `startPage` (a page key
-of `feature_flags`, or empty for the app's own), `defaultMarket` (`US` or `INDIA`) and `hideAmounts`. `GET` and `PUT
-/api/v1/accounts/me/preferences` (any signed-in person, own account only); no row means the defaults (empty, `US`, false).
+of `feature_flags`, or empty for the app's own), `defaultMarket` (`US` or `INDIA`), `hideAmounts`, `dateFormat` (`DMY` 19 Dec 2026,
+`MDY` Dec 19, 2026 or `ISO` 2026-12-19), `numberFormat` (`AUTO` by currency, `INTERNATIONAL` 1,234,567 or `INDIAN` 12,34,567),
+`compactTables` and `aiProvider` (`GEMINI` or `GROQ`). `GET` and `PUT
+/api/v1/accounts/me/preferences` (any signed-in person, own account only); no row means the defaults (empty, `US`, false, `DMY`, `AUTO`, false, `GEMINI`).
+
+## Deleting an account
+
+`DELETE /api/v1/accounts/me` with `{"password": "…"}` deletes the caller's own account softly: `accounts.status` becomes
+`DELETED` (`deleted_at` is set), every sign in of the account ends and the activity log records `ACCOUNT_DELETED`. Nothing is
+erased, so the data in the other services stays. Sign in and refresh already accept only `ACTIVE` accounts, so the person
+cannot come back, and the email stays taken. A wrong password is a 400 on `password` and counts against the password limit;
+an admin account answers 403. There is no screen for it yet.
 
 ## Website details (table `site_settings`)
 

@@ -25,6 +25,18 @@ public class AccountPreferences {
     @Column(name = "hide_amounts", nullable = false)
     private boolean hideAmounts;
 
+    @Column(name = "date_format", nullable = false, length = 5)
+    private String dateFormat = "DMY";
+
+    @Column(name = "number_format", nullable = false, length = 14)
+    private String numberFormat = "AUTO";
+
+    @Column(name = "compact_tables", nullable = false)
+    private boolean compactTables;
+
+    @Column(name = "ai_provider", nullable = false, length = 10)
+    private String aiProvider = "GEMINI";
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
 
@@ -47,10 +59,30 @@ public class AccountPreferences {
         return hideAmounts;
     }
 
-    public void update(String startPage, String defaultMarket, boolean hideAmounts) {
+    public String getDateFormat() {
+        return dateFormat;
+    }
+
+    public String getNumberFormat() {
+        return numberFormat;
+    }
+
+    public boolean isCompactTables() {
+        return compactTables;
+    }
+
+    public String getAiProvider() {
+        return aiProvider;
+    }
+
+    public void update(PreferencesRequest request, String startPage) {
         this.startPage = startPage;
-        this.defaultMarket = defaultMarket;
-        this.hideAmounts = hideAmounts;
+        this.defaultMarket = request.defaultMarket();
+        this.hideAmounts = request.hideAmounts();
+        this.dateFormat = request.dateFormat();
+        this.numberFormat = request.numberFormat();
+        this.compactTables = request.compactTables();
+        this.aiProvider = request.aiProvider();
         this.updatedAt = Instant.now();
     }
 }

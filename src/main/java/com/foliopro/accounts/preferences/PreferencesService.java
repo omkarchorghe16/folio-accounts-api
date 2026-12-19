@@ -9,7 +9,7 @@ import java.util.Map;
 
 @Service
 public class PreferencesService {
-    private static final PreferencesResponse DEFAULTS = new PreferencesResponse(null, "US", false);
+    private static final PreferencesResponse DEFAULTS = new PreferencesResponse(null, "US", false, "DMY", "AUTO", false, "GEMINI");
 
     private final AccountPreferencesRepository repository;
     private final FeatureFlagRepository features;
@@ -31,11 +31,12 @@ public class PreferencesService {
             throw new InvalidRegistrationException(Map.of("startPage", "is not a page of the app"));
         }
         AccountPreferences preferences = repository.findById(accountId).orElseGet(() -> new AccountPreferences(accountId));
-        preferences.update(startPage, request.defaultMarket(), request.hideAmounts());
+        preferences.update(request, startPage);
         return toResponse(repository.save(preferences));
     }
 
     private static PreferencesResponse toResponse(AccountPreferences p) {
-        return new PreferencesResponse(p.getStartPage(), p.getDefaultMarket(), p.isHideAmounts());
+        return new PreferencesResponse(p.getStartPage(), p.getDefaultMarket(), p.isHideAmounts(), p.getDateFormat(),
+                p.getNumberFormat(), p.isCompactTables(), p.getAiProvider());
     }
 }

@@ -41,6 +41,9 @@ public class Account {
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     @Column(name = "date_of_birth", nullable = false)
     private LocalDate dateOfBirth;
 
@@ -266,6 +269,13 @@ public class Account {
 
     public String getStatus() {
         return status;
+    }
+
+    /** Soft delete: the data stays, but the account can no longer sign in. */
+    public void markDeleted(Instant now) {
+        this.status = "DELETED";
+        this.deletedAt = now;
+        this.updatedAt = now;
     }
 
     public Set<InvestmentIndustry> getInvestmentFocus() {

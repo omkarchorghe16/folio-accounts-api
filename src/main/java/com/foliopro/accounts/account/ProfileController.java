@@ -72,6 +72,18 @@ public class ProfileController {
         profileService.changePassword(user.accountId(), user.sessionId(), request, ClientInfo.from(http));
     }
 
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete my account",
+            description = "Needs the password (400 on the field password when it is wrong; 429 after too many wrong ones; "
+                    + "403 for an admin account). The account is marked DELETED and every sign in ends; no data is erased, "
+                    + "the email stays taken, and the person can no longer sign in.")
+    public void deleteMyAccount(
+            @Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user,
+            @Valid @RequestBody AccountDeleteRequest request, HttpServletRequest http) {
+        profileService.deleteAccount(user.accountId(), user.sessionId(), request, ClientInfo.from(http));
+    }
+
     @GetMapping("/sessions")
     @Operation(summary = "List my active sign-ins", description = "The one that asked has current = true.")
     public List<SessionResponse> listMySessions(

@@ -264,4 +264,36 @@ class ProfileApiTest {
                 .andExpect(jsonPath("$.email").value("admin@folio-pro.local"));
         send(get("/api/v1/accounts/me/sessions"), admin, null).andExpect(status().isOk());
     }
+
+    @Test
+    void deletingAnAccountKeepsItsDataButStopsEverySignIn() throws Exception {
+        Person person = signUp();
+        Person otherDevice = new Person(person.email(), TestAccounts.login(mvc, person.email()).get("accessToken").asText(), null);
+
+        send(delete("/api/v1/accounts/me"), person.bearer(), "{\"password\":\"Wrong1234\"}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.password").exists());
+        send(get("/api/v1/accounts/me"), person.bearer(), null).andExpect(status().isOk());
+
+        send(delete("/api/v1/accounts/me"), person.bearer(), "{\"password\":\"" + TestAccounts.PASSWORD + "\"}")
+                .andExpect(status().isNoContent());
+
+        // Every sign in of the account ended, and it cannot sign in or renew again; its email stays taken.
+        send(get("/api/v1/accounts/me"), person.bearer(), null).andExpect(status().isUnauthorized());
+        send(get("/api/v1/accounts/me"), otherDevice.bearer(), null).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/auth/login").contentType("application/json")
+                        .content("{\"email\":\"" + person.email() + "\",\"password\":\"" + TestAccounts.PASSWORD + "\"}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/auth/refresh").contentType("application/json")
+                        .content("{\"refreshToken\":\"" + person.refresh() + "\"}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/registration").contentType("application/json")
+                        .content(TestAccounts.registrationJson(person.email(), TestAccounts.firstIndustryId(mvc))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void theAdminAccountCannotBeDeletedThisWay() throws Exception {
+        send(delete("/api/v1/accounts/me"), "Bearer " + TestAccounts.adminToken(mvc), "{\"password\":\"anything1\"}")
+                .andExpect(status().isForbidden());
+    }
 }

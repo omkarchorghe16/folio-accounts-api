@@ -28,8 +28,15 @@ class PreferencesApiTest {
     }
 
     private static String body(String startPage, String market, boolean hide) {
+        return body(startPage, market, hide, "DMY", "AUTO", false, "GEMINI");
+    }
+
+    private static String body(String startPage, String market, boolean hide, String date, String number,
+                               boolean compact, String ai) {
         return "{\"startPage\":" + (startPage == null ? "null" : "\"" + startPage + "\"")
-                + ",\"defaultMarket\":\"" + market + "\",\"hideAmounts\":" + hide + "}";
+                + ",\"defaultMarket\":\"" + market + "\",\"hideAmounts\":" + hide
+                + ",\"dateFormat\":\"" + date + "\",\"numberFormat\":\"" + number
+                + "\",\"compactTables\":" + compact + ",\"aiProvider\":\"" + ai + "\"}";
     }
 
     @Test
@@ -39,7 +46,11 @@ class PreferencesApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.startPage").doesNotExist())
                 .andExpect(jsonPath("$.defaultMarket").value("US"))
-                .andExpect(jsonPath("$.hideAmounts").value(false));
+                .andExpect(jsonPath("$.hideAmounts").value(false))
+                .andExpect(jsonPath("$.dateFormat").value("DMY"))
+                .andExpect(jsonPath("$.numberFormat").value("AUTO"))
+                .andExpect(jsonPath("$.compactTables").value(false))
+                .andExpect(jsonPath("$.aiProvider").value("GEMINI"));
     }
 
     @Test
@@ -55,6 +66,23 @@ class PreferencesApiTest {
         mvc.perform(put(PATH).header("Authorization", one).contentType(MediaType.APPLICATION_JSON)
                         .content(body("", "US", false)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.startPage").doesNotExist());
+    }
+
+    @Test
+    void savesDisplayChoicesAndRejectsUnknownOnes() throws Exception {
+        String token = person();
+        mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(null, "US", false, "ISO", "INDIAN", true, "GROQ")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dateFormat").value("ISO"))
+                .andExpect(jsonPath("$.numberFormat").value("INDIAN"))
+                .andExpect(jsonPath("$.compactTables").value(true))
+                .andExpect(jsonPath("$.aiProvider").value("GROQ"));
+        for (String bad : new String[] {body(null, "US", false, "XX", "AUTO", false, "GEMINI"),
+                body(null, "US", false, "DMY", "ODD", false, "GEMINI"), body(null, "US", false, "DMY", "AUTO", false, "GPT")}) {
+            mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(bad))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     @Test

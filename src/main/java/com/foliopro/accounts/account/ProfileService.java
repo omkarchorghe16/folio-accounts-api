@@ -1,6 +1,7 @@
 package com.foliopro.accounts.account;
 
 import com.foliopro.accounts.auth.LoginAttemptLimiter;
+import com.foliopro.accounts.common.exception.ForbiddenException;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;
 import com.foliopro.accounts.session.ActivityEvent;
@@ -95,6 +96,32 @@ public class ProfileService {
         activityRecorder.record(accountId, sessionId, ActivityEvent.PASSWORD_CHANGED,
                 ended == 0 ? null : ended + " other sign-in(s) ended", client);
         log.info("Password changed: accountId={} otherSessionsEnded={}", accountId, ended);
+    }
+
+    /**
+     * Deletes the caller's own account, softly: the status becomes DELETED and every sign in ends, but no data is erased.
+     * Needs the password (wrong ones count against the same limit as a password change). The admin cannot be deleted.
+     */
+    @Transactional
+    public void deleteAccount(Long accountId, String sessionId, AccountDeleteRequest request, ClientInfo client) {
+        String limitKey = PASSWORD_LIMIT_KEY + accountId;
+        limiter.checkAllowed(limitKey);
+        Account account = findAccount(accountId);
+        if (!"USER".equals(account.getRole())) {
+            throw new ForbiddenException();
+        }
+        if (!passwordEncoder.matches(request.password(), account.getPasswordHash())) {
+            limiter.recordFailure(limitKey);
+            activityRecorder.record(accountId, sessionId, ActivityEvent.PASSWORD_CHANGE_FAILED,
+                    "Wrong password when deleting the account", client);
+            throw new InvalidRegistrationException(Map.of("password", "The password is not correct"));
+        }
+        limiter.recordSuccess(limitKey);
+        account.markDeleted(clock.instant());
+        int ended = sessionService.endOtherSessions(accountId, null, "ACCOUNT_DELETED");
+        activityRecorder.record(accountId, sessionId, ActivityEvent.ACCOUNT_DELETED,
+                ended == 0 ? null : ended + " sign-in(s) ended", client);
+        log.info("Account deleted (soft): accountId={} signInsEnded={}", accountId, ended);
     }
 
     private Account findAccount(Long accountId) {

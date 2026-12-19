@@ -1,6 +1,17 @@
 {
   "components" : {
     "schemas" : {
+      "AccountDeleteRequest" : {
+        "properties" : {
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password" ],
+        "type" : "object"
+      },
       "AccountPageResponse" : {
         "properties" : {
           "accounts" : {
@@ -166,7 +177,7 @@
             "type" : "string"
           },
           "event" : {
-            "enum" : [ "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGIN_BLOCKED", "LOGOUT", "SESSION_ENDED", "PASSWORD_CHANGED", "PASSWORD_CHANGE_FAILED", "PROFILE_UPDATED" ],
+            "enum" : [ "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGIN_BLOCKED", "LOGOUT", "SESSION_ENDED", "PASSWORD_CHANGED", "PASSWORD_CHANGE_FAILED", "PROFILE_UPDATED", "ACCOUNT_DELETED" ],
             "type" : "string"
           },
           "id" : {
@@ -454,6 +465,17 @@
       },
       "PreferencesRequest" : {
         "properties" : {
+          "aiProvider" : {
+            "pattern" : "GEMINI|GROQ",
+            "type" : "string"
+          },
+          "compactTables" : {
+            "type" : "boolean"
+          },
+          "dateFormat" : {
+            "pattern" : "DMY|MDY|ISO",
+            "type" : "string"
+          },
           "defaultMarket" : {
             "pattern" : "US|INDIA",
             "type" : "string"
@@ -461,20 +483,36 @@
           "hideAmounts" : {
             "type" : "boolean"
           },
+          "numberFormat" : {
+            "pattern" : "AUTO|INTERNATIONAL|INDIAN",
+            "type" : "string"
+          },
           "startPage" : {
             "type" : "string"
           }
         },
-        "required" : [ "defaultMarket", "hideAmounts" ],
+        "required" : [ "aiProvider", "compactTables", "dateFormat", "defaultMarket", "hideAmounts", "numberFormat" ],
         "type" : "object"
       },
       "PreferencesResponse" : {
         "properties" : {
+          "aiProvider" : {
+            "type" : "string"
+          },
+          "compactTables" : {
+            "type" : "boolean"
+          },
+          "dateFormat" : {
+            "type" : "string"
+          },
           "defaultMarket" : {
             "type" : "string"
           },
           "hideAmounts" : {
             "type" : "boolean"
+          },
+          "numberFormat" : {
+            "type" : "string"
           },
           "startPage" : {
             "type" : "string"
@@ -924,6 +962,27 @@
       }
     },
     "/api/v1/accounts/me" : {
+      "delete" : {
+        "description" : "Needs the password (400 on the field password when it is wrong; 429 after too many wrong ones; 403 for an admin account). The account is marked DELETED and every sign in ends; no data is erased, the email stays taken, and the person can no longer sign in.",
+        "operationId" : "deleteMyAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountDeleteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete my account",
+        "tags" : [ "Profile" ]
+      },
       "get" : {
         "description" : "Needs an access token. Only the owner's own account can be read.",
         "operationId" : "getMyAccount",
@@ -1056,7 +1115,7 @@
         "tags" : [ "Preferences" ]
       },
       "put" : {
-        "description" : "Send all three. 400 for a start page that is not a page key, or a market other than US or INDIA.",
+        "description" : "Send all seven. 400 for a start page that is not a page key, or a value outside the allowed ones.",
         "operationId" : "save_1",
         "requestBody" : {
           "content" : {

@@ -33,7 +33,7 @@ public class PreferencesController {
 
     @PutMapping
     @Operation(summary = "Save my Settings choices",
-            description = "Send all three. 400 for a start page that is not a page key, or a market other than US or INDIA.")
+            description = "Send all seven. 400 for a start page that is not a page key, or a value outside the allowed ones.")
     public PreferencesResponse save(
             @Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user,
             @Valid @RequestBody PreferencesRequest request) {
