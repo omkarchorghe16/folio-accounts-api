@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 28 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 29 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -36,7 +36,8 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| PUT | `/api/v1/admin/features/{key}` | Turn a page on or off for every user | key* (path) | FeatureUpdateRequest | 200 |
+| GET | `/api/v1/admin/features` | List every page with the access of each role |  |  | 200 |
+| PUT | `/api/v1/admin/features/{key}/roles/{role}` | Let a role open a page, or not | key* (path), role* (path) | FeatureUpdateRequest | 200 |
 
 ## Admin industries
 
@@ -68,7 +69,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| GET | `/api/v1/accounts/features` | List the switches |  |  | 200 |
+| GET | `/api/v1/accounts/features` | List the pages and whether the caller's role may open them |  |  | 200 |
 
 ## Profile
 

@@ -22,7 +22,7 @@ All broken rules are returned together in `details` (field name to message), so 
 
 ## Tables (schema `accounts`)
 
-`accounts`, `account_investment_focus`, `refresh_tokens`, `sessions`, `login_activity`, `feature_flags`, and the lists `professions`, `countries`, `states`,
+`accounts`, `account_investment_focus`, `refresh_tokens`, `sessions`, `login_activity`, `feature_flags`, `role_feature_access`, and the lists `professions`, `countries`, `states`,
 `investment_sectors`, `investment_industries`. The lists are seeded by `V1__create_accounts.sql`; the admin endpoints add,
 rename and hide professions and industries (hidden ones disappear from the form; accounts that chose them keep them).
 The industry list is this service's own (11 sectors, about 55 industries), not a copy of the sector catalog of
@@ -63,14 +63,16 @@ All under `/api/v1/accounts/me`, for the signed-in person (the admin has a profi
 Admin: `GET /api/v1/admin/activity?accountId=` (everyone's, or one account's), `GET /api/v1/admin/sessions` (the 200 most
 recently active), `DELETE /api/v1/admin/sessions/{id}`.
 
-## Feature switches (table `feature_flags`)
+## Page access by role (tables `feature_flags`, `role_feature_access`)
 
-One switch per menu page of the web app: `dashboard`, `portfolio`, `sectors`, `stocks`, `ipo`, `etfs`, `crypto`,
-`mutual-funds`, `watchlist-us`, `watchlist-india`, all on at first. `GET /api/v1/accounts/features` (any signed-in person)
-lists them; `PUT /api/v1/admin/features/{key}` with `{"isEnabled": false}` (admin) turns one off for every user, and it
-stays off until turned on, also after a restart. The web app hides an off page from the menus and sends a direct visit to
-the dashboard. Profile and Admin cannot be switched off. This only hides pages: the data services still answer, since they
-do not check tokens yet (phase 3).
+`feature_flags` lists the pages of the web app: `dashboard`, `portfolio`, `sectors`, `stocks`, `ipo`, `etfs`, `crypto`,
+`mutual-funds`, `watchlist-us`, `watchlist-india`. `role_feature_access` says, per role (`ADMIN`, `USER`), whether the role may
+open each page; a missing row means on. `GET /api/v1/accounts/features` (any signed-in person) lists the pages as the caller's
+role sees them (`isEnabled`). Admin only: `GET /api/v1/admin/features` is the matrix (each page with `access.ADMIN` and
+`access.USER`), and `PUT /api/v1/admin/features/{key}/roles/{role}` with `{"isEnabled": false}` changes one cell, kept in the
+database across restarts. The web app hides a page that is off for the person's role from the menus and sends a direct visit
+to the dashboard. Profile, Admin, Logs and Page access are not in the list: they cannot be switched off. This hides pages;
+the data is protected by the token check of folio-portfolio-api (a user only ever gets their own data).
 
 ## Activity log (table `login_activity`)
 

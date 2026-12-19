@@ -44,30 +44,45 @@ class FeatureApiTest {
     }
 
     @Test
-    void theAdminTurnsAPageOffAndOnForEveryone() throws Exception {
+    void theAdminChoosesPagesPerRole() throws Exception {
         String admin = admin();
         String someone = person();
 
-        mvc.perform(put("/api/v1/admin/features/crypto").header("Authorization", admin)
+        mvc.perform(put("/api/v1/admin/features/crypto/roles/USER").header("Authorization", admin)
                 .contentType("application/json").content(body(false)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.isEnabled").value(false));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.key=='crypto')].access.USER").value(false))
+                .andExpect(jsonPath("$[?(@.key=='crypto')].access.ADMIN").value(true));
+        // Users lose it at once; the admin keeps it.
         mvc.perform(get("/api/v1/accounts/features").header("Authorization", someone))
                 .andExpect(jsonPath("$[?(@.key=='crypto')].isEnabled").value(false));
-
-        mvc.perform(put("/api/v1/admin/features/crypto").header("Authorization", admin)
-                .contentType("application/json").content(body(true)))
-                .andExpect(status().isOk());
-        mvc.perform(get("/api/v1/accounts/features").header("Authorization", someone))
+        mvc.perform(get("/api/v1/accounts/features").header("Authorization", admin))
                 .andExpect(jsonPath("$[?(@.key=='crypto')].isEnabled").value(true));
+
+        mvc.perform(put("/api/v1/admin/features/crypto/roles/ADMIN").header("Authorization", admin)
+                .contentType("application/json").content(body(false))).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/accounts/features").header("Authorization", admin))
+                .andExpect(jsonPath("$[?(@.key=='crypto')].isEnabled").value(false));
+
+        for (String role : new String[] {"USER", "ADMIN"}) {
+            mvc.perform(put("/api/v1/admin/features/crypto/roles/" + role).header("Authorization", admin)
+                    .contentType("application/json").content(body(true))).andExpect(status().isOk());
+        }
+        mvc.perform(get("/api/v1/admin/features").header("Authorization", admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(10))
+                .andExpect(jsonPath("$[?(@.key=='crypto')].access.USER").value(true));
     }
 
     @Test
-    void peopleCannotChangeAPageAndUnknownKeysAreRefused() throws Exception {
-        mvc.perform(put("/api/v1/admin/features/ipo").header("Authorization", person())
+    void peopleCannotChangeAPageAndBadKeysOrRolesAreRefused() throws Exception {
+        mvc.perform(put("/api/v1/admin/features/ipo/roles/USER").header("Authorization", person())
                 .contentType("application/json").content(body(false))).andExpect(status().isForbidden());
-        mvc.perform(put("/api/v1/admin/features/nope").header("Authorization", admin())
+        mvc.perform(get("/api/v1/admin/features").header("Authorization", person())).andExpect(status().isForbidden());
+        mvc.perform(put("/api/v1/admin/features/nope/roles/USER").header("Authorization", admin())
                 .contentType("application/json").content(body(false))).andExpect(status().isNotFound());
-        mvc.perform(put("/api/v1/admin/features/ipo").header("Authorization", admin())
+        mvc.perform(put("/api/v1/admin/features/ipo/roles/BOSS").header("Authorization", admin())
+                .contentType("application/json").content(body(false))).andExpect(status().isBadRequest());
+        mvc.perform(put("/api/v1/admin/features/ipo/roles/USER").header("Authorization", admin())
                 .contentType("application/json").content("{}")).andExpect(status().isBadRequest());
     }
 }

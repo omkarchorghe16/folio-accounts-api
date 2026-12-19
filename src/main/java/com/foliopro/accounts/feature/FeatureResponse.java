@@ -3,18 +3,14 @@ package com.foliopro.accounts.feature;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * One switch.
+ * One page, as the signed-in person's role sees it.
  *
  * @param key       stable name the web app tests, for example {@code ipo}
  * @param label     the menu name
- * @param isEnabled false hides the page for every user
+ * @param isEnabled false hides the page for people of this role
  */
 public record FeatureResponse(
         String key,
         String label,
-        @Schema(description = "False hides the page for every user") boolean isEnabled) {
-
-    static FeatureResponse from(FeatureFlag flag) {
-        return new FeatureResponse(flag.getKey(), flag.getLabel(), flag.isEnabled());
-    }
+        @Schema(description = "False hides the page for the caller's role") boolean isEnabled) {
 }

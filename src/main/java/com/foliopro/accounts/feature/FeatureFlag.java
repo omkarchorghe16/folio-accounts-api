@@ -5,9 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-import java.time.Instant;
 
-/** One switch of the web app (a menu page); the admin turns it on or off for every user. */
+/** One page of the web app that the admin can give to a role or take away from it. */
 @Entity
 @Table(name = "feature_flags")
 public class FeatureFlag {
@@ -19,14 +18,8 @@ public class FeatureFlag {
     @Column(nullable = false, length = 80)
     private String label;
 
-    @Column(name = "is_enabled", nullable = false)
-    private boolean isEnabled = true;
-
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
-
-    @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt = Instant.now();
 
     protected FeatureFlag() {
     }
@@ -37,14 +30,5 @@ public class FeatureFlag {
 
     public String getLabel() {
         return label;
-    }
-
-    public boolean isEnabled() {
-        return isEnabled;
-    }
-
-    public void setEnabled(boolean enabled, Instant now) {
-        this.isEnabled = enabled;
-        this.updatedAt = now;
     }
 }

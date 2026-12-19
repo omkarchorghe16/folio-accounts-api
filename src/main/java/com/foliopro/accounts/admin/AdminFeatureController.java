@@ -1,20 +1,24 @@
 package com.foliopro.accounts.admin;
 
-import com.foliopro.accounts.feature.FeatureResponse;
+import com.foliopro.accounts.auth.Role;
+import com.foliopro.accounts.feature.FeatureAccessResponse;
 import com.foliopro.accounts.feature.FeatureService;
 import com.foliopro.accounts.feature.FeatureUpdateRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/admin/features")
-@Tag(name = "Admin features", description = "Turn pages of the web app on or off for every user. Needs an admin token.")
+@Tag(name = "Admin features", description = "Choose which pages of the web app each role may open. Needs an admin token.")
 public class AdminFeatureController {
 
     private final FeatureService featureService;
@@ -23,9 +27,18 @@ public class AdminFeatureController {
         this.featureService = featureService;
     }
 
-    @PutMapping("/{key}")
-    @Operation(summary = "Turn a page on or off for every user", description = "404 for an unknown key.")
-    public FeatureResponse setFeature(@PathVariable String key, @Valid @RequestBody FeatureUpdateRequest request) {
-        return featureService.setEnabled(key, request.isEnabled());
+    @GetMapping
+    @Operation(summary = "List every page with the access of each role")
+    public List<FeatureAccessResponse> listAccess() {
+        return featureService.listAccess();
+    }
+
+    @PutMapping("/{key}/roles/{role}")
+    @Operation(summary = "Let a role open a page, or not",
+            description = "404 for an unknown page; 400 for a role other than ADMIN or USER. Applies to everyone of the role.")
+    public List<FeatureAccessResponse> setAccess(@PathVariable String key, @PathVariable Role role,
+                                                 @Valid @RequestBody FeatureUpdateRequest request) {
+        featureService.setEnabled(key, role, request.isEnabled());
+        return featureService.listAccess();
     }
 }
