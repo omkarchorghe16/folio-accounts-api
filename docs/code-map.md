@@ -11,7 +11,7 @@ Keep this file in step with the code: when a controller, table or migration is a
 | `account/AccountController` | `/api/v1/accounts/me` (`GET`) | `AccountService` | accounts, account_investment_focus |
 | `account/ProfileController` | `/api/v1/accounts/me` (`PUT`, `password`, `email`, `sessions`, `sessions/{id}`, `activity`) | `account/ProfileService`, `account/AccountDetailsService` (the rules shared with registration), `session/SessionService`, `session/ActivityRecorder` | accounts, account_investment_focus, sessions, refresh_tokens, login_activity |
 | `feature/FeatureController` | `/api/v1/accounts/features` | `feature/FeatureService` | feature_flags |
-| `admin/AdminFeatureController` | `/api/v1/admin/features` | `feature/FeatureService` | feature_flags, role_feature_access |
+| `admin/AdminFeatureController` | `/api/v1/admin/features` (`{key}/roles/{role}`, `{key}/roles/{role}/markets/{market}`) | `feature/FeatureService` | feature_flags, role_feature_access |
 | `preferences/PreferencesController` | `/api/v1/accounts/me/preferences` | `preferences/PreferencesService` | account_preferences |
 | `site/SiteController` | `/api/v1/site` (no token) | `site/SiteService` | site_settings |
 | `admin/AdminSiteController` | `/api/v1/admin/site` | `site/SiteService` | site_settings |
@@ -19,7 +19,7 @@ Keep this file in step with the code: when a controller, table or migration is a
 | `admin/AdminProfessionController` | `/api/v1/admin/professions` | `reference/ProfessionService` | professions |
 | `admin/AdminIndustryController` | `/api/v1/admin/industries` | `reference/IndustryService` | investment_industries, investment_sectors |
 | `admin/AdminAccountController` | `/api/v1/admin/accounts` | `AccountService` | accounts |
-| `admin/AdminUserController` | `/api/v1/admin/admins` (list, add, set password) | `account/AdminManagementService` | accounts |
+| `admin/AdminUserController` | `/api/v1/admin/admins` (list, add, `{id}/invite`, set password) | `account/AdminManagementService`, `recovery/PasswordRecoveryService` (the invitation email) | accounts, account_tokens |
 
 Other code: `auth/AuthInterceptor` (checks the token, and that its session is still active, on `/api/v1/accounts/**` and `/api/v1/admin/**`),
 `common/config/RequestLoggingFilter` (request id and one log line per request), `common/exception/ApiExceptionHandler`
@@ -33,6 +33,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V6__crypto_for_users.sql` | opens the Crypto page to the USER role |
 | `V7__site_settings.sql` | `site_settings`: company contact and app store links for the About page |
 | `V8__account_preferences.sql` | `account_preferences`: start page, default market and hide-amounts choice of the Settings page |
+| `V12__market_access.sql` | `feature_flags.has_us/has_india` and `role_feature_access.us_enabled/india_enabled`: a switch per role and market on the pages that have markets |
 | `V11__account_tokens.sql` | `account_tokens`: one-time emailed links (password reset, new email), stored as hashes |
 | `V10__theme_preference.sql` | the colour theme (DARK or LIGHT) of the Settings page |
 | `V9__display_preferences_and_account_deletion.sql` | date and number format, compact tables and AI provider choices; `accounts.deleted_at` for a soft delete |

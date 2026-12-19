@@ -35,6 +35,7 @@ public class PasswordRecoveryService {
     private static final Logger log = LoggerFactory.getLogger(PasswordRecoveryService.class);
     private static final String LIMIT_KEY = "forgot:";
     private static final Duration LINK_LIFETIME = Duration.ofMinutes(60);
+    private static final Duration INVITE_LIFETIME = Duration.ofHours(24);
     private static final int MAXIMUM_PASSWORD_BYTES = 72;
     static final String EXPIRED = "This link has expired or was already used. Ask for a new one.";
 
@@ -105,10 +106,12 @@ public class PasswordRecoveryService {
     public void resetPassword(String token, String newPassword, ClientInfo client) {
         Instant now = clock.instant();
         AccountToken found = tokenRepository.findByTokenHash(RecoveryTokens.hash(token))
-                .filter(candidate -> AccountToken.PASSWORD_RESET.equals(candidate.getPurpose()) && candidate.isUsable(now))
+                .filter(candidate -> isPasswordLink(candidate.getPurpose()) && candidate.isUsable(now))
                 .orElseThrow(() -> new InvalidRegistrationException(Map.of("token", EXPIRED)));
+        // A reset link is for a person's account; an invitation is for an admin's. Neither works for the other.
+        String role = AccountToken.ADMIN_INVITE.equals(found.getPurpose()) ? "ADMIN" : "USER";
         Account account = accountRepository.findById(found.getAccountId())
-                .filter(candidate -> "ACTIVE".equals(candidate.getStatus()) && "USER".equals(candidate.getRole()))
+                .filter(candidate -> "ACTIVE".equals(candidate.getStatus()) && role.equals(candidate.getRole()))
                 .orElseThrow(() -> new InvalidRegistrationException(Map.of("token", EXPIRED)));
         if (newPassword.getBytes(StandardCharsets.UTF_8).length > MAXIMUM_PASSWORD_BYTES) {
             throw new InvalidRegistrationException(Map.of("newPassword", "Use at most " + MAXIMUM_PASSWORD_BYTES + " bytes"));
@@ -118,7 +121,7 @@ public class PasswordRecoveryService {
         }
         account.setPasswordHash(passwordEncoder.encode(newPassword), now);
         accountRepository.save(account);
-        tokenRepository.closeOpen(account.getId(), AccountToken.PASSWORD_RESET, now);
+        tokenRepository.closeOpen(account.getId(), found.getPurpose(), now);
         int ended = sessionService.endOtherSessions(account.getId(), null, "PASSWORD_RESET");
         limiter.recordSuccess(account.getEmail());
         activityRecorder.record(account.getId(), null, ActivityEvent.PASSWORD_RESET,
@@ -127,6 +130,30 @@ public class PasswordRecoveryService {
                 "Hello " + account.getFirstName() + ",\n\nThe password of your Folio Pro account was just changed with a reset "
                         + "link, and you were signed out everywhere. If it was not you, ask for a new reset link now and tell us.\n"));
         log.info("Password reset: accountId={} signInsEnded={}", account.getId(), ended);
+    }
+
+    /**
+     * Emails a new admin their username and a link to choose their own password, valid 24 hours. No password is ever sent.
+     * Asking again closes the earlier link.
+     */
+    @Transactional
+    public void inviteAdmin(Account admin) {
+        Instant now = clock.instant();
+        tokenRepository.closeOpen(admin.getId(), AccountToken.ADMIN_INVITE, now);
+        String token = RecoveryTokens.newToken();
+        tokenRepository.save(new AccountToken(admin.getId(), AccountToken.ADMIN_INVITE, RecoveryTokens.hash(token), null,
+                now, now.plus(INVITE_LIFETIME)));
+        emailSender.send(new Email(admin.getEmail(), "You are now an admin of Folio Pro",
+                "Hello " + admin.getFirstName() + ",\n\nYou were added as an admin of Folio Pro.\n\n"
+                        + "Your username: " + admin.getUsername() + "\n\n"
+                        + "Choose your password with this link within " + INVITE_LIFETIME.toHours() + " hours:\n\n"
+                        + mailProperties.link("/reset-password?token=" + token) + "\n\n"
+                        + "Then sign in on the Sign in page with your username (not your email) and that password.\n"));
+        log.info("Admin invitation sent: accountId={}", admin.getId());
+    }
+
+    private static boolean isPasswordLink(String purpose) {
+        return AccountToken.PASSWORD_RESET.equals(purpose) || AccountToken.ADMIN_INVITE.equals(purpose);
     }
 
     private static String normalize(String email) {

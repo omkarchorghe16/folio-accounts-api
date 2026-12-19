@@ -15,6 +15,8 @@ import java.time.Instant;
 public class AccountToken {
     public static final String PASSWORD_RESET = "PASSWORD_RESET";
     public static final String EMAIL_CHANGE = "EMAIL_CHANGE";
+    /** The link a new admin gets to choose a password; it works like a reset link but for an admin account. */
+    public static final String ADMIN_INVITE = "ADMIN_INVITE";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

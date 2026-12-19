@@ -4,6 +4,7 @@ import com.foliopro.accounts.common.exception.DuplicateEmailException;
 import com.foliopro.accounts.common.exception.DuplicateUsernameException;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;
+import com.foliopro.accounts.recovery.PasswordRecoveryService;
 import com.foliopro.accounts.session.ActivityEvent;
 import com.foliopro.accounts.session.ActivityRecorder;
 import com.foliopro.accounts.session.ClientInfo;
@@ -35,9 +36,12 @@ public class AdminManagementService {
     private final SessionService sessionService;
     private final ActivityRecorder activityRecorder;
     private final Clock clock;
+    private final PasswordRecoveryService passwordRecoveryService;
 
     public AdminManagementService(AccountRepository accountRepository, PasswordEncoder passwordEncoder,
-            SessionService sessionService, ActivityRecorder activityRecorder, Clock clock) {
+            SessionService sessionService, ActivityRecorder activityRecorder, Clock clock,
+            PasswordRecoveryService passwordRecoveryService) {
+        this.passwordRecoveryService = passwordRecoveryService;
         this.accountRepository = accountRepository;
         this.sessionService = sessionService;
         this.activityRecorder = activityRecorder;
@@ -54,7 +58,10 @@ public class AdminManagementService {
     public AdminResponse createAdmin(AdminCreateRequest request) {
         String username = request.username().trim();
         String email = request.email().trim().toLowerCase(Locale.ROOT);
-        checkPasswordBytes(request.password());
+        boolean invite = request.password() == null || request.password().isBlank();
+        if (!invite) {
+            checkPasswordBytes(request.password());
+        }
         if (accountRepository.findByUsernameIgnoreCase(username).isPresent()) {
             throw new DuplicateUsernameException();
         }
@@ -62,13 +69,32 @@ public class AdminManagementService {
             throw new DuplicateEmailException();
         }
         Account admin = new Account(request.firstName().trim(), request.lastName().trim(), email,
-                passwordEncoder.encode(request.password()), PLACEHOLDER_BIRTH_DATE, PLACEHOLDER_COUNTRY,
+                passwordEncoder.encode(invite ? unusablePassword() : request.password()), PLACEHOLDER_BIRTH_DATE, PLACEHOLDER_COUNTRY,
                 clock.instant());
         admin.setUsername(username);
         admin.setRole(ADMIN_ROLE);
         Account saved = accountRepository.save(admin);
-        log.info("Created an admin account: accountId={}", saved.getId());
+        log.info("Created an admin account: accountId={} invited={}", saved.getId(), invite);
+        if (invite) {
+            passwordRecoveryService.inviteAdmin(saved);
+        }
         return AdminResponse.from(saved);
+    }
+
+    /** Sends the invitation again (the earlier link stops working). */
+    @Transactional
+    public void resendInvite(Long adminId) {
+        Account admin = accountRepository.findById(adminId)
+                .filter(account -> ADMIN_ROLE.equals(account.getRole()) && "ACTIVE".equals(account.getStatus()))
+                .orElseThrow(() -> new ResourceNotFoundException("No admin with this id"));
+        passwordRecoveryService.inviteAdmin(admin);
+    }
+
+    /** A password nobody knows, so that the account cannot be signed in to before the admin chooses their own. */
+    private static String unusablePassword() {
+        byte[] bytes = new byte[32];
+        new java.security.SecureRandom().nextBytes(bytes);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     @Transactional

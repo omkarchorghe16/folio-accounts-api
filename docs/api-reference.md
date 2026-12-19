@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 38 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 40 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -30,6 +30,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/admins` | List the admin accounts |  |  | 200 |
 | POST | `/api/v1/admin/admins` | Add an admin |  | AdminCreateRequest | 201 |
+| POST | `/api/v1/admin/admins/{adminId}/invite` | Send the admin's invitation again | adminId* (path) |  | 202 |
 | PUT | `/api/v1/admin/admins/{adminId}/password` | Set an admin's password | adminId* (path) | AdminPasswordRequest | 204 |
 
 ## Admin features
@@ -38,6 +39,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/features` | List every page with the access of each role |  |  | 200 |
 | PUT | `/api/v1/admin/features/{key}/roles/{role}` | Let a role open a page, or not | key* (path), role* (path) | FeatureUpdateRequest | 200 |
+| PUT | `/api/v1/admin/features/{key}/roles/{role}/markets/{market}` | Let a role use one market (US or INDIA) on a page, or not | key* (path), role* (path), market* (path) | FeatureUpdateRequest | 200 |
 
 ## Admin industries
 

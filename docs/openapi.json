@@ -230,7 +230,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "email", "firstName", "lastName", "password", "username" ],
+        "required" : [ "email", "firstName", "lastName", "username" ],
         "type" : "object"
       },
       "AdminLoginRequest" : {
@@ -359,12 +359,33 @@
           },
           "label" : {
             "type" : "string"
+          },
+          "marketAccess" : {
+            "additionalProperties" : {
+              "additionalProperties" : {
+                "type" : "boolean"
+              },
+              "type" : "object"
+            },
+            "description" : "Market (US or INDIA) to role (ADMIN or USER) to whether that role may use that market on the page",
+            "type" : "object"
+          },
+          "markets" : {
+            "description" : "The markets the page has, US and INDIA; empty when it has none",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
       },
       "FeatureResponse" : {
         "properties" : {
+          "indiaEnabled" : {
+            "description" : "False hides the India part of the page for the caller's role",
+            "type" : "boolean"
+          },
           "isEnabled" : {
             "description" : "False hides the page for the caller's role",
             "type" : "boolean"
@@ -374,6 +395,10 @@
           },
           "label" : {
             "type" : "string"
+          },
+          "usEnabled" : {
+            "description" : "False hides the US part of the page for the caller's role",
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -1396,7 +1421,7 @@
         "tags" : [ "Admin admins" ]
       },
       "post" : {
-        "description" : "409 when the username or email is taken. Birth date and country start as placeholders.",
+        "description" : "Without a password the new admin gets an email with their username and a link (24 hours) to choose their own password; with one, nothing is sent. 409 when the username or email is taken. Birth date and country start as placeholders.",
         "operationId" : "createAdmin",
         "requestBody" : {
           "content" : {
@@ -1421,6 +1446,28 @@
           }
         },
         "summary" : "Add an admin",
+        "tags" : [ "Admin admins" ]
+      }
+    },
+    "/api/v1/admin/admins/{adminId}/invite" : {
+      "post" : {
+        "description" : "Emails a fresh link to choose a password; the earlier link stops working. 404 for an id that is not an admin.",
+        "operationId" : "resendInvite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "adminId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Send the admin's invitation again",
         "tags" : [ "Admin admins" ]
       }
     },
@@ -1524,6 +1571,63 @@
           }
         },
         "summary" : "Let a role open a page, or not",
+        "tags" : [ "Admin features" ]
+      }
+    },
+    "/api/v1/admin/features/{key}/roles/{role}/markets/{market}" : {
+      "put" : {
+        "description" : "404 for an unknown page; 400 for a role or market that does not exist, and for a market the page does not have (for example India on the US Watchlist). Applies to everyone of the role.",
+        "operationId" : "setMarketAccess",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "role",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "USER", "ADMIN" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeatureUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FeatureAccessResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Let a role use one market (US or INDIA) on a page, or not",
         "tags" : [ "Admin features" ]
       }
     },

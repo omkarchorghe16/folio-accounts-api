@@ -41,9 +41,18 @@ public class AdminUserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Add an admin",
-            description = "409 when the username or email is taken. Birth date and country start as placeholders.")
+            description = "Without a password the new admin gets an email with their username and a link (24 hours) to choose "
+                    + "their own password; with one, nothing is sent. 409 when the username or email is taken. Birth date and country start as placeholders.")
     public AdminResponse createAdmin(@Valid @RequestBody AdminCreateRequest request) {
         return adminManagementService.createAdmin(request);
+    }
+
+    @PostMapping("/{adminId}/invite")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(summary = "Send the admin's invitation again",
+            description = "Emails a fresh link to choose a password; the earlier link stops working. 404 for an id that is not an admin.")
+    public void resendInvite(@PathVariable Long adminId) {
+        adminManagementService.resendInvite(adminId);
     }
 
     @PutMapping("/{adminId}/password")

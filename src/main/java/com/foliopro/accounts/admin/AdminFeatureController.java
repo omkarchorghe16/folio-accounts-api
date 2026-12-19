@@ -3,6 +3,7 @@ package com.foliopro.accounts.admin;
 import com.foliopro.accounts.auth.Role;
 import com.foliopro.accounts.feature.FeatureAccessResponse;
 import com.foliopro.accounts.feature.FeatureService;
+import com.foliopro.accounts.feature.Market;
 import com.foliopro.accounts.feature.FeatureUpdateRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,6 +40,17 @@ public class AdminFeatureController {
     public List<FeatureAccessResponse> setAccess(@PathVariable String key, @PathVariable Role role,
                                                  @Valid @RequestBody FeatureUpdateRequest request) {
         featureService.setEnabled(key, role, request.isEnabled());
+        return featureService.listAccess();
+    }
+
+    @PutMapping("/{key}/roles/{role}/markets/{market}")
+    @Operation(summary = "Let a role use one market (US or INDIA) on a page, or not",
+            description = "404 for an unknown page; 400 for a role or market that does not exist, and for a market the page "
+                    + "does not have (for example India on the US Watchlist). Applies to everyone of the role.")
+    public List<FeatureAccessResponse> setMarketAccess(@PathVariable String key, @PathVariable Role role,
+                                                       @PathVariable Market market,
+                                                       @Valid @RequestBody FeatureUpdateRequest request) {
+        featureService.setMarketEnabled(key, role, market, request.isEnabled());
         return featureService.listAccess();
     }
 }

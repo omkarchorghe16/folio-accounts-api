@@ -1,12 +1,15 @@
 package com.foliopro.accounts.feature;
 
 import com.foliopro.accounts.auth.Role;
+import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -23,30 +26,50 @@ public class FeatureService {
         this.access = access;
     }
 
-    /** The pages as one role sees them. A page with no row for the role is on. */
+    /** The pages as one role sees them. A page or market with no row for the role is on. */
     @Transactional(readOnly = true)
     public List<FeatureResponse> listFeatures(Role role) {
-        Map<String, Boolean> byKey = access.findByRole(role).stream()
-                .collect(Collectors.toMap(RoleFeatureAccess::getKey, RoleFeatureAccess::isEnabled));
-        return pages.findAllByOrderBySortOrderAsc().stream()
-                .map(page -> new FeatureResponse(page.getKey(), page.getLabel(), byKey.getOrDefault(page.getKey(), true)))
-                .toList();
+        Map<String, RoleFeatureAccess> byKey = access.findByRole(role).stream()
+                .collect(Collectors.toMap(RoleFeatureAccess::getKey, row -> row));
+        return pages.findAllByOrderBySortOrderAsc().stream().map(page -> {
+            RoleFeatureAccess row = byKey.get(page.getKey());
+            return new FeatureResponse(page.getKey(), page.getLabel(), row == null || row.isEnabled(),
+                    !page.hasUs() || row == null || row.isUsEnabled(),
+                    !page.hasIndia() || row == null || row.isIndiaEnabled());
+        }).toList();
     }
 
-    /** Every page with the access of every role, for the admin's matrix. */
+    /** Every page with the access of every role, and for pages with markets the access of every role to each market. */
     @Transactional(readOnly = true)
     public List<FeatureAccessResponse> listAccess() {
-        Map<Role, Map<String, Boolean>> byRole = new EnumMap<>(Role.class);
+        Map<Role, Map<String, RoleFeatureAccess>> byRole = new EnumMap<>(Role.class);
         for (Role role : Role.values()) {
             byRole.put(role, access.findByRole(role).stream()
-                    .collect(Collectors.toMap(RoleFeatureAccess::getKey, RoleFeatureAccess::isEnabled)));
+                    .collect(Collectors.toMap(RoleFeatureAccess::getKey, row -> row)));
         }
         return pages.findAllByOrderBySortOrderAsc().stream().map(page -> {
-            Map<String, Boolean> perRole = new java.util.LinkedHashMap<>();
-            for (Role role : Role.values()) {
-                perRole.put(role.name(), byRole.get(role).getOrDefault(page.getKey(), true));
+            Map<String, Boolean> perRole = new LinkedHashMap<>();
+            Map<String, Map<String, Boolean>> perMarket = new LinkedHashMap<>();
+            List<String> markets = new ArrayList<>();
+            if (page.hasUs()) {
+                markets.add(Market.US.name());
+                perMarket.put(Market.US.name(), new LinkedHashMap<>());
             }
-            return new FeatureAccessResponse(page.getKey(), page.getLabel(), perRole);
+            if (page.hasIndia()) {
+                markets.add(Market.INDIA.name());
+                perMarket.put(Market.INDIA.name(), new LinkedHashMap<>());
+            }
+            for (Role role : Role.values()) {
+                RoleFeatureAccess row = byRole.get(role).get(page.getKey());
+                perRole.put(role.name(), row == null || row.isEnabled());
+                if (page.hasUs()) {
+                    perMarket.get(Market.US.name()).put(role.name(), row == null || row.isUsEnabled());
+                }
+                if (page.hasIndia()) {
+                    perMarket.get(Market.INDIA.name()).put(role.name(), row == null || row.isIndiaEnabled());
+                }
+            }
+            return new FeatureAccessResponse(page.getKey(), page.getLabel(), perRole, markets, perMarket);
         }).toList();
     }
 
@@ -59,5 +82,25 @@ public class FeatureService {
         access.findById(new RoleFeatureAccess.Key(role, key)).ifPresentOrElse(
                 row -> row.setEnabled(enabled, now),
                 () -> access.save(new RoleFeatureAccess(role, key, enabled, now)));
+    }
+
+    /**
+     * Lets a role use one market on a page, or not.
+     *
+     * @throws ResourceNotFoundException   for an unknown page
+     * @throws InvalidRegistrationException when the page has no such market
+     */
+    @Transactional
+    public void setMarketEnabled(String key, Role role, Market market, boolean enabled) {
+        FeatureFlag page = pages.findById(key).orElseThrow(() -> new ResourceNotFoundException("Unknown feature"));
+        boolean has = market == Market.US ? page.hasUs() : page.hasIndia();
+        if (!has) {
+            throw new InvalidRegistrationException(Map.of("market", page.getLabel() + " has no " + market.name() + " part"));
+        }
+        Instant now = Instant.now();
+        RoleFeatureAccess row = access.findById(new RoleFeatureAccess.Key(role, key))
+                .orElseGet(() -> new RoleFeatureAccess(role, key, true, now));
+        row.setMarketEnabled(market, enabled, now);
+        access.save(row);
     }
 }

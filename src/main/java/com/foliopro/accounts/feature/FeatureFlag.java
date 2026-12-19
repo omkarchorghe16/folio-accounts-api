@@ -21,6 +21,12 @@ public class FeatureFlag {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    @Column(name = "has_us", nullable = false)
+    private boolean hasUs;
+
+    @Column(name = "has_india", nullable = false)
+    private boolean hasIndia;
+
     protected FeatureFlag() {
     }
 
@@ -30,5 +36,15 @@ public class FeatureFlag {
 
     public String getLabel() {
         return label;
+    }
+
+    /** True when the page shows US data and so has a US switch. */
+    public boolean hasUs() {
+        return hasUs;
+    }
+
+    /** True when the page shows India data and so has an India switch. */
+    public boolean hasIndia() {
+        return hasIndia;
     }
 }

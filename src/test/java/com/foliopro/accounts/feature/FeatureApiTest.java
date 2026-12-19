@@ -74,6 +74,64 @@ class FeatureApiTest {
     }
 
     @Test
+    void pagesWithMarketsHaveASwitchPerRoleAndMarketThatReachesThePeopleOfTheRole() throws Exception {
+        String admin = admin();
+        String someone = person();
+        mvc.perform(get("/api/v1/accounts/features").header("Authorization", someone))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].usEnabled").value(true))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].indiaEnabled").value(true));
+
+        mvc.perform(put("/api/v1/admin/features/ipo/roles/USER/markets/US").header("Authorization", admin)
+                .contentType("application/json").content(body(false)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.key=='ipo')].markets[*]", org.hamcrest.Matchers.contains("US", "INDIA")))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].marketAccess.US.USER").value(false))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].marketAccess.US.ADMIN").value(true))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].marketAccess.INDIA.USER").value(true))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].access.USER").value(true));
+        mvc.perform(get("/api/v1/accounts/features").header("Authorization", someone))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].usEnabled").value(false))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].indiaEnabled").value(true))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].isEnabled").value(true));
+        mvc.perform(get("/api/v1/accounts/features").header("Authorization", admin))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].usEnabled").value(true));
+
+        // The page switch and the market switch are separate: turning the page off keeps the market choice.
+        mvc.perform(put("/api/v1/admin/features/ipo/roles/USER").header("Authorization", admin)
+                .contentType("application/json").content(body(false))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.key=='ipo')].marketAccess.US.USER").value(false));
+
+        for (String path : new String[] {"/roles/USER", "/roles/USER/markets/US"}) {
+            mvc.perform(put("/api/v1/admin/features/ipo" + path).header("Authorization", admin)
+                    .contentType("application/json").content(body(true))).andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void aPageHasOnlyTheMarketsItShowsAndBadMarketsAreRefused() throws Exception {
+        String admin = admin();
+        mvc.perform(get("/api/v1/admin/features").header("Authorization", admin))
+                .andExpect(jsonPath("$[?(@.key=='mutual-funds')].markets[*]", org.hamcrest.Matchers.contains("INDIA")))
+                .andExpect(jsonPath("$[?(@.key=='crypto')].markets[*]", org.hamcrest.Matchers.empty()))
+                .andExpect(jsonPath("$[?(@.key=='watchlist-us')].markets[*]", org.hamcrest.Matchers.empty()));
+        mvc.perform(put("/api/v1/admin/features/mutual-funds/roles/USER/markets/US").header("Authorization", admin)
+                .contentType("application/json").content(body(false)))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.market").exists());
+        mvc.perform(put("/api/v1/admin/features/crypto/roles/USER/markets/INDIA").header("Authorization", admin)
+                .contentType("application/json").content(body(false))).andExpect(status().isBadRequest());
+        mvc.perform(put("/api/v1/admin/features/nope/roles/USER/markets/US").header("Authorization", admin)
+                .contentType("application/json").content(body(false))).andExpect(status().isNotFound());
+        mvc.perform(put("/api/v1/admin/features/ipo/roles/USER/markets/MARS").header("Authorization", admin)
+                .contentType("application/json").content(body(false))).andExpect(status().isBadRequest());
+        mvc.perform(put("/api/v1/admin/features/ipo/roles/USER/markets/US").header("Authorization", person())
+                .contentType("application/json").content(body(false))).andExpect(status().isForbidden());
+        // A page with no India part reports India as on for the caller, so the web app never hides it.
+        mvc.perform(get("/api/v1/accounts/features").header("Authorization", person()))
+                .andExpect(jsonPath("$[?(@.key=='crypto')].usEnabled").value(true))
+                .andExpect(jsonPath("$[?(@.key=='crypto')].indiaEnabled").value(true));
+    }
+
+    @Test
     void peopleCannotChangeAPageAndBadKeysOrRolesAreRefused() throws Exception {
         mvc.perform(put("/api/v1/admin/features/ipo/roles/USER").header("Authorization", person())
                 .contentType("application/json").content(body(false))).andExpect(status().isForbidden());

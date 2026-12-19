@@ -9,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -26,6 +27,8 @@ class AdminApiTest {
 
     @Autowired
     private MockMvc mvc;
+    @Autowired
+    private com.foliopro.accounts.RecordingEmailSender mail;
 
     private String admin() throws Exception {
         return "Bearer " + TestAccounts.adminToken(mvc);
@@ -155,6 +158,50 @@ class AdminApiTest {
         mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
                         .content("{\"username\":\"" + username + "\",\"password\":\"Moonrise2027\"}"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void anAdminAddedWithoutAPasswordGetsAnEmailWithALinkAndChoosesTheirOwn() throws Exception {
+        String username = "invited" + System.nanoTime();
+        String email = username + "@example.com";
+        String body = "{\"username\":\"%s\",\"firstName\":\"New\",\"lastName\":\"Admin\",\"email\":\"%s\"}".formatted(username, email);
+        String created = mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin())
+                        .contentType("application/json").content(body))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = mapper.readTree(created).get("id").asLong();
+
+        assertThat(mail.to(email)).hasSize(1);
+        String text = mail.to(email).get(0).text();
+        assertThat(text).contains("Your username: " + username).contains("/reset-password?token=").doesNotContain("assword:");
+        // Nobody can sign in before the admin chooses a password.
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
+                .content("{\"username\":\"" + username + "\",\"password\":\"Sunrise2026\"}")).andExpect(status().isUnauthorized());
+
+        String token = mail.tokenSentTo(email);
+        mvc.perform(post("/api/v1/auth/reset-password").contentType("application/json")
+                .content("{\"token\":\"" + token + "\",\"newPassword\":\"Moonrise2027\"}")).andExpect(status().isNoContent());
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
+                        .content("{\"username\":\"" + username + "\",\"password\":\"Moonrise2027\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ADMIN"));
+        // The link works once.
+        mvc.perform(post("/api/v1/auth/reset-password").contentType("application/json")
+                .content("{\"token\":\"" + token + "\",\"newPassword\":\"Another2028x\"}")).andExpect(status().isBadRequest());
+
+        // Sending again closes the earlier link and needs an admin.
+        mvc.perform(post("/api/v1/admin/admins/" + id + "/invite").header("Authorization", admin())).andExpect(status().isAccepted());
+        assertThat(mail.to(email)).hasSizeGreaterThan(1);
+        String second = mail.tokenSentTo(email);
+        assertThat(second).isNotEqualTo(token);
+        mvc.perform(post("/api/v1/admin/admins/" + id + "/invite")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void anInvitationIsNotAPersonsResetLinkAndAPersonCannotBeInvited() throws Exception {
+        String email = TestAccounts.newEmail();
+        JsonNode registered = TestAccounts.register(mvc, email);
+        mvc.perform(post("/api/v1/admin/admins/" + registered.get("id").asLong() + "/invite").header("Authorization", admin()))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/v1/admin/admins/999999/invite").header("Authorization", admin())).andExpect(status().isNotFound());
     }
 
     @Test

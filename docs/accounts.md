@@ -39,7 +39,7 @@ folio-market-feed-svc, so the two services do not read each other's tables.
   password). The row is created at start-up by `AdminAccountSeeder` when no admin exists (account 1 in the dev database:
   username `admin`, password `admin` from `ADMIN_USERNAME` / `ADMIN_PASSWORD`, email `admin@folio-pro.local`, placeholder
   details: born 1990-01-01, US, risk 50 / 50, first industry as focus; replace them later). The token has role
-  `ADMIN`; like anyone's sign in it is a session with a refresh token. More admins: `GET/POST /api/v1/admin/admins` and `PUT /api/v1/admin/admins/{id}/password` (admin token; a new admin gets placeholder birth date and country; username has no `@`). The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
+  `ADMIN`; like anyone's sign in it is a session with a refresh token. More admins: `GET/POST /api/v1/admin/admins`, `POST /api/v1/admin/admins/{id}/invite` and `PUT /api/v1/admin/admins/{id}/password` (admin token; a new admin gets placeholder birth date and country; username has no `@`). The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
 - Every sign in is a **session** (table `sessions`: device address and browser text, last active, expiry). The access
   token carries the session id (`sid`); a token works only while its session is active, so signing out, ending a session
   or changing the password stops a token at once, not after 15 minutes. Renewing a sign in keeps the session; `last
@@ -87,8 +87,12 @@ open each page; a missing row means on. `GET /api/v1/accounts/features` (any sig
 role sees them (`isEnabled`). Admin only: `GET /api/v1/admin/features` is the matrix (each page with `access.ADMIN` and
 `access.USER`), and `PUT /api/v1/admin/features/{key}/roles/{role}` with `{"isEnabled": false}` changes one cell, kept in the
 database across restarts. The web app hides a page that is off for the person's role from the menus and sends a direct visit
-to the dashboard. Profile, Admin, Logs and Page access are not in the list: they cannot be switched off. This hides pages;
+to the dashboard. **Markets:** a page that shows US or India data (`dashboard`, `portfolio`, `sectors`, `stocks`, `ipo`, `etfs`; `mutual-funds` is India only) also has a switch per role for each market (`role_feature_access.us_enabled`, `india_enabled`; `feature_flags.has_us`, `has_india` say which markets a page has). `GET /api/v1/accounts/features` adds `usEnabled` and `indiaEnabled` (true for a market the page does not have), the admin matrix adds `markets` and `marketAccess` (market, then role), and `PUT /api/v1/admin/features/{key}/roles/{role}/markets/{US|INDIA}` changes one. The page switch and the market switches are separate: turning a page off keeps its market choices. Crypto and the two watchlist pages have no market switches (the watchlist pages are one market each). Profile, Admin, Logs and Page access are not in the list: they cannot be switched off. This hides pages;
 the data is protected by the token check of folio-portfolio-api (a user only ever gets their own data).
+
+## Adding an admin (and sending them their login)
+
+`POST /api/v1/admin/admins` without a `password` creates the admin with a password nobody knows and emails them (to the email on the form) their username and a link, valid 24 hours, to choose their own password at `/reset-password?token=…`. The link is an `ADMIN_INVITE` row of `account_tokens`, stored as a hash and usable once; `POST /api/v1/admin/admins/{id}/invite` sends a fresh one and closes the earlier. A password is never sent or shown. With a `password` the admin is created as before and nothing is sent. In `MAIL_MODE=log` the email is only in the service log.
 
 ## Settings choices (table `account_preferences`)
 

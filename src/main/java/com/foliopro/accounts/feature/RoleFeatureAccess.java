@@ -34,6 +34,12 @@ public class RoleFeatureAccess {
     @Column(name = "is_enabled", nullable = false)
     private boolean isEnabled = true;
 
+    @Column(name = "us_enabled", nullable = false)
+    private boolean usEnabled = true;
+
+    @Column(name = "india_enabled", nullable = false)
+    private boolean indiaEnabled = true;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
 
@@ -57,6 +63,23 @@ public class RoleFeatureAccess {
 
     public boolean isEnabled() {
         return isEnabled;
+    }
+
+    public boolean isUsEnabled() {
+        return usEnabled;
+    }
+
+    public boolean isIndiaEnabled() {
+        return indiaEnabled;
+    }
+
+    public void setMarketEnabled(Market market, boolean enabled, Instant now) {
+        if (market == Market.US) {
+            this.usEnabled = enabled;
+        } else {
+            this.indiaEnabled = enabled;
+        }
+        this.updatedAt = now;
     }
 
     public void setEnabled(boolean enabled, Instant now) {
