@@ -19,10 +19,10 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 - [x] Admin endpoints: professions, industries, account list
 - [x] Tests (33) and coverage gate (90%)
 - [x] Docs, OpenAPI snapshot, Postman collection
-- [ ] Publish the repository to GitHub and turn on its CI
+- [x] Publish the repository to GitHub and turn on its CI
 - [x] Local Kubernetes deploy (`scripts/deploy-local-k8s.sh`, own secret `folio-accounts-secrets`, signing key kept in it; wired into the UI repo's `deploy-local-k8s.sh` and `folio-pro.sh`; running in `dev` 2026-12-18)
 - [x] CI deploy workflow `.github/workflows/deploy-dev.yml` (no GitHub secrets needed; off until `KUBE_DEPLOY_ENABLED` is `true`)
-- [ ] Register the `folio-dev` self-hosted runner for this repository, set `KUBE_DEPLOY_ENABLED`, and watch the first deploy
+- [x] Register the `folio-dev` self-hosted runner for this repository, set `KUBE_DEPLOY_ENABLED`, and watch the first deploy (every push to `main` now deploys)
 - [ ] Dashboard panel for `accounts.logins` and `accounts.registrations` (in the observability repo)
 
 ## Phase 2: the web app
@@ -32,12 +32,13 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 - [x] Real sign in page, token storage (`sessionStorage`), guard for signed-in pages, sign out button
 - [x] Run the whole flow in a browser against the running service (register, wrong password, sign in, reload; 2026-12-18)
 
-## Phase 3: separate each person's data (waiting for phases 1 and 2 to work end to end)
+## Phase 3: separate each person's data
 
-- [ ] folio-portfolio-api and folio-market-feed-svc check tokens (public key from `/api/v1/auth/jwks`)
-- [ ] Filter every endpoint by the signed-in account instead of the fixed user 1
-- [ ] Move the existing user 1 data to the first account
-- [ ] Attach the token to every web call; handle expiry with a refresh
+- [x] folio-portfolio-api checks tokens (public key from `/api/v1/auth/jwks`). folio-market-feed-svc does not check them yet: it holds no personal data
+- [x] Filter every endpoint by the signed-in account instead of the fixed user 1 (2026-12-19; `ALLOW_ANONYMOUS=true` still answers a call with no token as user 1, for the iOS app)
+- [x] The existing user 1 data stays with account 1, the admin
+- [x] Attach the token to every web call; handle expiry with a refresh
+- [ ] Set `ALLOW_ANONYMOUS=false` once the iOS app signs in
 
 ## Phase 4: the admin work
 
@@ -57,4 +58,7 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 - [ ] Purge old `login_activity` lines and ended sessions (retention)
 - [ ] Trusted client address (`X-Forwarded-For` only from the proxy); keep the sign-in limiter across restarts
 - [ ] Notify by email on a new sign-in or password change; limit sessions per account; MFA
+- [x] Per-role page access (V4, V5), crypto open to every role (V6), website details edited by the admin (V7)
+- [x] Settings saved per account: start page, default market, hide amounts (V8); date and number format, compact tables, AI provider (V9); theme, dark by default (V10)
+- [x] Delete my account, backend only and soft: `DELETE /api/v1/accounts/me` marks the account `DELETED`, ends its sign-ins and keeps its data (V9). No screen yet, on purpose
 - [ ] iOS sign in
