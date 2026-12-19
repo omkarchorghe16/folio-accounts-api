@@ -74,6 +74,12 @@ database across restarts. The web app hides a page that is off for the person's 
 to the dashboard. Profile, Admin, Logs and Page access are not in the list: they cannot be switched off. This hides pages;
 the data is protected by the token check of folio-portfolio-api (a user only ever gets their own data).
 
+## Settings choices (table `account_preferences`)
+
+What a person picks on the Settings page, kept with the account so it follows them to every device: `startPage` (a page key
+of `feature_flags`, or empty for the app's own), `defaultMarket` (`US` or `INDIA`) and `hideAmounts`. `GET` and `PUT
+/api/v1/accounts/me/preferences` (any signed-in person, own account only); no row means the defaults (empty, `US`, false).
+
 ## Website details (table `site_settings`)
 
 Company legal name, registration, phone, email, address, website and the Android and iOS store links, one row each, for the

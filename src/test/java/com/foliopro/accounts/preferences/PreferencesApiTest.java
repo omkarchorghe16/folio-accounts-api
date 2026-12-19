@@ -1,0 +1,70 @@
+package com.foliopro.accounts.preferences;
+
+import com.foliopro.accounts.TestAccounts;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class PreferencesApiTest {
+    private static final String PATH = "/api/v1/accounts/me/preferences";
+
+    @Autowired
+    private MockMvc mvc;
+
+    private String person() throws Exception {
+        String email = TestAccounts.newEmail();
+        TestAccounts.register(mvc, email);
+        return "Bearer " + TestAccounts.login(mvc, email).get("accessToken").asText();
+    }
+
+    private static String body(String startPage, String market, boolean hide) {
+        return "{\"startPage\":" + (startPage == null ? "null" : "\"" + startPage + "\"")
+                + ",\"defaultMarket\":\"" + market + "\",\"hideAmounts\":" + hide + "}";
+    }
+
+    @Test
+    void needsATokenAndStartsWithDefaults() throws Exception {
+        mvc.perform(get(PATH)).andExpect(status().isUnauthorized());
+        mvc.perform(get(PATH).header("Authorization", person()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.startPage").doesNotExist())
+                .andExpect(jsonPath("$.defaultMarket").value("US"))
+                .andExpect(jsonPath("$.hideAmounts").value(false));
+    }
+
+    @Test
+    void savesPerAccountAndClearsTheStartPage() throws Exception {
+        String one = person();
+        String two = person();
+        mvc.perform(put(PATH).header("Authorization", one).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("sectors", "INDIA", true)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.startPage").value("sectors"));
+        mvc.perform(get(PATH).header("Authorization", one))
+                .andExpect(jsonPath("$.defaultMarket").value("INDIA")).andExpect(jsonPath("$.hideAmounts").value(true));
+        mvc.perform(get(PATH).header("Authorization", two)).andExpect(jsonPath("$.defaultMarket").value("US"));
+        mvc.perform(put(PATH).header("Authorization", one).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("", "US", false)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.startPage").doesNotExist());
+    }
+
+    @Test
+    void rejectsAnUnknownPageOrMarket() throws Exception {
+        String token = person();
+        mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("nowhere", "US", false)))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.startPage").exists());
+        mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("sectors", "MARS", false)))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.defaultMarket").exists());
+    }
+}

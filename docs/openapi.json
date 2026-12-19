@@ -452,6 +452,36 @@
         "required" : [ "currentPassword", "newPassword" ],
         "type" : "object"
       },
+      "PreferencesRequest" : {
+        "properties" : {
+          "defaultMarket" : {
+            "pattern" : "US|INDIA",
+            "type" : "string"
+          },
+          "hideAmounts" : {
+            "type" : "boolean"
+          },
+          "startPage" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "defaultMarket", "hideAmounts" ],
+        "type" : "object"
+      },
+      "PreferencesResponse" : {
+        "properties" : {
+          "defaultMarket" : {
+            "type" : "string"
+          },
+          "hideAmounts" : {
+            "type" : "boolean"
+          },
+          "startPage" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ProfessionOption" : {
         "properties" : {
           "id" : {
@@ -1004,6 +1034,54 @@
         },
         "summary" : "Change my password",
         "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/accounts/me/preferences" : {
+      "get" : {
+        "description" : "The defaults when nothing was saved yet.",
+        "operationId" : "get",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PreferencesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My Settings choices",
+        "tags" : [ "Preferences" ]
+      },
+      "put" : {
+        "description" : "Send all three. 400 for a start page that is not a page key, or a market other than US or INDIA.",
+        "operationId" : "save_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PreferencesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PreferencesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Save my Settings choices",
+        "tags" : [ "Preferences" ]
       }
     },
     "/api/v1/accounts/me/sessions" : {
@@ -1733,7 +1811,7 @@
     "/api/v1/site" : {
       "get" : {
         "description" : "An empty value means not set.",
-        "operationId" : "get",
+        "operationId" : "get_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -1760,6 +1838,9 @@
   }, {
     "description" : "Everyone's sign-ins and activity. Needs an admin token.",
     "name" : "Admin activity"
+  }, {
+    "description" : "The signed-in person's Settings choices. Needs a token.",
+    "name" : "Preferences"
   }, {
     "description" : "The industries of the investment focus list. Needs an admin token.",
     "name" : "Admin industries"

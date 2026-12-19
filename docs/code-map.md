@@ -11,6 +11,7 @@ Keep this file in step with the code: when a controller, table or migration is a
 | `account/ProfileController` | `/api/v1/accounts/me` (`PUT`, `password`, `sessions`, `sessions/{id}`, `activity`) | `account/ProfileService`, `account/AccountDetailsService` (the rules shared with registration), `session/SessionService`, `session/ActivityRecorder` | accounts, account_investment_focus, sessions, refresh_tokens, login_activity |
 | `feature/FeatureController` | `/api/v1/accounts/features` | `feature/FeatureService` | feature_flags |
 | `admin/AdminFeatureController` | `/api/v1/admin/features` | `feature/FeatureService` | feature_flags, role_feature_access |
+| `preferences/PreferencesController` | `/api/v1/accounts/me/preferences` | `preferences/PreferencesService` | account_preferences |
 | `site/SiteController` | `/api/v1/site` (no token) | `site/SiteService` | site_settings |
 | `admin/AdminSiteController` | `/api/v1/admin/site` | `site/SiteService` | site_settings |
 | `admin/AdminSessionController` | `/api/v1/admin` (`activity`, `sessions`, `sessions/{id}`) | `session/SessionService`, `session/ActivityRecorder` | sessions, login_activity |
@@ -30,5 +31,6 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V5__role_page_access.sql` | `role_feature_access`: page access per role; the switches of V4 become the USER row, ADMIN gets all |
 | `V6__crypto_for_users.sql` | opens the Crypto page to the USER role |
 | `V7__site_settings.sql` | `site_settings`: company contact and app store links for the About page |
+| `V8__account_preferences.sql` | `account_preferences`: start page, default market and hide-amounts choice of the Settings page |
 | `V3__sessions_and_activity.sql` | `sessions` (one per sign in), `login_activity` (the log), and `refresh_tokens.session_id` |
 | `V2__admin_account.sql` | Adds `username` and `role` to accounts (the admin is an account; `auth/AdminAccountSeeder` creates it at start-up) |
