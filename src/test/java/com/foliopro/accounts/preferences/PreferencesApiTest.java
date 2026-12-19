@@ -50,7 +50,8 @@ class PreferencesApiTest {
                 .andExpect(jsonPath("$.dateFormat").value("DMY"))
                 .andExpect(jsonPath("$.numberFormat").value("AUTO"))
                 .andExpect(jsonPath("$.compactTables").value(false))
-                .andExpect(jsonPath("$.aiProvider").value("GEMINI"));
+                .andExpect(jsonPath("$.aiProvider").value("GEMINI"))
+                .andExpect(jsonPath("$.theme").value("DARK"));
     }
 
     @Test
@@ -83,6 +84,22 @@ class PreferencesApiTest {
             mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(bad))
                     .andExpect(status().isBadRequest());
         }
+    }
+
+    @Test
+    void savesTheThemeAndKeepsItWhenAnOlderAppLeavesItOut() throws Exception {
+        String token = person();
+        String withTheme = body(null, "US", false).replace("}", ",\"theme\":\"LIGHT\"}");
+        mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(withTheme))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.theme").value("LIGHT"));
+        // The web app before themes sends no theme: the choice stays.
+        mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(null, "INDIA", true)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.theme").value("LIGHT"))
+                .andExpect(jsonPath("$.defaultMarket").value("INDIA"));
+        mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(null, "US", false).replace("}", ",\"theme\":\"NEON\"}")))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

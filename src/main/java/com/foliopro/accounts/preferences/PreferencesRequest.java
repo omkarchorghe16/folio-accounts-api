@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Pattern;
  * The Settings choices. {@code startPage} is a page key such as {@code sectors} (empty or missing: the app's own start
  * page); {@code defaultMarket} is US or INDIA; {@code dateFormat} is DMY (19 Dec 2026), MDY (Dec 19, 2026) or ISO
  * (2026-12-19); {@code numberFormat} is AUTO (by currency), INTERNATIONAL (1,234,567) or INDIAN (12,34,567);
- * {@code aiProvider} is GEMINI or GROQ.
+ * {@code aiProvider} is GEMINI or GROQ; {@code theme} is DARK or LIGHT (missing: unchanged).
  */
 public record PreferencesRequest(
         String startPage,
@@ -17,5 +17,6 @@ public record PreferencesRequest(
         @NotNull @Pattern(regexp = "AUTO|INTERNATIONAL|INDIAN", message = "must be AUTO, INTERNATIONAL or INDIAN")
         String numberFormat,
         @NotNull Boolean compactTables,
-        @NotNull @Pattern(regexp = "GEMINI|GROQ", message = "must be GEMINI or GROQ") String aiProvider) {
+        @NotNull @Pattern(regexp = "GEMINI|GROQ", message = "must be GEMINI or GROQ") String aiProvider,
+        @Pattern(regexp = "DARK|LIGHT", message = "must be DARK or LIGHT") String theme) {
 }

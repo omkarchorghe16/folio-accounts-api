@@ -79,7 +79,7 @@ the data is protected by the token check of folio-portfolio-api (a user only eve
 What a person picks on the Settings page, kept with the account so it follows them to every device: `startPage` (a page key
 of `feature_flags`, or empty for the app's own), `defaultMarket` (`US` or `INDIA`), `hideAmounts`, `dateFormat` (`DMY` 19 Dec 2026,
 `MDY` Dec 19, 2026 or `ISO` 2026-12-19), `numberFormat` (`AUTO` by currency, `INTERNATIONAL` 1,234,567 or `INDIAN` 12,34,567),
-`compactTables` and `aiProvider` (`GEMINI` or `GROQ`). `GET` and `PUT
+`compactTables`, `aiProvider` (`GEMINI` or `GROQ`) and `theme` (`DARK`, the default, or `LIGHT`; left out of a `PUT`, it stays as it was). `GET` and `PUT
 /api/v1/accounts/me/preferences` (any signed-in person, own account only); no row means the defaults (empty, `US`, false, `DMY`, `AUTO`, false, `GEMINI`).
 
 ## Deleting an account

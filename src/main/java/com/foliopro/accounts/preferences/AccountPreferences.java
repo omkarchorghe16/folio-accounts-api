@@ -37,6 +37,9 @@ public class AccountPreferences {
     @Column(name = "ai_provider", nullable = false, length = 10)
     private String aiProvider = "GEMINI";
 
+    @Column(nullable = false, length = 5)
+    private String theme = "DARK";
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
 
@@ -75,6 +78,10 @@ public class AccountPreferences {
         return aiProvider;
     }
 
+    public String getTheme() {
+        return theme;
+    }
+
     public void update(PreferencesRequest request, String startPage) {
         this.startPage = startPage;
         this.defaultMarket = request.defaultMarket();
@@ -83,6 +90,10 @@ public class AccountPreferences {
         this.numberFormat = request.numberFormat();
         this.compactTables = request.compactTables();
         this.aiProvider = request.aiProvider();
+        // A caller that does not know about themes (an older web app) keeps the current one.
+        if (request.theme() != null) {
+            this.theme = request.theme();
+        }
         this.updatedAt = Instant.now();
     }
 }

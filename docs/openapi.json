@@ -489,6 +489,10 @@
           },
           "startPage" : {
             "type" : "string"
+          },
+          "theme" : {
+            "pattern" : "DARK|LIGHT",
+            "type" : "string"
           }
         },
         "required" : [ "aiProvider", "compactTables", "dateFormat", "defaultMarket", "hideAmounts", "numberFormat" ],
@@ -515,6 +519,9 @@
             "type" : "string"
           },
           "startPage" : {
+            "type" : "string"
+          },
+          "theme" : {
             "type" : "string"
           }
         },

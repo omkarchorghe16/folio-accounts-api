@@ -32,6 +32,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V6__crypto_for_users.sql` | opens the Crypto page to the USER role |
 | `V7__site_settings.sql` | `site_settings`: company contact and app store links for the About page |
 | `V8__account_preferences.sql` | `account_preferences`: start page, default market and hide-amounts choice of the Settings page |
+| `V10__theme_preference.sql` | the colour theme (DARK or LIGHT) of the Settings page |
 | `V9__display_preferences_and_account_deletion.sql` | date and number format, compact tables and AI provider choices; `accounts.deleted_at` for a soft delete |
 | `V3__sessions_and_activity.sql` | `sessions` (one per sign in), `login_activity` (the log), and `refresh_tokens.session_id` |
 | `V2__admin_account.sql` | Adds `username` and `role` to accounts (the admin is an account; `auth/AdminAccountSeeder` creates it at start-up) |
