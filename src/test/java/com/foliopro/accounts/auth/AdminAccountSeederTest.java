@@ -33,7 +33,8 @@ class AdminAccountSeederTest {
     void theAdminAccountExistsOnceWithAHashedPasswordAndIsNotChangedByASecondRun() {
         Account admin = accountRepository.findByUsernameIgnoreCase("ADMIN").orElseThrow();
         String hash = admin.getPasswordHash();
-        long adminCount = accountRepository.findAll().stream().filter(account -> "ADMIN".equals(account.getRole())).count();
+        // Other tests add admins with other names, so count the seeded account by its name.
+        long adminCount = accountRepository.findAll().stream().filter(account -> "admin".equalsIgnoreCase(account.getUsername())).count();
 
         seeder.run(new DefaultApplicationArguments());
 
