@@ -774,6 +774,56 @@
         },
         "type" : "object"
       },
+      "SiteSettings" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "androidUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "^(https?://\\S+)?$",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "iosUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "^(https?://\\S+)?$",
+            "type" : "string"
+          },
+          "legalName" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "pattern" : "^[0-9+()\\-. ]*$",
+            "type" : "string"
+          },
+          "registration" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "website" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "^(https?://\\S+)?$",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "StateOption" : {
         "properties" : {
           "code" : {
@@ -1467,6 +1517,36 @@
         "tags" : [ "Admin activity" ]
       }
     },
+    "/api/v1/admin/site" : {
+      "put" : {
+        "description" : "Saves all eight values; an empty or missing one is cleared. 400 for a bad email, phone or link.",
+        "operationId" : "save",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SiteSettings"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Save the company details and store links",
+        "tags" : [ "Admin site" ]
+      }
+    },
     "/api/v1/auth/admin/login" : {
       "post" : {
         "description" : "The admin is an account with the role ADMIN, signed in by username. The token has role ADMIN; like any sign in it is a session with a refresh token.",
@@ -1649,6 +1729,26 @@
         "summary" : "Get the lists of the registration form",
         "tags" : [ "Registration" ]
       }
+    },
+    "/api/v1/site" : {
+      "get" : {
+        "description" : "An empty value means not set.",
+        "operationId" : "get",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The company details and app store links",
+        "tags" : [ "Site" ]
+      }
     }
   },
   "tags" : [ {
@@ -1661,20 +1761,26 @@
     "description" : "Everyone's sign-ins and activity. Needs an admin token.",
     "name" : "Admin activity"
   }, {
-    "description" : "Choose which pages of the web app each role may open. Needs an admin token.",
-    "name" : "Admin features"
-  }, {
     "description" : "The industries of the investment focus list. Needs an admin token.",
     "name" : "Admin industries"
+  }, {
+    "description" : "Edit the company details and app store links of the About page. Needs an admin token.",
+    "name" : "Admin site"
   }, {
     "description" : "Which pages of the web app the caller's role may open. Needs a token.",
     "name" : "Features"
   }, {
-    "description" : "The signed-in person's own account",
-    "name" : "Accounts"
-  }, {
     "description" : "The admin accounts. Needs an admin token.",
     "name" : "Admin admins"
+  }, {
+    "description" : "Choose which pages of the web app each role may open. Needs an admin token.",
+    "name" : "Admin features"
+  }, {
+    "description" : "Company details and app store links for the About page. Open to everyone, no token.",
+    "name" : "Site"
+  }, {
+    "description" : "The signed-in person's own account",
+    "name" : "Accounts"
   }, {
     "description" : "Sign in, renew a sign in, sign out, and the key that checks tokens",
     "name" : "Auth"

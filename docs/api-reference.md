@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 29 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 31 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -55,6 +55,12 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/professions` | Add a profession |  | ProfessionRequest | 201 |
 | PUT | `/api/v1/admin/professions/{professionId}` | Rename, reorder, hide or show a profession | professionId* (path) | ProfessionRequest | 200 |
 
+## Admin site
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| PUT | `/api/v1/admin/site` | Save the company details and store links |  | SiteSettings | 200 |
+
 ## Auth
 
 | Method | Path | Summary | Parameters | Body | Responses |
@@ -87,3 +93,9 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | POST | `/api/v1/registration` | Register a new account |  | RegistrationRequest | 201 |
 | GET | `/api/v1/registration/options` | Get the lists of the registration form |  |  | 200 |
+
+## Site
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/site` | The company details and app store links |  |  | 200 |

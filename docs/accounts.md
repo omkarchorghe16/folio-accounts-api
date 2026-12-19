@@ -74,6 +74,12 @@ database across restarts. The web app hides a page that is off for the person's 
 to the dashboard. Profile, Admin, Logs and Page access are not in the list: they cannot be switched off. This hides pages;
 the data is protected by the token check of folio-portfolio-api (a user only ever gets their own data).
 
+## Website details (table `site_settings`)
+
+Company legal name, registration, phone, email, address, website and the Android and iOS store links, one row each, for the
+web app's About page. `GET /api/v1/site` is open to everyone (no token; an empty value means not set). Admin only:
+`PUT /api/v1/admin/site` saves all eight values (empty clears one; a bad email, phone or non-http(s) link is a 400).
+
 ## Activity log (table `login_activity`)
 
 Events: `LOGIN_SUCCESS`, `LOGIN_FAILED` (detail: unknown email, wrong password, not a person account), `LOGIN_BLOCKED`

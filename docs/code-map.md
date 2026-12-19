@@ -11,6 +11,8 @@ Keep this file in step with the code: when a controller, table or migration is a
 | `account/ProfileController` | `/api/v1/accounts/me` (`PUT`, `password`, `sessions`, `sessions/{id}`, `activity`) | `account/ProfileService`, `account/AccountDetailsService` (the rules shared with registration), `session/SessionService`, `session/ActivityRecorder` | accounts, account_investment_focus, sessions, refresh_tokens, login_activity |
 | `feature/FeatureController` | `/api/v1/accounts/features` | `feature/FeatureService` | feature_flags |
 | `admin/AdminFeatureController` | `/api/v1/admin/features` | `feature/FeatureService` | feature_flags, role_feature_access |
+| `site/SiteController` | `/api/v1/site` (no token) | `site/SiteService` | site_settings |
+| `admin/AdminSiteController` | `/api/v1/admin/site` | `site/SiteService` | site_settings |
 | `admin/AdminSessionController` | `/api/v1/admin` (`activity`, `sessions`, `sessions/{id}`) | `session/SessionService`, `session/ActivityRecorder` | sessions, login_activity |
 | `admin/AdminProfessionController` | `/api/v1/admin/professions` | `reference/ProfessionService` | professions |
 | `admin/AdminIndustryController` | `/api/v1/admin/industries` | `reference/IndustryService` | investment_industries, investment_sectors |
