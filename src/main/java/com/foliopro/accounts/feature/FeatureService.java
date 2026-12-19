@@ -35,8 +35,19 @@ public class FeatureService {
             RoleFeatureAccess row = byKey.get(page.getKey());
             return new FeatureResponse(page.getKey(), page.getLabel(), row == null || row.isEnabled(),
                     !page.hasUs() || row == null || row.isUsEnabled(),
-                    !page.hasIndia() || row == null || row.isIndiaEnabled());
+                    !page.hasIndia() || row == null || row.isIndiaEnabled(), marketsOf(page));
         }).toList();
+    }
+
+    private static List<String> marketsOf(FeatureFlag page) {
+        List<String> markets = new ArrayList<>();
+        if (page.hasUs()) {
+            markets.add(Market.US.name());
+        }
+        if (page.hasIndia()) {
+            markets.add(Market.INDIA.name());
+        }
+        return markets;
     }
 
     /** Every page with the access of every role, and for pages with markets the access of every role to each market. */

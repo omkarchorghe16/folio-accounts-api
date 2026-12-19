@@ -396,6 +396,13 @@
           "label" : {
             "type" : "string"
           },
+          "markets" : {
+            "description" : "The markets the page has, US and INDIA; empty when it has none",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "usEnabled" : {
             "description" : "False hides the US part of the page for the caller's role",
             "type" : "boolean"

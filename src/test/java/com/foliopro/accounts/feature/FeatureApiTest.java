@@ -79,7 +79,9 @@ class FeatureApiTest {
         String someone = person();
         mvc.perform(get("/api/v1/accounts/features").header("Authorization", someone))
                 .andExpect(jsonPath("$[?(@.key=='ipo')].usEnabled").value(true))
-                .andExpect(jsonPath("$[?(@.key=='ipo')].indiaEnabled").value(true));
+                .andExpect(jsonPath("$[?(@.key=='ipo')].indiaEnabled").value(true))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].markets[*]", org.hamcrest.Matchers.contains("US", "INDIA")))
+                .andExpect(jsonPath("$[?(@.key=='mutual-funds')].markets[*]", org.hamcrest.Matchers.contains("INDIA")));
 
         mvc.perform(put("/api/v1/admin/features/ipo/roles/USER/markets/US").header("Authorization", admin)
                 .contentType("application/json").content(body(false)))
