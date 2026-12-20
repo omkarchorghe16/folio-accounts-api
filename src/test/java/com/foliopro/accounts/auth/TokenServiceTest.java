@@ -1,6 +1,11 @@
 package com.foliopro.accounts.auth;
 
 import com.foliopro.accounts.common.exception.InvalidTokenException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.Test;
 
 import java.security.KeyPair;
@@ -10,6 +15,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Base64;
+import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -89,6 +95,36 @@ class TokenServiceTest {
 
         assertThat(new TokenService(properties(privatePem.replace("\n", "\\n"), publicPem), clock)
                 .readAccessToken(token).accountId()).isEqualTo(7L);
+    }
+
+    @Test
+    void aSignedTokenMissingTheRoleTheSubjectOrTheSessionIsRefused() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        KeyPair pair = generator.generateKeyPair();
+        String privatePem = "-----BEGIN PRIVATE KEY-----\n"
+                + Base64.getEncoder().encodeToString(pair.getPrivate().getEncoded()) + "\n-----END PRIVATE KEY-----";
+        String publicPem = "-----BEGIN PUBLIC KEY-----\n"
+                + Base64.getEncoder().encodeToString(pair.getPublic().getEncoded()) + "\n-----END PUBLIC KEY-----";
+        TokenService tokens = new TokenService(properties(privatePem, publicPem), Clock.fixed(NOW, ZoneOffset.UTC));
+        Date expires = Date.from(NOW.plusSeconds(600));
+        JWTClaimsSet complete = new JWTClaimsSet.Builder().issuer("folio-accounts-api").subject("5").claim("role", "USER")
+                .claim("sid", "s").expirationTime(expires).build();
+
+        // The same claims readAccessToken needs; only one is dropped each time.
+        assertThat(tokens.readAccessToken(sign(pair, complete)).accountId()).isEqualTo(5L);
+        for (String missing : new String[] {"role", "sub", "sid"}) {
+            JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder(complete);
+            builder.claim(missing, null);
+            assertThatThrownBy(() -> tokens.readAccessToken(sign(pair, builder.build())))
+                    .as("without " + missing).isInstanceOf(InvalidTokenException.class);
+        }
+    }
+
+    private static String sign(KeyPair pair, JWTClaimsSet claims) throws Exception {
+        SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("accounts-1").build(), claims);
+        jwt.sign(new RSASSASigner(pair.getPrivate()));
+        return jwt.serialize();
     }
 
     @Test

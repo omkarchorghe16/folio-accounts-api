@@ -53,6 +53,22 @@ also apply; where this file is more specific, it wins. Edit this file here.
 Start from `docs/INDEX.md`. When behavior, routes, services, endpoints or setup change, update the matching file in the
 same commit; `docs/code-map.md` lists the code, and `bash scripts/check-docs.sh` checks it.
 
+## Static checks (SpotBugs and ArchUnit)
+
+Both run in `mvn verify` (and so in CI) and fail the build.
+
+- **SpotBugs** (with FindSecBugs, medium confidence and above) scans the compiled main code. Run it alone with
+  `mvn compile spotbugs:check`. Fix a finding first. Only when it is not a bug here, accept it in `spotbugs-exclude.xml` with the
+  reason written above the entry, as narrow as possible (a bug pattern and a class), never a package.
+- **ArchUnit** `ArchitectureTest` holds the structure rules of these instructions: controllers do not use repositories, services
+  and repositories do not know controllers, no `@Transactional` on controllers or repositories, names, and no application-wide
+  `controller`, `service`, `dto` or `model` package. No field injection and no Lombok; entities have no `Entity` suffix.
+- The cycles between feature packages that exist today are recorded in `src/test/resources/archunit_store` (a frozen rule): only a
+  NEW cycle fails. When you remove a cycle its entry leaves the file at the next run; commit that change. To record a new frozen
+  rule, set `freeze.store.default.allowStoreCreation=true` in `src/test/resources/archunit.properties` for one run, commit the
+  store, and set it back to `false`. `common` is left out of the cycle rule.
+  A new rule goes into `ArchitectureTest`; fix the code before you add an exception.
+
 ## Before finishing
 
 - [ ] Tests pass (`mvn test`).

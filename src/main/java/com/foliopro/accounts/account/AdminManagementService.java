@@ -27,6 +27,7 @@ import java.util.Map;
 public class AdminManagementService {
     private static final Logger log = LoggerFactory.getLogger(AdminManagementService.class);
     public static final String ADMIN_ROLE = "ADMIN";
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
     private static final int MAXIMUM_PASSWORD_BYTES = 72;
     private static final LocalDate PLACEHOLDER_BIRTH_DATE = LocalDate.of(1990, 1, 1);
     private static final String PLACEHOLDER_COUNTRY = "US";
@@ -93,7 +94,7 @@ public class AdminManagementService {
     /** A password nobody knows, so that the account cannot be signed in to before the admin chooses their own. */
     private static String unusablePassword() {
         byte[] bytes = new byte[32];
-        new java.security.SecureRandom().nextBytes(bytes);
+        RANDOM.nextBytes(bytes);
         return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 

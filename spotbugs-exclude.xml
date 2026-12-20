@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Findings SpotBugs reports that are accepted. Each entry says why; keep them as narrow as possible (a bug pattern, and a
+     class where you can), never a whole package. -->
+<FindBugsFilter>
+    <!-- EI_EXPOSE_REP and EI_EXPOSE_REP2 say a class "stores" or "returns" a mutable object. Here that means (a) a Spring bean
+         that keeps the service, repository or mapper handed to its constructor, which is how dependency injection works, and
+         (b) a record DTO that carries a List the controller built and serialises at once. Neither is shared with code that
+         could change it. Real exposure (a getter handing out an internal collection that is then changed) shows up in review
+         and in tests. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!-- HARD_CODE_PASSWORD: the flagged strings are the names of request fields ("newPassword", "currentPassword", "password")
+         used as keys of the validation error map. No password value is in the code. -->
+    <Match>
+        <Class name="~com\.foliopro\.accounts\.(account\.ProfileService|registration\.RegistrationService)"/>
+        <Bug pattern="HARD_CODE_PASSWORD"/>
+    </Match>
+
+    <!-- CT_CONSTRUCTOR_THROW: TokenService stops the service at start when the configured signing key cannot be read, on
+         purpose (TokenServiceTest.anUnreadableKeyStopsTheService). It is a Spring bean built once; nobody can subclass a
+         half-built instance to exploit it. -->
+    <Match>
+        <Class name="com.foliopro.accounts.auth.TokenService"/>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+</FindBugsFilter>

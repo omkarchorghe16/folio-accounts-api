@@ -91,13 +91,14 @@ public class TokenService {
                     || !expires.toInstant().isAfter(clock.instant())) {
                 throw new InvalidTokenException();
             }
-            Role role = Role.valueOf(claims.getStringClaim(ROLE_CLAIM));
+            String roleName = claims.getStringClaim(ROLE_CLAIM);
             String sessionId = claims.getStringClaim(SESSION_CLAIM);
-            if (sessionId == null || sessionId.isBlank()) {
+            String subject = claims.getSubject();
+            if (roleName == null || subject == null || sessionId == null || sessionId.isBlank()) {
                 throw new InvalidTokenException();
             }
-            return new AuthenticatedUser(Long.valueOf(claims.getSubject()), role, sessionId);
-        } catch (ParseException | JOSEException | IllegalArgumentException | NullPointerException exception) {
+            return new AuthenticatedUser(Long.valueOf(subject), Role.valueOf(roleName), sessionId);
+        } catch (ParseException | JOSEException | IllegalArgumentException exception) {
             throw new InvalidTokenException();
         }
     }
