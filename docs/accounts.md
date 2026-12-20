@@ -20,6 +20,10 @@
 
 All broken rules are returned together in `details` (field name to message), so a form can mark every field at once.
 
+Every error, of any endpoint, is an RFC 9457 problem (`application/problem+json`): `type`, `title`, `status`, `detail` and
+`instance`, plus `message` (the same text as `detail`), `details` (`{}` when no field is meant) and `timestamp` for the web app.
+Spring's own request errors (an unsupported media type, a missing parameter) keep their status, and a `429` carries `Retry-After`.
+
 ## Tables (schema `accounts`)
 
 `accounts`, `account_investment_focus`, `refresh_tokens`, `sessions`, `login_activity`, `feature_flags`, `role_feature_access`, and the lists `professions`, `countries`, `states`,
