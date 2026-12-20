@@ -1,6 +1,6 @@
 package com.foliopro.accounts.feature;
 
-import com.foliopro.accounts.auth.Role;
+import com.foliopro.accounts.common.security.Role;
 import com.foliopro.accounts.common.config.CacheConfig;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;

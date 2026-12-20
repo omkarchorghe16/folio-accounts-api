@@ -1,4 +1,4 @@
-package com.foliopro.accounts.auth;
+package com.foliopro.accounts.common.security;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

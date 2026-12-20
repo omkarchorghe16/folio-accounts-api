@@ -1,6 +1,6 @@
 package com.foliopro.accounts.feature;
 
-import com.foliopro.accounts.auth.Role;
+import com.foliopro.accounts.common.security.Role;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

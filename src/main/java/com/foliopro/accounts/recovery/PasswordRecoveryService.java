@@ -1,8 +1,8 @@
 package com.foliopro.accounts.recovery;
 
-import com.foliopro.accounts.account.Account;
-import com.foliopro.accounts.account.AccountRepository;
-import com.foliopro.accounts.auth.LoginAttemptLimiter;
+import com.foliopro.accounts.identity.Account;
+import com.foliopro.accounts.identity.AccountRepository;
+import com.foliopro.accounts.common.security.LoginAttemptLimiter;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.mail.Email;
 import com.foliopro.accounts.mail.EmailSender;

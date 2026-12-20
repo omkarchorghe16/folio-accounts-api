@@ -1,5 +1,6 @@
 package com.foliopro.accounts.account;
 
+import com.foliopro.accounts.identity.Account;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.reference.CountryRepository;
 import com.foliopro.accounts.reference.InvestmentIndustry;

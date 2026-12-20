@@ -1,6 +1,6 @@
 package com.foliopro.accounts.feature;
 
-import com.foliopro.accounts.auth.Role;
+import com.foliopro.accounts.common.security.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

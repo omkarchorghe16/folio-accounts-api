@@ -1,4 +1,4 @@
-package com.foliopro.accounts.account;
+package com.foliopro.accounts.identity;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

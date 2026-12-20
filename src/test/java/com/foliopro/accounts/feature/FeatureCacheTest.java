@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.foliopro.accounts.auth.Role;
+import com.foliopro.accounts.common.security.Role;
 import com.foliopro.accounts.common.config.CacheConfig;
 import io.micrometer.core.instrument.MeterRegistry;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;

@@ -1,5 +1,7 @@
 package com.foliopro.accounts.auth;
 
+import com.foliopro.accounts.common.security.Role;
+
 /**
  * A sign in. Send the access token as "Authorization: Bearer ..." and keep the refresh token to get the next one.
  *

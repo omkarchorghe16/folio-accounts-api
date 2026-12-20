@@ -1,7 +1,7 @@
 package com.foliopro.accounts.account;
 
 import com.foliopro.accounts.auth.AuthInterceptor;
-import com.foliopro.accounts.auth.AuthenticatedUser;
+import com.foliopro.accounts.common.security.AuthenticatedUser;
 import com.foliopro.accounts.recovery.EmailChangeRequest;
 import com.foliopro.accounts.recovery.EmailChangeService;
 import com.foliopro.accounts.session.ActivityEvent;

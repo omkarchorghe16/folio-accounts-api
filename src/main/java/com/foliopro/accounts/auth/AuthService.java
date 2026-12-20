@@ -1,7 +1,11 @@
 package com.foliopro.accounts.auth;
 
-import com.foliopro.accounts.account.Account;
-import com.foliopro.accounts.account.AccountRepository;
+import com.foliopro.accounts.common.security.AuthProperties;
+import com.foliopro.accounts.common.security.AuthenticatedUser;
+import com.foliopro.accounts.common.security.LoginAttemptLimiter;
+import com.foliopro.accounts.common.security.Role;
+import com.foliopro.accounts.identity.Account;
+import com.foliopro.accounts.identity.AccountRepository;
 import com.foliopro.accounts.common.exception.InvalidCredentialsException;
 import com.foliopro.accounts.common.exception.InvalidTokenException;
 import com.foliopro.accounts.common.exception.TooManyAttemptsException;

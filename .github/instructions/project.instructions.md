@@ -63,10 +63,9 @@ Both run in `mvn verify` (and so in CI) and fail the build.
 - **ArchUnit** `ArchitectureTest` holds the structure rules of these instructions: controllers do not use repositories, services
   and repositories do not know controllers, no `@Transactional` on controllers or repositories, names, and no application-wide
   `controller`, `service`, `dto` or `model` package. No field injection and no Lombok; entities have no `Entity` suffix.
-- The cycles between feature packages that exist today are recorded in `src/test/resources/archunit_store` (a frozen rule): only a
-  NEW cycle fails. When you remove a cycle its entry leaves the file at the next run; commit that change. To record a new frozen
-  rule, set `freeze.store.default.allowStoreCreation=true` in `src/test/resources/archunit.properties` for one run, commit the
-  store, and set it back to `false`. `common` is left out of the cycle rule.
+- Feature packages have no cycles (`common` is left out): the rule is strict. `identity` (`Account`) is the base that `auth`,
+  `recovery` and `session` build on; `account`, `registration` and the admin packages sit above them. The token types
+  (`AuthenticatedUser`, `Role`, `AuthProperties`, `LoginAttemptLimiter`) are in `common.security` so any package can use them.
   A new rule goes into `ArchitectureTest`; fix the code before you add an exception.
 
 ## Before finishing

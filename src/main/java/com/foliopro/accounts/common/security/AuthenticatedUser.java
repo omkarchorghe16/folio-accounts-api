@@ -1,4 +1,4 @@
-package com.foliopro.accounts.auth;
+package com.foliopro.accounts.common.security;
 
 /**
  * Who a valid access token belongs to.

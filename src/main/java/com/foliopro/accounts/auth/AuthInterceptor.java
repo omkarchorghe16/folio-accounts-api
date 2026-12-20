@@ -1,5 +1,7 @@
 package com.foliopro.accounts.auth;
 
+import com.foliopro.accounts.common.security.AuthenticatedUser;
+import com.foliopro.accounts.common.security.Role;
 import com.foliopro.accounts.common.exception.ForbiddenException;
 import com.foliopro.accounts.common.exception.InvalidTokenException;
 import com.foliopro.accounts.session.SessionService;

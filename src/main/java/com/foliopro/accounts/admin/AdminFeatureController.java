@@ -1,6 +1,6 @@
 package com.foliopro.accounts.admin;
 
-import com.foliopro.accounts.auth.Role;
+import com.foliopro.accounts.common.security.Role;
 import com.foliopro.accounts.feature.FeatureAccessResponse;
 import com.foliopro.accounts.feature.FeatureBatchRequest;
 import com.foliopro.accounts.feature.FeatureService;

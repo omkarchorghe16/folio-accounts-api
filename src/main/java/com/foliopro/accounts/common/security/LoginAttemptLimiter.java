@@ -1,4 +1,4 @@
-package com.foliopro.accounts.auth;
+package com.foliopro.accounts.common.security;
 
 import com.foliopro.accounts.common.exception.TooManyAttemptsException;
 import org.springframework.stereotype.Component;

@@ -1,5 +1,6 @@
 package com.foliopro.accounts.auth;
 
+import com.foliopro.accounts.common.security.Role;
 import com.foliopro.accounts.session.SessionService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -1,8 +1,8 @@
 package com.foliopro.accounts.registration;
 
-import com.foliopro.accounts.account.Account;
+import com.foliopro.accounts.identity.Account;
 import com.foliopro.accounts.account.AccountDetailsService;
-import com.foliopro.accounts.account.AccountRepository;
+import com.foliopro.accounts.identity.AccountRepository;
 import com.foliopro.accounts.account.AccountResponse;
 import com.foliopro.accounts.account.AccountService;
 import com.foliopro.accounts.common.exception.DuplicateEmailException;

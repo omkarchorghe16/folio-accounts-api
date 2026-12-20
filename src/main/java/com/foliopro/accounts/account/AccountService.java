@@ -1,5 +1,7 @@
 package com.foliopro.accounts.account;
 
+import com.foliopro.accounts.identity.Account;
+import com.foliopro.accounts.identity.AccountRepository;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;
 import com.foliopro.accounts.reference.Country;
 import com.foliopro.accounts.reference.CountryRepository;

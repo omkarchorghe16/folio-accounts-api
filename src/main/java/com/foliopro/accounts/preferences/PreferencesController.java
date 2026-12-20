@@ -1,7 +1,7 @@
 package com.foliopro.accounts.preferences;
 
 import com.foliopro.accounts.auth.AuthInterceptor;
-import com.foliopro.accounts.auth.AuthenticatedUser;
+import com.foliopro.accounts.common.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

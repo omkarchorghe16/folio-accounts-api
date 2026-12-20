@@ -1,7 +1,7 @@
 package com.foliopro.accounts.auth;
 
-import com.foliopro.accounts.account.Account;
-import com.foliopro.accounts.account.AccountRepository;
+import com.foliopro.accounts.identity.Account;
+import com.foliopro.accounts.identity.AccountRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;

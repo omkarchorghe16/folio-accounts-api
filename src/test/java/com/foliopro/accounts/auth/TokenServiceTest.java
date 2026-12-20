@@ -1,5 +1,8 @@
 package com.foliopro.accounts.auth;
 
+import com.foliopro.accounts.common.security.AuthProperties;
+import com.foliopro.accounts.common.security.AuthenticatedUser;
+import com.foliopro.accounts.common.security.Role;
 import com.foliopro.accounts.common.exception.InvalidTokenException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;

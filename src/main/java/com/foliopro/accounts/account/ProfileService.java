@@ -1,6 +1,8 @@
 package com.foliopro.accounts.account;
 
-import com.foliopro.accounts.auth.LoginAttemptLimiter;
+import com.foliopro.accounts.identity.Account;
+import com.foliopro.accounts.identity.AccountRepository;
+import com.foliopro.accounts.common.security.LoginAttemptLimiter;
 import com.foliopro.accounts.common.exception.ForbiddenException;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;

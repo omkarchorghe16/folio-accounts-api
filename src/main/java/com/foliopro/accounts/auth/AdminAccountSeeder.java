@@ -1,7 +1,8 @@
 package com.foliopro.accounts.auth;
 
-import com.foliopro.accounts.account.Account;
-import com.foliopro.accounts.account.AccountRepository;
+import com.foliopro.accounts.common.security.AuthProperties;
+import com.foliopro.accounts.identity.Account;
+import com.foliopro.accounts.identity.AccountRepository;
 import com.foliopro.accounts.reference.InvestmentIndustryRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

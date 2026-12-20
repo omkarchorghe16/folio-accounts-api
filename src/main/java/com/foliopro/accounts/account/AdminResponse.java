@@ -1,5 +1,6 @@
 package com.foliopro.accounts.account;
 
+import com.foliopro.accounts.identity.Account;
 import java.time.Instant;
 
 /** An admin account as the admin list shows it: no password and no personal details beyond the name and email. */

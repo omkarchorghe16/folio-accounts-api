@@ -11,7 +11,6 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
-import com.tngtech.archunit.library.freeze.FreezingArchRule;
 
 /**
  * The structure rules of .github/instructions (architecture, coding standards, spring boot) as tests. A feature package
@@ -68,14 +67,12 @@ class ArchitectureTest {
             .because("no application-wide layer packages: each feature owns its layers (architecture.instructions)");
 
     /**
-     * account, auth, recovery, session and registration all revolve around Account and call each other (for example
-     * ProfileService uses LoginAttemptLimiter and AdminManagementService calls PasswordRecoveryService). Untangling that is a
-     * refactor of its own, so the cycles that exist today are recorded in src/test/resources/archunit_store and tolerated;
-     * a NEW cycle fails the build. Fix one and the entry leaves the store at the next run (commit the change).
-     * common holds shared infrastructure (the error handler knows every feature's exceptions) and is left out.
+     * Feature packages do not depend on each other in a circle: identity (Account) is the base that auth, recovery and
+     * session build on, and account, registration and the admin packages sit above them. common holds shared infrastructure
+     * (the error handler knows every feature's exceptions, common.security the token types) and is left out.
      */
     @ArchTest
-    static final ArchRule noNewCyclesBetweenFeaturePackages = FreezingArchRule.freeze(
-            slices().matching("com.foliopro.accounts.(*)..").should().beFreeOfCycles()
-                    .ignoreDependency(resideInAPackage("com.foliopro.accounts.common.."), DescribedPredicate.alwaysTrue()));
+    static final ArchRule featurePackagesHaveNoCycles = slices().matching("com.foliopro.accounts.(*)..")
+            .should().beFreeOfCycles()
+            .ignoreDependency(resideInAPackage("com.foliopro.accounts.common.."), DescribedPredicate.alwaysTrue());
 }
