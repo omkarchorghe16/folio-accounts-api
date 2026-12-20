@@ -31,6 +31,13 @@ also apply; where this file is more specific, it wins. Edit this file here.
 - Observability: Micrometer counters `accounts.registrations` and `accounts.logins` (tag `outcome`); request metrics
   come from the framework. No personal data in tags. Caches (Caffeine, `common/config/CacheConfig`) report `cache.gets` per
   cache; the Grafana panel "Cache hit ratio" is in `../folio-pro-ui/k8s/logging/folio-overview-dashboard.json`.
+- Rate limit: `common/ratelimit/PublicRateLimitFilter` (Bucket4j) limits the POST endpoints anyone can call, per client
+  address per minute: `login` (sign in, admin sign in, refresh: 30), `registration` (6) and `recovery` (forgot and reset password,
+  confirm email: 6), settings under `ratelimit:`. The address is the LAST `X-Forwarded-For` entry (what nginx appended; earlier
+  entries can be forged, so keep the service port closed to the outside). Past the limit: 429, `Retry-After` and the standard
+  problem. It adds to the per-email lock of `LoginAttemptLimiter`. The address is never logged. A new public POST goes into
+  `GROUP_OF_PATH` and `PublicRateLimitFilterTest`. Tests run with `ratelimit.enabled=false` (`application-test.yml`);
+  `RateLimitWiringTest` turns it on. Metric `ratelimit_requests_total{group,scope,result}`, panel on the overview dashboard.
 - Errors: always `Problems.of(status, message, details)` (RFC 9457 `application/problem+json` plus `message`, `details` and
   `timestamp` that the web app reads); never a hand-built map or a record. A new handler goes in `ApiExceptionHandler`;
   `ErrorContractTest` shows the shape.

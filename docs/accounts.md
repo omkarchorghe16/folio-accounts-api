@@ -24,6 +24,13 @@ Every error, of any endpoint, is an RFC 9457 problem (`application/problem+json`
 `instance`, plus `message` (the same text as `detail`), `details` (`{}` when no field is meant) and `timestamp` for the web app.
 Spring's own request errors (an unsupported media type, a missing parameter) keep their status, and a `429` carries `Retry-After`.
 
+## Rate limits
+
+The POST endpoints anyone can reach are limited per client address and minute (`ratelimit:` in `application.yml`): sign in, admin
+sign in and refresh 30, registration 6, forgot and reset password and email confirmation 6. Past a limit the answer is `429` with
+`Retry-After` and the wait in `detail`. This adds to the lock of one email after 5 wrong passwords. nginx writes the address it sees
+as the last `X-Forwarded-For` entry and that one is used; locally every browser shares one address.
+
 ## Tables (schema `accounts`)
 
 `accounts`, `account_investment_focus`, `refresh_tokens`, `sessions`, `login_activity`, `feature_flags`, `role_feature_access`, and the lists `professions`, `countries`, `states`,

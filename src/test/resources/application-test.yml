@@ -10,3 +10,6 @@ app:
   auth:
     admin-username: admin
     admin-password: admin
+ratelimit:
+  # The tests register and sign in many people from one address within a minute; RateLimitFilterTest builds its own limits.
+  enabled: false
