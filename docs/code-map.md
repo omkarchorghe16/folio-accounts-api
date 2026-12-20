@@ -10,7 +10,7 @@ Keep this file in step with the code: when a controller, table or migration is a
 | `auth/AuthController` | `/api/v1/auth` (`login`, `admin/login`, `refresh`, `logout`, `jwks`) | `AuthService`, `TokenService`, `LoginAttemptLimiter` | accounts (read), refresh_tokens |
 | `account/AccountController` | `/api/v1/accounts/me` (`GET`) | `AccountService` | accounts, account_investment_focus |
 | `account/ProfileController` | `/api/v1/accounts/me` (`PUT`, `password`, `email`, `sessions`, `sessions/{id}`, `activity`) | `account/ProfileService`, `account/AccountDetailsService` (the rules shared with registration), `session/SessionService`, `session/ActivityRecorder` | accounts, account_investment_focus, sessions, refresh_tokens, login_activity |
-| `feature/FeatureController` | `/api/v1/accounts/features` | `feature/FeatureService` | feature_flags |
+| `feature/FeatureController` | `/api/v1/accounts/features` | `feature/FeatureService` (answer cached per role in Caffeine, 5 minutes, dropped when an admin saves a switch) | feature_flags |
 | `admin/AdminFeatureController` | `/api/v1/admin/features` (batch `PUT`, `{key}/roles/{role}`, `{key}/roles/{role}/markets/{market}`) | `feature/FeatureService` | feature_flags, role_feature_access |
 | `preferences/PreferencesController` | `/api/v1/accounts/me/preferences` | `preferences/PreferencesService` | account_preferences |
 | `site/SiteController` | `/api/v1/site` (no token) | `site/SiteService` | site_settings |

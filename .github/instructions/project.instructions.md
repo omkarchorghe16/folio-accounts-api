@@ -29,7 +29,12 @@ also apply; where this file is more specific, it wins. Edit this file here.
   `PostgresMigrationIntegrationTest` (Testcontainers, tag `postgres`, profile `postgres`) runs the real migrations on PostgreSQL 16
   in Docker; `-DexcludedGroups=postgres` leaves it out.
 - Observability: Micrometer counters `accounts.registrations` and `accounts.logins` (tag `outcome`); request metrics
-  come from the framework. No personal data in tags.
+  come from the framework. No personal data in tags. Caches (Caffeine, `common/config/CacheConfig`) report `cache.gets` per
+  cache; the Grafana panel "Cache hit ratio" is in `../folio-pro-ui/k8s/logging/folio-overview-dashboard.json`.
+- Caching: `@Cacheable` on a read that is asked for often and changes rarely, `@CacheEvict` on every method that writes the
+  same data, and a short expiry as the safety net. `FeatureService.listFeatures` (per role) is cached for 5 minutes and
+  dropped by `setEnabled`, `setMarketEnabled` and `applyChanges`. The caches live in one instance's memory, so with more
+  than one replica a change reaches the others only when their entries expire.
 - The Angular app (`../folio-pro-ui`) calls this service; a contract change also needs its `proxy.conf.json`, nginx
   template and `docs/code-map.md`.
 

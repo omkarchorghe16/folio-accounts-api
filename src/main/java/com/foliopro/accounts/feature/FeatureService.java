@@ -1,8 +1,11 @@
 package com.foliopro.accounts.feature;
 
 import com.foliopro.accounts.auth.Role;
+import com.foliopro.accounts.common.config.CacheConfig;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +29,11 @@ public class FeatureService {
         this.access = access;
     }
 
-    /** The pages as one role sees them. A page or market with no row for the role is on. */
+    /**
+     * The pages as one role sees them. A page or market with no row for the role is on. Every signed-in page load asks
+     * for this and it changes only when an admin saves a switch, so the answer is cached per role (see CacheConfig).
+     */
+    @Cacheable(CacheConfig.FEATURES)
     @Transactional(readOnly = true)
     public List<FeatureResponse> listFeatures(Role role) {
         Map<String, RoleFeatureAccess> byKey = access.findByRole(role).stream()
@@ -84,6 +91,7 @@ public class FeatureService {
         }).toList();
     }
 
+    @CacheEvict(value = CacheConfig.FEATURES, allEntries = true)
     @Transactional
     public void setEnabled(String key, Role role, boolean enabled) {
         if (!pages.existsById(key)) {
@@ -101,6 +109,7 @@ public class FeatureService {
      * @throws ResourceNotFoundException   for an unknown page
      * @throws InvalidRegistrationException when the page has no such market
      */
+    @CacheEvict(value = CacheConfig.FEATURES, allEntries = true)
     @Transactional
     public void setMarketEnabled(String key, Role role, Market market, boolean enabled) {
         FeatureFlag page = pages.findById(key).orElseThrow(() -> new ResourceNotFoundException("Unknown feature"));
@@ -122,6 +131,7 @@ public class FeatureService {
      * @throws ResourceNotFoundException    for an unknown page
      * @throws InvalidRegistrationException for a change that names no switch, or a market the page does not have
      */
+    @CacheEvict(value = CacheConfig.FEATURES, allEntries = true)
     @Transactional
     public void applyChanges(List<FeatureBatchRequest.Change> changes) {
         for (FeatureBatchRequest.Change change : changes) {
