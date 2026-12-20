@@ -289,6 +289,32 @@
         },
         "type" : "object"
       },
+      "Change" : {
+        "properties" : {
+          "indiaEnabled" : {
+            "description" : "India market switch; leave out to keep it",
+            "type" : "boolean"
+          },
+          "isEnabled" : {
+            "description" : "Page switch; leave out to keep it",
+            "type" : "boolean"
+          },
+          "key" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "role" : {
+            "enum" : [ "USER", "ADMIN" ],
+            "type" : "string"
+          },
+          "usEnabled" : {
+            "description" : "US market switch; leave out to keep it",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "key", "role" ],
+        "type" : "object"
+      },
       "ConfirmEmailRequest" : {
         "properties" : {
           "token" : {
@@ -378,6 +404,19 @@
             "type" : "array"
           }
         },
+        "type" : "object"
+      },
+      "FeatureBatchRequest" : {
+        "properties" : {
+          "changes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Change"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "changes" ],
         "type" : "object"
       },
       "FeatureResponse" : {
@@ -1529,6 +1568,37 @@
           }
         },
         "summary" : "List every page with the access of each role",
+        "tags" : [ "Admin features" ]
+      },
+      "put" : {
+        "description" : "Used by the Admin page's Submit button. Each change names a page and a role and any of isEnabled, usEnabled and indiaEnabled; only the switches named are changed, every other switch keeps its value. All changes are saved together or none are: 404 for an unknown page; 400 for a role that does not exist, a change that names no switch, or a market the page does not have. Answers the whole matrix.",
+        "operationId" : "setAccessInBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeatureBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FeatureAccessResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change several page and market switches at once",
         "tags" : [ "Admin features" ]
       }
     },

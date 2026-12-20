@@ -2,6 +2,7 @@ package com.foliopro.accounts.admin;
 
 import com.foliopro.accounts.auth.Role;
 import com.foliopro.accounts.feature.FeatureAccessResponse;
+import com.foliopro.accounts.feature.FeatureBatchRequest;
 import com.foliopro.accounts.feature.FeatureService;
 import com.foliopro.accounts.feature.Market;
 import com.foliopro.accounts.feature.FeatureUpdateRequest;
@@ -31,6 +32,17 @@ public class AdminFeatureController {
     @GetMapping
     @Operation(summary = "List every page with the access of each role")
     public List<FeatureAccessResponse> listAccess() {
+        return featureService.listAccess();
+    }
+
+    @PutMapping
+    @Operation(summary = "Change several page and market switches at once",
+            description = "Used by the Admin page's Submit button. Each change names a page and a role and any of isEnabled, "
+                    + "usEnabled and indiaEnabled; only the switches named are changed, every other switch keeps its value. "
+                    + "All changes are saved together or none are: 404 for an unknown page; 400 for a role that does not exist, "
+                    + "a change that names no switch, or a market the page does not have. Answers the whole matrix.")
+    public List<FeatureAccessResponse> setAccessInBatch(@Valid @RequestBody FeatureBatchRequest request) {
+        featureService.applyChanges(request.changes());
         return featureService.listAccess();
     }
 

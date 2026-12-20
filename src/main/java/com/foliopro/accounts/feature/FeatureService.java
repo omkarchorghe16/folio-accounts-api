@@ -114,4 +114,29 @@ public class FeatureService {
         row.setMarketEnabled(market, enabled, now);
         access.save(row);
     }
+
+    /**
+     * Changes several switches in one transaction: all of them or none. Only the switches named in a change are touched,
+     * every other switch keeps its value. A later change to the same switch wins.
+     *
+     * @throws ResourceNotFoundException    for an unknown page
+     * @throws InvalidRegistrationException for a change that names no switch, or a market the page does not have
+     */
+    @Transactional
+    public void applyChanges(List<FeatureBatchRequest.Change> changes) {
+        for (FeatureBatchRequest.Change change : changes) {
+            if (!change.changesSomething()) {
+                throw new InvalidRegistrationException(Map.of("changes", "Name at least one switch for " + change.key()));
+            }
+            if (change.isEnabled() != null) {
+                setEnabled(change.key(), change.role(), change.isEnabled());
+            }
+            if (change.usEnabled() != null) {
+                setMarketEnabled(change.key(), change.role(), Market.US, change.usEnabled());
+            }
+            if (change.indiaEnabled() != null) {
+                setMarketEnabled(change.key(), change.role(), Market.INDIA, change.indiaEnabled());
+            }
+        }
+    }
 }

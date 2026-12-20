@@ -85,8 +85,10 @@ A token is 256 random bits; only its SHA-256 hash is stored, a link works once, 
 `mutual-funds`, `watchlist-us`, `watchlist-india`. `role_feature_access` says, per role (`ADMIN`, `USER`), whether the role may
 open each page; a missing row means on. `GET /api/v1/accounts/features` (any signed-in person) lists the pages as the caller's
 role sees them (`isEnabled`). Admin only: `GET /api/v1/admin/features` is the matrix (each page with `access.ADMIN` and
-`access.USER`), and `PUT /api/v1/admin/features/{key}/roles/{role}` with `{"isEnabled": false}` changes one cell, kept in the
-database across restarts. The web app hides a page that is off for the person's role from the menus and sends a direct visit
+`access.USER`), and `PUT /api/v1/admin/features` with `{"changes": [{"key": "crypto", "role": "USER", "isEnabled": false}, {"key": "ipo", "role": "USER", "indiaEnabled": false}]}` changes
+several switches in one transaction (the Admin page's Submit button): only the switches named in a change are touched, all changes
+are saved or none, and the whole matrix is answered. `PUT /api/v1/admin/features/{key}/roles/{role}` (and `.../markets/{market}`)
+with `{"isEnabled": false}` still changes one cell. Everything is kept in the database across restarts. The web app hides a page that is off for the person's role from the menus and sends a direct visit
 to the dashboard. **Markets:** a page that shows US or India data (`dashboard`, `portfolio`, `sectors`, `stocks`, `ipo`, `etfs`; `mutual-funds` is India only) also has a switch per role for each market (`role_feature_access.us_enabled`, `india_enabled`; `feature_flags.has_us`, `has_india` say which markets a page has). `GET /api/v1/accounts/features` adds `usEnabled` and `indiaEnabled` (true for a market the page does not have), the admin matrix adds `markets` and `marketAccess` (market, then role), and `PUT /api/v1/admin/features/{key}/roles/{role}/markets/{US|INDIA}` changes one. The page switch and the market switches are separate: turning a page off keeps its market choices. Crypto and the two watchlist pages have no market switches (the watchlist pages are one market each). Profile, Admin, Logs and Page access are not in the list: they cannot be switched off. This hides pages;
 the data is protected by the token check of folio-portfolio-api (a user only ever gets their own data).
 

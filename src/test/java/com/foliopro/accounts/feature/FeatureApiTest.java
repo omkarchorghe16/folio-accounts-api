@@ -145,4 +145,52 @@ class FeatureApiTest {
         mvc.perform(put("/api/v1/admin/features/ipo/roles/USER").header("Authorization", admin())
                 .contentType("application/json").content("{}")).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void oneSubmitChangesOnlyTheSwitchesNamedAndAllOrNone() throws Exception {
+        String admin = admin();
+        String someone = person();
+        String batch = "{\"changes\":["
+                + "{\"key\":\"crypto\",\"role\":\"USER\",\"isEnabled\":false},"
+                + "{\"key\":\"ipo\",\"role\":\"USER\",\"indiaEnabled\":false}]}";
+        mvc.perform(put("/api/v1/admin/features").header("Authorization", admin).contentType("application/json").content(batch))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.key=='crypto')].access.USER").value(false))
+                .andExpect(jsonPath("$[?(@.key=='crypto')].access.ADMIN").value(true))
+                // The switches that were not named keep their value.
+                .andExpect(jsonPath("$[?(@.key=='ipo')].access.USER").value(true))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].marketAccess.US.USER").value(true))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].marketAccess.INDIA.USER").value(false));
+        mvc.perform(get("/api/v1/accounts/features").header("Authorization", someone))
+                .andExpect(jsonPath("$[?(@.key=='crypto')].isEnabled").value(false))
+                .andExpect(jsonPath("$[?(@.key=='ipo')].indiaEnabled").value(false));
+
+        // A bad change in the list stops the whole list: the good one before it is not kept either.
+        String bad = "{\"changes\":["
+                + "{\"key\":\"sectors\",\"role\":\"USER\",\"isEnabled\":false},"
+                + "{\"key\":\"crypto\",\"role\":\"USER\",\"indiaEnabled\":false}]}";
+        mvc.perform(put("/api/v1/admin/features").header("Authorization", admin).contentType("application/json").content(bad))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/admin/features").header("Authorization", admin))
+                .andExpect(jsonPath("$[?(@.key=='sectors')].access.USER").value(true));
+
+        mvc.perform(put("/api/v1/admin/features").header("Authorization", admin).contentType("application/json")
+                .content("{\"changes\":[{\"key\":\"nope\",\"role\":\"USER\",\"isEnabled\":false}]}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(put("/api/v1/admin/features").header("Authorization", admin).contentType("application/json")
+                .content("{\"changes\":[{\"key\":\"ipo\",\"role\":\"USER\"}]}")).andExpect(status().isBadRequest());
+        mvc.perform(put("/api/v1/admin/features").header("Authorization", admin).contentType("application/json")
+                .content("{\"changes\":[]}")).andExpect(status().isBadRequest());
+        mvc.perform(put("/api/v1/admin/features").header("Authorization", admin).contentType("application/json")
+                .content("{\"changes\":[{\"key\":\"ipo\",\"role\":\"BOSS\",\"isEnabled\":true}]}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put("/api/v1/admin/features").header("Authorization", someone).contentType("application/json").content(batch))
+                .andExpect(status().isForbidden());
+
+        String restore = "{\"changes\":["
+                + "{\"key\":\"crypto\",\"role\":\"USER\",\"isEnabled\":true},"
+                + "{\"key\":\"ipo\",\"role\":\"USER\",\"indiaEnabled\":true}]}";
+        mvc.perform(put("/api/v1/admin/features").header("Authorization", admin).contentType("application/json").content(restore))
+                .andExpect(status().isOk());
+    }
 }
