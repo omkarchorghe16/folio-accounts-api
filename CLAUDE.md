@@ -30,7 +30,7 @@ will check its tokens. `docs/plan.md` lists what is done and what is next: tick 
 
 ```bash
 mvn spring-boot:run                         # run on 8083 (needs the shared PostgreSQL)
-mvn test                                    # tests (in-memory H2)
+mvn test                                    # tests (in-memory H2, plus the Postgres Testcontainers test: needs Docker, skipped without it; -DexcludedGroups=postgres leaves it out)
 mvn verify                                  # tests plus the coverage gate
 docker compose up --build -d                # run in Docker
 bash scripts/check-docs.sh                  # docs match the code (also run by the pipeline)

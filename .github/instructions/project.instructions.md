@@ -26,6 +26,8 @@ also apply; where this file is more specific, it wins. Edit this file here.
   Do not give it more logic until the next session decides what it owns.
 - Tests: MockMvc against in-memory H2 with the `test` profile (set by surefire, `application-test.yml`). The H2 URL needs
   `DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE` for the lower-case schema. Use a new email per test.
+  `PostgresMigrationIntegrationTest` (Testcontainers, tag `postgres`, profile `postgres`) runs the real migrations on PostgreSQL 16
+  in Docker; `-DexcludedGroups=postgres` leaves it out.
 - Observability: Micrometer counters `accounts.registrations` and `accounts.logins` (tag `outcome`); request metrics
   come from the framework. No personal data in tags.
 - The Angular app (`../folio-pro-ui`) calls this service; a contract change also needs its `proxy.conf.json`, nginx

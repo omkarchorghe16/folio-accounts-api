@@ -1,7 +1,7 @@
 name: CI
 
-# Every push and pull request: the docs match the code, then compile, run the tests and the coverage gate (JaCoCo, see
-# pom.xml). Add the Docker image, publish and deploy jobs from an existing application when you need them.
+# Every push and pull request: the docs match the code, then compile, run the tests (H2, plus one test on a PostgreSQL
+# container that Testcontainers starts through Docker) and the coverage gate (JaCoCo, see pom.xml). Add the Docker image, publish and deploy jobs from an existing application when you need them.
 
 on:
   push:

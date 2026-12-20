@@ -11,7 +11,7 @@ own data. All tables live in the schema `accounts` of the shared `folio_pro` Pos
 |---|---|---|
 | Run it | `mvn spring-boot:run` (needs PostgreSQL on 5432; `cp .env.example .env` for Docker) | [docs/setup.md](docs/setup.md) |
 | Run it in Docker | `docker compose up --build -d` | [docs/setup.md](docs/setup.md) |
-| Test it | `mvn test` (in-memory H2, no database needed); `mvn verify` adds the coverage gate | |
+| Test it | `mvn test` (in-memory H2, no database needed, plus `PostgresMigrationIntegrationTest` on a throwaway PostgreSQL 16 in Docker; it is skipped when Docker is not running, and `-DexcludedGroups=postgres` leaves it out); `mvn verify` adds the coverage gate | |
 | Try the API | http://localhost:8083/swagger-ui.html | [docs/api-reference.md](docs/api-reference.md) |
 | See what is done and what is next | [docs/plan.md](docs/plan.md) | |
 
