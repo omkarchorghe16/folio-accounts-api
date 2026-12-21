@@ -85,6 +85,9 @@ public class AccountDetailsService {
     }
 
     private void checkAge(LocalDate dateOfBirth, Map<String, String> problems) {
+        if (dateOfBirth == null) {
+            return;
+        }
         int age = Period.between(dateOfBirth, LocalDate.now(clock)).getYears();
         if (age < MINIMUM_AGE) {
             problems.put("dateOfBirth", "You must be at least " + MINIMUM_AGE + " years old");
@@ -136,7 +139,7 @@ public class AccountDetailsService {
     }
 
     private Set<InvestmentIndustry> findIndustries(List<Long> industryIds, Map<String, String> problems) {
-        Set<Long> wanted = new LinkedHashSet<>(industryIds);
+        Set<Long> wanted = industryIds == null ? Set.of() : new LinkedHashSet<>(industryIds);
         List<InvestmentIndustry> found = industryRepository.findAllById(wanted).stream()
                 .filter(InvestmentIndustry::isActive)
                 .toList();

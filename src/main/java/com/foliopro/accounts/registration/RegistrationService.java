@@ -3,10 +3,13 @@ package com.foliopro.accounts.registration;
 import com.foliopro.accounts.identity.Account;
 import com.foliopro.accounts.account.AccountDetailsService;
 import com.foliopro.accounts.identity.AccountRepository;
-import com.foliopro.accounts.account.AccountResponse;
 import com.foliopro.accounts.account.AccountService;
 import com.foliopro.accounts.common.exception.DuplicateEmailException;
+import com.foliopro.accounts.common.exception.ForbiddenException;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
+import com.foliopro.accounts.common.security.PasswordPolicy;
+import com.foliopro.accounts.identity.RecoveryCodes;
+import com.foliopro.accounts.site.SiteService;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +18,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -28,7 +30,7 @@ import java.util.Map;
 @Service
 public class RegistrationService {
     private static final Logger log = LoggerFactory.getLogger(RegistrationService.class);
-    private static final int MAXIMUM_PASSWORD_BYTES = 72;
+    static final String REGISTRATION_CLOSED = "Registration is closed right now. Ask the administrator.";
     private static final String REGISTRATIONS_METRIC = "accounts.registrations";
 
     private final AccountRepository accountRepository;
@@ -36,16 +38,18 @@ public class RegistrationService {
     private final AccountDetailsService accountDetailsService;
     private final PasswordEncoder passwordEncoder;
     private final MeterRegistry meterRegistry;
+    private final SiteService siteService;
     private final Clock clock;
 
     public RegistrationService(AccountRepository accountRepository, AccountService accountService,
             AccountDetailsService accountDetailsService, PasswordEncoder passwordEncoder,
-            MeterRegistry meterRegistry, Clock clock) {
+            MeterRegistry meterRegistry, SiteService siteService, Clock clock) {
         this.accountRepository = accountRepository;
         this.accountService = accountService;
         this.accountDetailsService = accountDetailsService;
         this.passwordEncoder = passwordEncoder;
         this.meterRegistry = meterRegistry;
+        this.siteService = siteService;
         this.clock = clock;
     }
 
@@ -54,10 +58,15 @@ public class RegistrationService {
      * @throws DuplicateEmailException      when the email already has an account
      */
     @Transactional
-    public AccountResponse registerAccount(RegistrationRequest request) {
+    public RegistrationResponse registerAccount(RegistrationRequest request) {
+        if (!siteService.isRegistrationOpen()) {
+            countRegistration("closed");
+            throw new ForbiddenException(REGISTRATION_CLOSED);
+        }
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         Map<String, String> problems = new LinkedHashMap<>();
-        checkPassword(request.password(), problems);
+        PasswordPolicy.problemWith(request.password(), email, request.firstName(), request.lastName())
+                .ifPresent(problem -> problems.put("password", problem));
         AccountDetailsService.Checked checked;
         try {
             checked = accountDetailsService.check(request, problems);
@@ -73,17 +82,13 @@ public class RegistrationService {
                 passwordEncoder.encode(request.password()), request.dateOfBirth(), request.countryCode(),
                 clock.instant());
         accountDetailsService.apply(account, request, checked);
+        String recoveryCode = RecoveryCodes.newCode();
+        account.setRecoveryCodeHash(RecoveryCodes.hash(recoveryCode), clock.instant());
         Account saved = saveAccount(account);
         countRegistration("created");
         log.info("Account registered: accountId={} country={} industries={}", saved.getId(), saved.getCountryCode(),
                 checked.industries().size());
-        return accountService.describeAccount(saved);
-    }
-
-    private void checkPassword(String password, Map<String, String> problems) {
-        if (password.getBytes(StandardCharsets.UTF_8).length > MAXIMUM_PASSWORD_BYTES) {
-            problems.put("password", "Use at most " + MAXIMUM_PASSWORD_BYTES + " bytes");
-        }
+        return new RegistrationResponse(accountService.describeAccount(saved), recoveryCode);
     }
 
     // ---- Saving ----

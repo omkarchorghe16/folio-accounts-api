@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -179,7 +180,7 @@ class RecoveryApiTest {
         return "Bearer " + TestAccounts.login(mvc, email).get("accessToken").asText();
     }
 
-    private ResultActions requestChange(String bearer, String newEmail, String password) throws Exception {
+    private ResultActions changeEmail(String bearer, String newEmail, String password) throws Exception {
         return postAs("/api/v1/accounts/me/email", bearer, "{\"newEmail\":\"%s\",\"password\":\"%s\"}".formatted(newEmail, password));
     }
 
@@ -187,41 +188,31 @@ class RecoveryApiTest {
         return postJson("/api/v1/auth/confirm-email", "{\"token\":\"%s\"}".formatted(token));
     }
 
+    /** A link of the older way (an email to confirm), put in the table as it was then. */
+    private String olderLink(String accountEmail, String newEmail) {
+        String token = RecoveryTokens.newToken();
+        Instant now = Instant.now();
+        tokens.save(new AccountToken(accounts.findByEmail(accountEmail).orElseThrow().getId(), AccountToken.EMAIL_CHANGE,
+                RecoveryTokens.hash(token), newEmail, now, now.plusSeconds(3600)));
+        return token;
+    }
+
     @Test
-    void theEmailChangesOnlyWhenTheLinkSentToTheNewAddressIsOpened() throws Exception {
+    void theEmailChangesAtOnceWithThePasswordAndNothingIsSent() throws Exception {
         String oldEmail = signUp();
         String newEmail = TestAccounts.newEmail();
         String bearer = bearerOf(oldEmail);
 
-        requestChange(bearer, newEmail.toUpperCase(), TestAccounts.PASSWORD).andExpect(status().isAccepted());
+        changeEmail(bearer, newEmail.toUpperCase(), TestAccounts.PASSWORD)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(newEmail));
 
-        assertThat(accounts.findByEmail(oldEmail)).isPresent();
-        assertThat(mail.to(newEmail)).hasSize(1);
-        assertThat(mail.to(newEmail).get(0).text()).contains("/confirm-email?token=");
-        assertThat(mail.to(oldEmail)).hasSize(1);
-        assertThat(mail.to(oldEmail).get(0).text()).doesNotContain(newEmail).contains("***@");
-
-        confirm(mail.tokenSentTo(newEmail)).andExpect(status().isOk()).andExpect(jsonPath("$.email").value(newEmail));
-
+        assertThat(accounts.findByEmail(oldEmail)).isEmpty();
         assertThat(loginStatus(oldEmail, TestAccounts.PASSWORD)).isEqualTo(401);
         assertThat(loginStatus(newEmail, TestAccounts.PASSWORD)).isEqualTo(200);
-        assertThat(mail.to(oldEmail)).hasSize(2);
-        assertThat(mail.to(oldEmail).get(1).subject()).contains("was changed");
-    }
-
-    @Test
-    void aConfirmationLinkWorksOnlyOnceAndAPasswordResetLinkIsNotOne() throws Exception {
-        String oldEmail = signUp();
-        String newEmail = TestAccounts.newEmail();
-        requestChange(bearerOf(oldEmail), newEmail, TestAccounts.PASSWORD).andExpect(status().isAccepted());
-        String token = mail.tokenSentTo(newEmail);
-
-        confirm(token).andExpect(status().isOk());
-        confirm(token).andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.token").exists());
-
-        String other = signUp();
-        forgot(other).andExpect(status().isAccepted());
-        confirm(mail.tokenSentTo(other)).andExpect(status().isBadRequest());
+        assertThat(mail.to(newEmail)).isEmpty();
+        assertThat(mail.to(oldEmail)).isEmpty();
+        mvc.perform(get("/api/v1/accounts/me").header("Authorization", bearer)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(newEmail));
     }
 
     @Test
@@ -230,40 +221,43 @@ class RecoveryApiTest {
         String taken = signUp();
         String bearer = bearerOf(email);
 
-        requestChange(bearer, TestAccounts.newEmail(), "WrongPass1").andExpect(status().isBadRequest())
+        changeEmail(bearer, TestAccounts.newEmail(), "WrongPass1").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details.password").exists());
-        requestChange(bearer, email, TestAccounts.PASSWORD).andExpect(status().isBadRequest())
+        changeEmail(bearer, email, TestAccounts.PASSWORD).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details.newEmail").value("This is already your email address"));
-        requestChange(bearer, taken, TestAccounts.PASSWORD).andExpect(status().isBadRequest())
+        changeEmail(bearer, taken, TestAccounts.PASSWORD).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details.newEmail").exists());
-        requestChange(bearer, "no-at-sign", TestAccounts.PASSWORD).andExpect(status().isBadRequest());
-        assertThat(mail.to(taken)).isEmpty();
-    }
-
-    @Test
-    void anAddressTakenBeforeTheLinkIsOpenedIsRefused() throws Exception {
-        String email = signUp();
-        String wanted = TestAccounts.newEmail();
-        requestChange(bearerOf(email), wanted, TestAccounts.PASSWORD).andExpect(status().isAccepted());
-        String token = mail.tokenSentTo(wanted);
-        TestAccounts.register(mvc, wanted);
-
-        confirm(token).andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.token").exists());
-
+        changeEmail(bearer, "no-at-sign", TestAccounts.PASSWORD).andExpect(status().isBadRequest());
         assertThat(accounts.findByEmail(email)).isPresent();
     }
 
     @Test
-    void askingAgainClosesTheEarlierConfirmationLink() throws Exception {
-        String email = signUp();
-        String bearer = bearerOf(email);
-        String first = TestAccounts.newEmail();
-        String second = TestAccounts.newEmail();
-        requestChange(bearer, first, TestAccounts.PASSWORD).andExpect(status().isAccepted());
-        requestChange(bearer, second, TestAccounts.PASSWORD).andExpect(status().isAccepted());
+    void anOlderConfirmationLinkStillWorksOnceAndAPasswordResetLinkIsNotOne() throws Exception {
+        String oldEmail = signUp();
+        String newEmail = TestAccounts.newEmail();
+        String token = olderLink(oldEmail, newEmail);
 
-        confirm(mail.tokenSentTo(first)).andExpect(status().isBadRequest());
-        confirm(mail.tokenSentTo(second)).andExpect(status().isOk());
+        confirm(token).andExpect(status().isOk()).andExpect(jsonPath("$.email").value(newEmail));
+        confirm(token).andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.token").exists());
+        assertThat(loginStatus(newEmail, TestAccounts.PASSWORD)).isEqualTo(200);
+
+        String other = signUp();
+        forgot(other).andExpect(status().isAccepted());
+        confirm(mail.tokenSentTo(other)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void anOlderLinkIsRefusedWhenTheAddressWasTakenMeanwhileOrTheEmailChangedAtOnce() throws Exception {
+        String email = signUp();
+        String wanted = TestAccounts.newEmail();
+        String taken = olderLink(email, wanted);
+        TestAccounts.register(mvc, wanted);
+        confirm(taken).andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.token").exists());
+
+        String person = signUp();
+        String pending = olderLink(person, TestAccounts.newEmail());
+        changeEmail(bearerOf(person), TestAccounts.newEmail(), TestAccounts.PASSWORD).andExpect(status().isOk());
+        confirm(pending).andExpect(status().isBadRequest());
     }
 
     @Test

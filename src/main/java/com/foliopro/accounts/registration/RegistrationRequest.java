@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
@@ -19,14 +18,15 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * What a new person tells us. Required: names, email, password, date of birth, country and at least one industry.
- * Everything else is optional; a blank optional text is saved as nothing.
+ * What a new person tells us. Required: names, email, password and country. Everything else (date of birth, profession,
+ * income, targets, investment focus) is optional and can be added on the profile; a blank optional text is saved as nothing.
  *
  * @param stateCode       a state of the country when it has states (United States, India); otherwise leave blank
  * @param annualIncome    a year's income before tax, in the currency of the country
  * @param riskTolerance   0 (avoid all risk) to 100 (accept any risk): how much the person is willing to risk
  * @param riskCapacity    0 to 100: how much loss the person can afford
- * @param industryIds     the industries of the investment focus, from the registration options
+ * @param industryIds     the industries of the investment focus, from the registration options; may be empty
+ * @param website         a hidden field that people never fill in: a form-filling robot does, and is refused
  */
 public record RegistrationRequest(
         @NotBlank(message = "First name is required")
@@ -45,7 +45,6 @@ public record RegistrationRequest(
         @Size(min = 8, max = 72, message = "Use 8 to 72 characters")
         @Pattern(regexp = RegistrationRequest.PASSWORD_PATTERN, message = "Use at least one letter and one digit")
         String password,
-        @NotNull(message = "Date of birth is required")
         @Past(message = "Date of birth must be in the past")
         LocalDate dateOfBirth,
         @NotBlank(message = "Country is required")
@@ -76,9 +75,10 @@ public record RegistrationRequest(
         @DecimalMax(value = "1000000000000", message = "Too large")
         @Digits(integer = 13, fraction = 2, message = "At most 2 decimals")
         BigDecimal currentYearTarget,
-        @NotEmpty(message = "Pick at least one industry")
         @Size(max = 30, message = "Pick at most 30 industries")
-        List<@NotNull(message = "Not a known industry") Long> industryIds) implements AccountDetails {
+        List<@NotNull(message = "Not a known industry") Long> industryIds,
+        @Size(max = 0, message = "Leave this empty")
+        String website) implements AccountDetails {
 
     public static final String NAME_PATTERN = "^\\p{L}[\\p{L} '.-]*$";
     public static final String PASSWORD_PATTERN = "^(?=.*\\p{L})(?=.*\\d).+$";

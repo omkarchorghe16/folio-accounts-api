@@ -54,6 +54,18 @@ public class LoginAttemptLimiter {
         failuresByName.remove(name);
     }
 
+    /** True while {@link #checkAllowed} would refuse the name. */
+    public boolean isLocked(String name) {
+        Deque<Instant> failures = failuresByName.get(name);
+        if (failures == null) {
+            return false;
+        }
+        synchronized (failures) {
+            dropOldFailures(failures);
+            return failures.size() >= properties.maxFailedAttempts();
+        }
+    }
+
     private void dropOldFailures(Deque<Instant> failures) {
         Instant oldest = clock.instant().minus(lockDuration());
         while (!failures.isEmpty() && !failures.peekFirst().isAfter(oldest)) {

@@ -2,6 +2,7 @@ package com.foliopro.accounts.account;
 
 import com.foliopro.accounts.auth.AuthInterceptor;
 import com.foliopro.accounts.common.security.AuthenticatedUser;
+import com.foliopro.accounts.recovery.ConfirmEmailResponse;
 import com.foliopro.accounts.recovery.EmailChangeRequest;
 import com.foliopro.accounts.recovery.EmailChangeService;
 import com.foliopro.accounts.session.ActivityEvent;
@@ -76,16 +77,28 @@ public class ProfileController {
         profileService.changePassword(user.accountId(), user.sessionId(), request, ClientInfo.from(http));
     }
 
+    @PostMapping("/recovery-code")
+    @Operation(summary = "Make a new recovery code",
+            description = "Needs the password (400 on the field currentPassword when it is wrong; 429 after too many wrong "
+                    + "ones; 403 for an admin account). The answer holds the new code, shown only now; the old code stops "
+                    + "working. The code resets the password without email (POST /api/v1/auth/reset-with-code).")
+    public RecoveryCodeResponse createMyRecoveryCode(
+            @Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user,
+            @Valid @RequestBody RecoveryCodeRequest request, HttpServletRequest http) {
+        return new RecoveryCodeResponse(
+                profileService.createRecoveryCode(user.accountId(), user.sessionId(), request, ClientInfo.from(http)));
+    }
+
     @PostMapping("/email")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    @Operation(summary = "Ask to change my email address",
+    @Operation(summary = "Change my email address",
             description = "Needs the password (400 on the field password when it is wrong; 429 after too many wrong ones) "
-                    + "and a new address that is not used (400 on the field newEmail). A link goes to the NEW address and "
-                    + "the address changes only when it is opened (POST /api/v1/auth/confirm-email); the old address is told.")
-    public void requestEmailChange(
+                    + "and a new address that is not used (400 on the field newEmail). The address changes at once and no "
+                    + "email is sent; other sign-ins stay, and the next sign in uses the new address. The answer holds it.")
+    public ConfirmEmailResponse changeMyEmail(
             @Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user,
             @Valid @RequestBody EmailChangeRequest request, HttpServletRequest http) {
-        emailChangeService.requestChange(user.accountId(), user.sessionId(), request, ClientInfo.from(http));
+        return new ConfirmEmailResponse(
+                emailChangeService.changeEmail(user.accountId(), user.sessionId(), request, ClientInfo.from(http)));
     }
 
     @DeleteMapping

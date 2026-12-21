@@ -64,3 +64,15 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 - [x] Settings saved per account: start page, default market, hide amounts (V8); date and number format, compact tables, AI provider (V9); theme, dark by default (V10)
 - [x] Delete my account, backend only and soft: `DELETE /api/v1/accounts/me` marks the account `DELETED`, ends its sign-ins and keeps its data (V9). No screen yet, on purpose
 - [ ] iOS sign in
+
+## Sign in and registration without email (2026-12-21)
+
+- [x] Recovery code at registration, reset with the code, a new code from the profile (V13)
+- [x] Admin temporary password (`must_change_password`)
+- [x] Change the email at once with the password (no link)
+- [x] Date of birth and investment focus optional; password policy (common passwords, name or email in it); hidden field for robots; admin switch to close registration
+- [x] Admin unlock of a locked sign in (`POST /admin/accounts/{id}/unlock`) and recovery flags in the account list
+- [ ] Web app: registration, forgot password, profile and admin screens for the above (next)
+- [ ] Later: verified email, emailed reset links and alert emails (needs a domain and a mail provider), switched on from an admin toggle; the recovery code stays as the fallback
+- [ ] iOS app: sign in, registration, recovery (after the web)
+- [ ] Decide whether to delete the dormant emailed-link code (`PasswordRecoveryService.requestReset`, `confirm`) once nobody needs it

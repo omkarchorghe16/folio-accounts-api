@@ -28,16 +28,21 @@ also apply; where this file is more specific, it wins. Edit this file here.
   `DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE` for the lower-case schema. Use a new email per test.
   `PostgresMigrationIntegrationTest` (Testcontainers, tag `postgres`, profile `postgres`) runs the real migrations on PostgreSQL 16
   in Docker; `-DexcludedGroups=postgres` leaves it out.
-- Observability: Micrometer counters `accounts.registrations` and `accounts.logins` (tag `outcome`); request metrics
+- Observability: Micrometer counters `accounts.registrations`, `accounts.logins` and `accounts.recoveries` (tag `outcome`: reset, failed, temporary, unlocked); request metrics
   come from the framework. No personal data in tags. Caches (Caffeine, `common/config/CacheConfig`) report `cache.gets` per
   cache; the Grafana panel "Cache hit ratio" is in `../folio-pro-ui/k8s/logging/folio-overview-dashboard.json`.
 - Rate limit: `common/ratelimit/PublicRateLimitFilter` (Bucket4j) limits the POST endpoints anyone can call, per client
   address per minute: `login` (sign in, admin sign in, refresh: 30), `registration` (6) and `recovery` (forgot and reset password,
-  confirm email: 6), settings under `ratelimit:`. The address is the LAST `X-Forwarded-For` entry (what nginx appended; earlier
+  reset with the recovery code, confirm email: 6), settings under `ratelimit:`. The address is the LAST `X-Forwarded-For` entry (what nginx appended; earlier
   entries can be forged, so keep the service port closed to the outside). Past the limit: 429, `Retry-After` and the standard
   problem. It adds to the per-email lock of `LoginAttemptLimiter`. The address is never logged. A new public POST goes into
   `GROUP_OF_PATH` and `PublicRateLimitFilterTest`. Tests run with `ratelimit.enabled=false` (`application-test.yml`);
   `RateLimitWiringTest` turns it on. Metric `ratelimit_requests_total{group,scope,result}`, panel on the overview dashboard.
+- No email is sent (`MAIL_MODE=log`), so getting back in uses the recovery code (`identity/RecoveryCodes`, only its SHA-256 hash is
+  stored; `recovery/RecoveryCodeResetService`; wrong codes count in `LoginAttemptLimiter` under `code:<email>`) and, when both the
+  password and the code are lost, an admin's temporary password (`account/TemporaryPasswordService`, flag `must_change_password`). A
+  wrong email and a wrong code must stay indistinguishable. Every new password goes through `common/security/PasswordPolicy`
+  (72 bytes, common passwords, no name or email in it). The emailed-link endpoints stay but are dormant (`docs/accounts.md`).
 - Errors: always `Problems.of(status, message, details)` (RFC 9457 `application/problem+json` plus `message`, `details` and
   `timestamp` that the web app reads); never a hand-built map or a record. A new handler goes in `ApiExceptionHandler`;
   `ErrorContractTest` shows the shape.

@@ -203,7 +203,7 @@ public class AuthService {
         Role role = Role.valueOf(account.getRole());
         String accessToken = tokenService.createAccessToken(new AuthenticatedUser(account.getId(), role, session.getId()));
         return new TokenResponse(accessToken, refreshToken, TOKEN_TYPE, tokenService.accessTokenLifetime().toSeconds(),
-                role, account.getId());
+                role, account.getId(), account.isMustChangePassword());
     }
 
     private Duration refreshLifetime() {

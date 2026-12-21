@@ -6,8 +6,8 @@
 |---|---|---|
 | firstName, lastName | yes | letters, spaces, apostrophes and hyphens; at most 60 |
 | email | yes | valid, at most 254; saved in lower case; one account per email (409 otherwise) |
-| password | yes | 8 to 72 characters (72 bytes), at least one letter and one digit; stored as a BCrypt hash |
-| dateOfBirth | yes | in the past; 18 to 120 years old; the age is worked out, never typed |
+| password | yes | 8 to 72 characters (72 bytes), at least one letter and one digit, not a common password (`password1`, `Qwerty123`; list in `common-passwords.txt`) and without the email before the `@` or the first or last name in it; stored as a BCrypt hash |
+| dateOfBirth | no | in the past; 18 to 120 years old; the age is worked out, never typed |
 | countryCode | yes | one of `GET /registration/options` |
 | stateCode | when the country has states | United States and India have lists; other countries must leave it blank |
 | city, address | no | at most 80 and 200 |
@@ -16,9 +16,13 @@
 | riskTolerance, riskCapacity | no | 0 to 100 (what the person accepts; what the person can afford) |
 | retirementTargetAmount, retirementTargetYear | no | amount 0 or more; year from this year to 80 years ahead |
 | currentYearTarget | no | 0 or more |
-| industryIds | yes, 1 to 30 | active industries of the investment focus list |
+| industryIds | no, up to 30 | active industries of the investment focus list |
+| website | must stay empty | a hidden field for robots: a form-filling robot fills it and is refused (400 on `website`) |
 
 All broken rules are returned together in `details` (field name to message), so a form can mark every field at once.
+
+The answer (201) is the saved account plus `recoveryCode`, shown only now (see "Recovery code" below). The admin can close
+registration (`registrationOpen` in the website details, `PUT /api/v1/admin/site`): then `POST /registration` answers 403.
 
 Every error, of any endpoint, is an RFC 9457 problem (`application/problem+json`): `type`, `title`, `status`, `detail` and
 `instance`, plus `message` (the same text as `detail`), `details` (`{}` when no field is meant) and `timestamp` for the web app.
@@ -27,7 +31,7 @@ Spring's own request errors (an unsupported media type, a missing parameter) kee
 ## Rate limits
 
 The POST endpoints anyone can reach are limited per client address and minute (`ratelimit:` in `application.yml`): sign in, admin
-sign in and refresh 30, registration 6, forgot and reset password and email confirmation 6. Past a limit the answer is `429` with
+sign in and refresh 30, registration 6, forgot and reset password, reset with the recovery code and email confirmation 6. Past a limit the answer is `429` with
 `Retry-After` and the wait in `detail`. This adds to the lock of one email after 5 wrong passwords. nginx writes the address it sees
 as the last `X-Forwarded-For` entry and that one is used; locally every browser shares one address.
 
@@ -74,21 +78,44 @@ All under `/api/v1/accounts/me`, for the signed-in person (the admin has a profi
 Admin: `GET /api/v1/admin/activity?accountId=` (everyone's, or one account's), `GET /api/v1/admin/sessions` (the 200 most
 recently active), `DELETE /api/v1/admin/sessions/{id}`.
 
-## Forgot password and changing the email (table `account_tokens`)
+## Recovery code: getting back in without email
 
-Both start from a one-time link sent by email (`mail/EmailSender`; in `log` mode the email is written to the service log).
-A token is 256 random bits; only its SHA-256 hash is stored, a link works once, and asking again closes the earlier link.
+No email is sent (the mail mode stays `log`). Instead of an emailed link, a person who forgot the password uses a **recovery code**.
+It has 16 characters from an alphabet without look-alikes (no 0, O, 1, I), shown as `K7QD-M2XP-9TBH-4WVE` (80 random bits). Only its
+SHA-256 hash is stored (`accounts.recovery_code_hash`), so a copy of the table resets nobody. Case, spaces and hyphens do not matter
+when it is typed.
 
-- `POST /api/v1/auth/forgot-password {email}` always answers 202, whatever the address, so it cannot show who has an account.
-  An active person's account gets a link valid for 60 minutes; the admin account (its address is not a real mailbox; another
-  admin sets its password) and deleted accounts get nothing. More than 5 requests for one address in the lock window give 429.
-- `POST /api/v1/auth/reset-password {token, newPassword}` sets the password (same rules as a password change), uses the link
-  up, ends every sign-in of the account, lifts a sign-in lock and emails a notice. A bad, used or expired link is a 400 on `token`.
-- `POST /api/v1/accounts/me/email {newEmail, password}` (signed in) checks the password (a wrong one counts toward the password
-  limit), refuses the current or a taken address (400 on `newEmail`), emails a confirmation link to the NEW address (valid 24
-  hours) and a notice, with the new address partly hidden, to the old one. The address does not change yet.
-- `POST /api/v1/auth/confirm-email {token}` (no sign in: the link is the proof) makes the new address the account's, tells the
-  old address, and answers `{email}`. Other sign-ins stay; the next sign in uses the new address.
+- **Made** at registration (`recoveryCode` in the 201 answer), after every reset with a code (the answer holds the new one), and on
+  request: `POST /api/v1/accounts/me/recovery-code {currentPassword}` (signed in; a wrong password is a 400 on `currentPassword` and
+  counts toward the password limit; 403 for an admin). Making a new one stops the old one. It is never shown again.
+- `POST /api/v1/auth/reset-with-code {email, recoveryCode, newPassword}` (no sign in) sets the password, uses the code up, ends every
+  sign-in of the account, lifts a sign-in lock and answers `{recoveryCode}` (the new code). A wrong code and an unknown email give the
+  same 400 on `recoveryCode`; wrong ones count per address (5, then 429 with `Retry-After`, even for the right code). A password that
+  breaks the rules is a 400 on `newPassword` and the code is kept. Admins and deleted accounts cannot use it.
+- Accounts made before the codes have none: `hasRecoveryCode` is false on `GET /api/v1/accounts/me`, and the client should ask the
+  person to make one after signing in.
+- **Admin help**, when both the password and the code are lost: `POST /api/v1/admin/accounts/{id}/temporary-password` answers a
+  12-character password, shown only now, ends every sign-in of the account and sets `mustChangePassword` (also in the token answer
+  of the sign in). Changing the password (`POST /accounts/me/password`) clears it. The flag is for clients to act on; the server does
+  not block other calls until it is cleared. Admins' own passwords are set with `PUT /api/v1/admin/admins/{id}/password`.
+- **Unlock:** `POST /api/v1/admin/accounts/{id}/unlock` clears the wrong-password and wrong-code counts of an active person's account
+  (the lock is kept in memory for the lock time, 15 minutes by default) and answers `{wasLocked}`. It changes no password and ends no
+  sign-in. `GET /api/v1/admin/accounts` shows per account `role`, `locked`, `hasRecoveryCode` and `mustChangePassword`, so the admin
+  page can offer the right button (unlock, temporary password).
+- Metric `accounts.recoveries{outcome=reset|failed|temporary|unlocked}`; panel "Password recoveries per outcome" on the accounts dashboard.
+
+## Changing the email
+
+`POST /api/v1/accounts/me/email {newEmail, password}` (signed in) checks the password (a wrong one counts toward the password limit),
+refuses the current or a taken address (400 on `newEmail`) and changes it at once; no email is sent, other sign-ins stay and the next
+sign in uses the new address. The answer is `{email}`. The address is only the sign-in name: it is not verified.
+
+## Emailed links (dormant, table `account_tokens`)
+
+`POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password` and `POST /api/v1/auth/confirm-email` still exist and work,
+for links already sent and for the admin invitation (`POST /api/v1/admin/admins` without a password emails a link to choose one), but
+the web app and the iOS app do not offer them while no email is sent. A token is 256 random bits; only its SHA-256 hash is stored, a
+link works once, and asking again closes the earlier link. Setting `MAIL_MODE=smtp` would turn them on again without code changes.
 
 ## Page access by role (tables `feature_flags`, `role_feature_access`)
 
@@ -127,13 +154,14 @@ an admin account answers 403. There is no screen for it yet.
 
 Company legal name, registration, phone, email, address, website and the Android and iOS store links, one row each, for the
 web app's About page. `GET /api/v1/site` is open to everyone (no token; an empty value means not set). Admin only:
-`PUT /api/v1/admin/site` saves all eight values (empty clears one; a bad email, phone or non-http(s) link is a 400).
+`PUT /api/v1/admin/site` saves all eight values (empty clears one; a bad email, phone or non-http(s) link is a 400) and, when sent,
+`registrationOpen` (`false` closes registration; leaving it out keeps the stored value; `GET /api/v1/site` returns it, true by default).
 
 ## Activity log (table `login_activity`)
 
 Events: `LOGIN_SUCCESS`, `LOGIN_FAILED` (detail: unknown email, wrong password, not a person account), `LOGIN_BLOCKED`
 (too many wrong passwords), `LOGOUT`, `SESSION_ENDED` (by the person, from another device, or by an admin),
-`PASSWORD_CHANGED`, `PASSWORD_CHANGE_FAILED`, `PROFILE_UPDATED`, `ACCOUNT_DELETED`, `PASSWORD_RESET_REQUESTED`, `PASSWORD_RESET`, `EMAIL_CHANGE_REQUESTED`, `EMAIL_CHANGED`. Each line has the account (empty when the email of a
+`PASSWORD_CHANGED`, `PASSWORD_CHANGE_FAILED`, `PROFILE_UPDATED`, `ACCOUNT_DELETED`, `PASSWORD_RESET_REQUESTED`, `PASSWORD_RESET` (detail: with the recovery code), `PASSWORD_RESET_BY_ADMIN`, `ACCOUNT_UNLOCKED`, `RECOVERY_CODE_CREATED`, `EMAIL_CHANGE_REQUESTED`, `EMAIL_CHANGED`. Each line has the account (empty when the email of a
 failed sign in is nobody's), the session, the time, the device address and the browser text. The email, password and
 tokens are never stored there. The address is the first `X-Forwarded-For` value or the connection's address; a caller can
 set that header, so it is for people to read and never decides anything. Lines are never deleted yet (see

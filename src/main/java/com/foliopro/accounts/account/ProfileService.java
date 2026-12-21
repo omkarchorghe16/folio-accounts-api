@@ -3,6 +3,8 @@ package com.foliopro.accounts.account;
 import com.foliopro.accounts.identity.Account;
 import com.foliopro.accounts.identity.AccountRepository;
 import com.foliopro.accounts.common.security.LoginAttemptLimiter;
+import com.foliopro.accounts.common.security.PasswordPolicy;
+import com.foliopro.accounts.identity.RecoveryCodes;
 import com.foliopro.accounts.common.exception.ForbiddenException;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;
@@ -16,7 +18,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,7 +27,6 @@ import java.util.Map;
 public class ProfileService {
     private static final Logger log = LoggerFactory.getLogger(ProfileService.class);
     private static final String PASSWORD_LIMIT_KEY = "password:";
-    private static final int MAXIMUM_PASSWORD_BYTES = 72;
 
     private final AccountRepository accountRepository;
     private final AccountService accountService;
@@ -78,9 +78,8 @@ public class ProfileService {
         limiter.checkAllowed(limitKey);
         Account account = findAccount(accountId);
         Map<String, String> problems = new LinkedHashMap<>();
-        if (request.newPassword().getBytes(StandardCharsets.UTF_8).length > MAXIMUM_PASSWORD_BYTES) {
-            problems.put("newPassword", "Use at most " + MAXIMUM_PASSWORD_BYTES + " bytes");
-        }
+        PasswordPolicy.problemWith(request.newPassword(), account.getEmail(), account.getFirstName(), account.getLastName())
+                .ifPresent(problem -> problems.put("newPassword", problem));
         if (!passwordEncoder.matches(request.currentPassword(), account.getPasswordHash())) {
             problems.put("currentPassword", "The current password is not correct");
             limiter.recordFailure(limitKey);
@@ -98,6 +97,36 @@ public class ProfileService {
         activityRecorder.record(accountId, sessionId, ActivityEvent.PASSWORD_CHANGED,
                 ended == 0 ? null : ended + " other sign-in(s) ended", client);
         log.info("Password changed: accountId={} otherSessionsEnded={}", accountId, ended);
+    }
+
+    /**
+     * Makes a new recovery code (the old one stops working) after checking the password. The code is returned once; only its
+     * hash is kept. Wrong passwords count against the same limit as a password change.
+     *
+     * @throws InvalidRegistrationException when the password is wrong (field currentPassword)
+     * @throws ForbiddenException           for an admin account: admins get their password set by another admin
+     */
+    @Transactional
+    public String createRecoveryCode(Long accountId, String sessionId, RecoveryCodeRequest request, ClientInfo client) {
+        String limitKey = PASSWORD_LIMIT_KEY + accountId;
+        limiter.checkAllowed(limitKey);
+        Account account = findAccount(accountId);
+        if (!"USER".equals(account.getRole())) {
+            throw new ForbiddenException();
+        }
+        if (!passwordEncoder.matches(request.currentPassword(), account.getPasswordHash())) {
+            limiter.recordFailure(limitKey);
+            activityRecorder.record(accountId, sessionId, ActivityEvent.PASSWORD_CHANGE_FAILED,
+                    "Wrong password when making a recovery code", client);
+            throw new InvalidRegistrationException(Map.of("currentPassword", "The password is not correct"));
+        }
+        limiter.recordSuccess(limitKey);
+        String code = RecoveryCodes.newCode();
+        account.setRecoveryCodeHash(RecoveryCodes.hash(code), clock.instant());
+        accountRepository.save(account);
+        activityRecorder.record(accountId, sessionId, ActivityEvent.RECOVERY_CODE_CREATED, null, client);
+        log.info("Recovery code made: accountId={}", accountId);
+        return code;
     }
 
     /**

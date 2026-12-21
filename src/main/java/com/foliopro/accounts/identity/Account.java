@@ -44,7 +44,18 @@ public class Account {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
-    @Column(name = "date_of_birth", nullable = false)
+    /** SHA-256 hash of the recovery code; null until the person has one (accounts older than the code). */
+    @Column(name = "recovery_code_hash", length = 64)
+    private String recoveryCodeHash;
+
+    @Column(name = "recovery_code_created_at")
+    private Instant recoveryCodeCreatedAt;
+
+    /** Set when an admin gave a temporary password; cleared when the person chooses their own. */
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword;
+
+    @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
 
     @Column(name = "country_code", nullable = false, length = 5)
@@ -173,6 +184,37 @@ public class Account {
 
     public void setPasswordHash(String passwordHash, Instant now) {
         this.passwordHash = passwordHash;
+        this.mustChangePassword = false;
+        this.updatedAt = now;
+    }
+
+    /** An admin's temporary password: the person must change it at the next sign in. */
+    public void setTemporaryPasswordHash(String passwordHash, Instant now) {
+        this.passwordHash = passwordHash;
+        this.mustChangePassword = true;
+        this.updatedAt = now;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public String getRecoveryCodeHash() {
+        return recoveryCodeHash;
+    }
+
+    public boolean hasRecoveryCode() {
+        return recoveryCodeHash != null;
+    }
+
+    public Instant getRecoveryCodeCreatedAt() {
+        return recoveryCodeCreatedAt;
+    }
+
+    /** Replaces the recovery code with the one whose hash this is; the old code stops working. */
+    public void setRecoveryCodeHash(String hash, Instant now) {
+        this.recoveryCodeHash = hash;
+        this.recoveryCodeCreatedAt = now;
         this.updatedAt = now;
     }
 

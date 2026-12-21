@@ -8,7 +8,9 @@ import java.util.List;
 /**
  * Everything saved about an account except the password. Money is stated in the currency of the account's country.
  *
- * @param age worked out from the date of birth when the response is made
+ * @param age worked out from the date of birth when the response is made; null when no date of birth is saved
+ * @param hasRecoveryCode false for an account made before recovery codes: the person should make one
+ * @param mustChangePassword true after an admin gave a temporary password: the person must choose their own
  */
 public record AccountResponse(
         Long id,
@@ -16,7 +18,7 @@ public record AccountResponse(
         String lastName,
         String email,
         LocalDate dateOfBirth,
-        int age,
+        Integer age,
         String countryCode,
         String countryName,
         String currencyCode,
@@ -32,7 +34,9 @@ public record AccountResponse(
         Integer retirementTargetYear,
         BigDecimal currentYearTarget,
         List<FocusIndustry> investmentFocus,
-        Instant createdAt) {
+        Instant createdAt,
+        boolean hasRecoveryCode,
+        boolean mustChangePassword) {
 
     public record Named(Long id, String name) {
     }

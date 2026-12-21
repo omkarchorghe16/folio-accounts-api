@@ -19,20 +19,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * Changing the email address: the person asks while signed in (and gives their password), a link goes to the NEW address,
- * and the address changes only when that link is opened, which proves they own it. The old address is told about both steps.
+ * Changing the email address: the signed-in person gives their password and the new address, and it changes at once (no email
+ * is sent). {@link #confirm} still honours a link sent before this way existed.
  */
 @Service
 public class EmailChangeService {
     private static final Logger log = LoggerFactory.getLogger(EmailChangeService.class);
     private static final String PASSWORD_LIMIT_KEY = "password:";
-    private static final Duration LINK_LIFETIME = Duration.ofHours(24);
     static final String EXPIRED = "This link has expired or was already used. Ask for the change again from your profile.";
 
     private final AccountRepository accountRepository;
@@ -58,13 +56,16 @@ public class EmailChangeService {
     }
 
     /**
-     * Sends the confirmation link to the new address. A wrong password counts against the same limit as a password change.
+     * Changes the email address at once, after checking the password. No email is sent: the address is only the sign-in name,
+     * and the person is already signed in. A wrong password counts against the same limit as a password change. A link made
+     * before this change (the older way) stops working.
      *
+     * @return the address the account now uses
      * @throws InvalidRegistrationException when the password is wrong (field password) or the new address is the current one
      *                                      or belongs to an account (field newEmail)
      */
     @Transactional
-    public void requestChange(Long accountId, String sessionId, EmailChangeRequest request, ClientInfo client) {
+    public String changeEmail(Long accountId, String sessionId, EmailChangeRequest request, ClientInfo client) {
         String limitKey = PASSWORD_LIMIT_KEY + accountId;
         limiter.checkAllowed(limitKey);
         Account account = findAccount(accountId);
@@ -83,20 +84,17 @@ public class EmailChangeService {
             throw new InvalidRegistrationException(Map.of("newEmail", "An account with this email already exists"));
         }
         Instant now = clock.instant();
+        account.setEmail(newEmail, now);
+        try {
+            accountRepository.saveAndFlush(account);
+        } catch (DataIntegrityViolationException exception) {
+            // Two accounts taking the same address at the same moment: the database's unique key decides.
+            throw new InvalidRegistrationException(Map.of("newEmail", "An account with this email already exists"));
+        }
         tokenRepository.closeOpen(accountId, AccountToken.EMAIL_CHANGE, now);
-        String token = RecoveryTokens.newToken();
-        tokenRepository.save(new AccountToken(accountId, AccountToken.EMAIL_CHANGE, RecoveryTokens.hash(token), newEmail,
-                now, now.plus(LINK_LIFETIME)));
-        activityRecorder.record(accountId, sessionId, ActivityEvent.EMAIL_CHANGE_REQUESTED, "To " + mask(newEmail), client);
-        emailSender.send(new Email(newEmail, "Confirm your new Folio Pro email",
-                "Hello " + account.getFirstName() + ",\n\nTo use this address for your Folio Pro account, open this link within "
-                        + LINK_LIFETIME.toHours() + " hours:\n\n" + mailProperties.link("/confirm-email?token=" + token)
-                        + "\n\nIf you did not ask for this, ignore this email: nothing changes.\n"));
-        emailSender.send(new Email(account.getEmail(), "A new email was requested for your Folio Pro account",
-                "Hello " + account.getFirstName() + ",\n\nSomeone signed in as you asked to change the email of your account to "
-                        + mask(newEmail) + ". Nothing changes until that address confirms. If it was not you, change your "
-                        + "password now.\n"));
-        log.info("Email change requested: accountId={}", accountId);
+        activityRecorder.record(accountId, sessionId, ActivityEvent.EMAIL_CHANGED, "To " + mask(newEmail), client);
+        log.info("Email changed: accountId={}", accountId);
+        return newEmail;
     }
 
     /**

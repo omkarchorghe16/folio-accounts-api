@@ -1,6 +1,5 @@
 package com.foliopro.accounts.registration;
 
-import com.foliopro.accounts.account.AccountResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -37,9 +36,10 @@ public class RegistrationController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Register a new account",
-            description = "No sign in needed. 201 with the saved account (no password); 400 with the field "
-                    + "messages in details; 409 when the email already has an account. Sign in afterwards.")
-    public AccountResponse registerAccount(@Valid @RequestBody RegistrationRequest request) {
+            description = "No sign in needed. 201 with the saved account (no password) and the recovery code, shown only "
+                    + "now; 400 with the field messages in details; 403 when the admin closed registration; 409 when the "
+                    + "email already has an account. Sign in afterwards.")
+    public RegistrationResponse registerAccount(@Valid @RequestBody RegistrationRequest request) {
         return registrationService.registerAccount(request);
     }
 }

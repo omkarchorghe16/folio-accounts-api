@@ -76,6 +76,9 @@
           "firstName" : {
             "type" : "string"
           },
+          "hasRecoveryCode" : {
+            "type" : "boolean"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -88,6 +91,9 @@
           },
           "lastName" : {
             "type" : "string"
+          },
+          "mustChangePassword" : {
+            "type" : "boolean"
           },
           "profession" : {
             "$ref" : "#/components/schemas/Named"
@@ -131,11 +137,23 @@
           "firstName" : {
             "type" : "string"
           },
+          "hasRecoveryCode" : {
+            "type" : "boolean"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
           },
           "lastName" : {
+            "type" : "string"
+          },
+          "locked" : {
+            "type" : "boolean"
+          },
+          "mustChangePassword" : {
+            "type" : "boolean"
+          },
+          "role" : {
             "type" : "string"
           },
           "status" : {
@@ -177,7 +195,7 @@
             "type" : "string"
           },
           "event" : {
-            "enum" : [ "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGIN_BLOCKED", "LOGOUT", "SESSION_ENDED", "PASSWORD_CHANGED", "PASSWORD_CHANGE_FAILED", "PROFILE_UPDATED", "ACCOUNT_DELETED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET", "EMAIL_CHANGE_REQUESTED", "EMAIL_CHANGED" ],
+            "enum" : [ "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGIN_BLOCKED", "LOGOUT", "SESSION_ENDED", "PASSWORD_CHANGED", "PASSWORD_CHANGE_FAILED", "PROFILE_UPDATED", "ACCOUNT_DELETED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET", "EMAIL_CHANGE_REQUESTED", "EMAIL_CHANGED", "RECOVERY_CODE_CREATED", "PASSWORD_RESET_BY_ADMIN", "ACCOUNT_UNLOCKED" ],
             "type" : "string"
           },
           "id" : {
@@ -780,7 +798,26 @@
             "type" : "string"
           }
         },
-        "required" : [ "countryCode", "dateOfBirth", "firstName", "industryIds", "lastName" ],
+        "required" : [ "countryCode", "firstName", "lastName" ],
+        "type" : "object"
+      },
+      "RecoveryCodeRequest" : {
+        "properties" : {
+          "currentPassword" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentPassword" ],
+        "type" : "object"
+      },
+      "RecoveryCodeResponse" : {
+        "properties" : {
+          "recoveryCode" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "RefreshRequest" : {
@@ -912,9 +949,104 @@
             "maxLength" : 10,
             "minLength" : 0,
             "type" : "string"
+          },
+          "website" : {
+            "maxLength" : 0,
+            "minLength" : 0,
+            "type" : "string"
           }
         },
-        "required" : [ "countryCode", "dateOfBirth", "email", "firstName", "industryIds", "lastName", "password" ],
+        "required" : [ "countryCode", "email", "firstName", "lastName", "password" ],
+        "type" : "object"
+      },
+      "RegistrationResponse" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "age" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "annualIncome" : {
+            "type" : "number"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "countryName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "currentYearTarget" : {
+            "type" : "number"
+          },
+          "dateOfBirth" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "hasRecoveryCode" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "investmentFocus" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FocusIndustry"
+            },
+            "type" : "array"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "mustChangePassword" : {
+            "type" : "boolean"
+          },
+          "profession" : {
+            "$ref" : "#/components/schemas/Named"
+          },
+          "recoveryCode" : {
+            "type" : "string"
+          },
+          "retirementTargetAmount" : {
+            "type" : "number"
+          },
+          "retirementTargetYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "riskCapacity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "riskTolerance" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "stateCode" : {
+            "type" : "string"
+          },
+          "stateName" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "ResetPasswordRequest" : {
@@ -932,6 +1064,37 @@
           }
         },
         "required" : [ "newPassword", "token" ],
+        "type" : "object"
+      },
+      "ResetWithCodeRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "newPassword" : {
+            "maxLength" : 72,
+            "minLength" : 8,
+            "pattern" : "^(?=.*\\p{L})(?=.*\\d).+$",
+            "type" : "string"
+          },
+          "recoveryCode" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "newPassword", "recoveryCode" ],
+        "type" : "object"
+      },
+      "ResetWithCodeResponse" : {
+        "properties" : {
+          "recoveryCode" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "SectorOption" : {
@@ -1026,6 +1189,9 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "registrationOpen" : {
+            "type" : "boolean"
+          },
           "website" : {
             "maxLength" : 300,
             "minLength" : 0,
@@ -1046,6 +1212,14 @@
         },
         "type" : "object"
       },
+      "TemporaryPasswordResponse" : {
+        "properties" : {
+          "temporaryPassword" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "TokenResponse" : {
         "properties" : {
           "accessToken" : {
@@ -1059,6 +1233,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "mustChangePassword" : {
+            "type" : "boolean"
+          },
           "refreshToken" : {
             "type" : "string"
           },
@@ -1068,6 +1245,14 @@
           },
           "tokenType" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "UnlockResponse" : {
+        "properties" : {
+          "wasLocked" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -1217,8 +1402,8 @@
     },
     "/api/v1/accounts/me/email" : {
       "post" : {
-        "description" : "Needs the password (400 on the field password when it is wrong; 429 after too many wrong ones) and a new address that is not used (400 on the field newEmail). A link goes to the NEW address and the address changes only when it is opened (POST /api/v1/auth/confirm-email); the old address is told.",
-        "operationId" : "requestEmailChange",
+        "description" : "Needs the password (400 on the field password when it is wrong; 429 after too many wrong ones) and a new address that is not used (400 on the field newEmail). The address changes at once and no email is sent; other sign-ins stay, and the next sign in uses the new address. The answer holds it.",
+        "operationId" : "changeMyEmail",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1230,11 +1415,18 @@
           "required" : true
         },
         "responses" : {
-          "202" : {
-            "description" : "Accepted"
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConfirmEmailResponse"
+                }
+              }
+            },
+            "description" : "OK"
           }
         },
-        "summary" : "Ask to change my email address",
+        "summary" : "Change my email address",
         "tags" : [ "Profile" ]
       }
     },
@@ -1309,6 +1501,36 @@
         "tags" : [ "Preferences" ]
       }
     },
+    "/api/v1/accounts/me/recovery-code" : {
+      "post" : {
+        "description" : "Needs the password (400 on the field currentPassword when it is wrong; 429 after too many wrong ones; 403 for an admin account). The answer holds the new code, shown only now; the old code stops working. The code resets the password without email (POST /api/v1/auth/reset-with-code).",
+        "operationId" : "createMyRecoveryCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecoveryCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecoveryCodeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Make a new recovery code",
+        "tags" : [ "Profile" ]
+      }
+    },
     "/api/v1/accounts/me/sessions" : {
       "get" : {
         "description" : "The one that asked has current = true.",
@@ -1355,7 +1577,7 @@
     },
     "/api/v1/admin/accounts" : {
       "get" : {
-        "description" : "Names, email, country and status only: no income, address or targets.",
+        "description" : "Names, email, country, status and the recovery state (locked, hasRecoveryCode, mustChangePassword) only: no income, address or targets.",
         "operationId" : "listAccounts",
         "parameters" : [ {
           "in" : "query",
@@ -1392,6 +1614,64 @@
           }
         },
         "summary" : "List accounts, newest first",
+        "tags" : [ "Admin accounts" ]
+      }
+    },
+    "/api/v1/admin/accounts/{accountId}/temporary-password" : {
+      "post" : {
+        "description" : "For someone who lost both the password and the recovery code. The answer holds the password, shown only now: hand it over. Every sign-in of the account ends, and the person must choose their own password at the next sign in (the token answer says mustChangePassword). 404 for an id that is not an active person's account.",
+        "operationId" : "issueTemporaryPassword",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "accountId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TemporaryPasswordResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Give a person a temporary password",
+        "tags" : [ "Admin accounts" ]
+      }
+    },
+    "/api/v1/admin/accounts/{accountId}/unlock" : {
+      "post" : {
+        "description" : "Clears the count of wrong passwords and recovery codes of the account, so the person can try again at once instead of waiting out the lock. Changes no password and ends no sign-in. 404 for an id that is not an active person's account.",
+        "operationId" : "unlock",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "accountId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnlockResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open a locked sign in",
         "tags" : [ "Admin accounts" ]
       }
     },
@@ -2169,9 +2449,39 @@
         "tags" : [ "Recovery" ]
       }
     },
+    "/api/v1/auth/reset-with-code" : {
+      "post" : {
+        "description" : "No email is sent: the person gives the email of the account and the recovery code kept since registration. 400 on the field recoveryCode when the email or the code is not right (the answer never says which), and on newPassword when the password breaks a rule (the code is kept then). 429 (with Retry-After) after too many wrong codes for one address. On success every sign-in of the account ends, a sign-in lock is lifted, and the answer holds a NEW recovery code, shown only now.",
+        "operationId" : "resetWithCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResetWithCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResetWithCodeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choose a new password with the recovery code",
+        "tags" : [ "Recovery" ]
+      }
+    },
     "/api/v1/registration" : {
       "post" : {
-        "description" : "No sign in needed. 201 with the saved account (no password); 400 with the field messages in details; 409 when the email already has an account. Sign in afterwards.",
+        "description" : "No sign in needed. 201 with the saved account (no password) and the recovery code, shown only now; 400 with the field messages in details; 403 when the admin closed registration; 409 when the email already has an account. Sign in afterwards.",
         "operationId" : "registerAccount",
         "requestBody" : {
           "content" : {
@@ -2188,7 +2498,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AccountResponse"
+                  "$ref" : "#/components/schemas/RegistrationResponse"
                 }
               }
             },

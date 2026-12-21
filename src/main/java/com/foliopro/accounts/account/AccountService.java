@@ -1,5 +1,6 @@
 package com.foliopro.accounts.account;
 
+import com.foliopro.accounts.common.security.LoginAttemptLimiter;
 import com.foliopro.accounts.identity.Account;
 import com.foliopro.accounts.identity.AccountRepository;
 import com.foliopro.accounts.common.exception.ResourceNotFoundException;
@@ -29,9 +30,11 @@ public class AccountService {
     private final CountryRepository countryRepository;
     private final StateRepository stateRepository;
     private final Clock clock;
+    private final LoginAttemptLimiter limiter;
 
     public AccountService(AccountRepository accountRepository, CountryRepository countryRepository,
-            StateRepository stateRepository, Clock clock) {
+            StateRepository stateRepository, Clock clock, LoginAttemptLimiter limiter) {
+        this.limiter = limiter;
         this.accountRepository = accountRepository;
         this.countryRepository = countryRepository;
         this.stateRepository = stateRepository;
@@ -50,7 +53,7 @@ public class AccountService {
         Page<Account> found = accountRepository.findAll(
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
         List<AccountSummaryResponse> accounts = found.getContent().stream()
-                .map(AccountSummaryResponse::from)
+                .map(account -> AccountSummaryResponse.from(account, UnlockKeys.anyLocked(limiter, account)))
                 .toList();
         return new AccountPageResponse(accounts, page, size, found.getTotalElements());
     }
@@ -69,12 +72,14 @@ public class AccountService {
                         industry.getSector().getName()))
                 .toList();
         return new AccountResponse(account.getId(), account.getFirstName(), account.getLastName(), account.getEmail(),
-                account.getDateOfBirth(), Period.between(account.getDateOfBirth(), LocalDate.now(clock)).getYears(),
+                account.getDateOfBirth(),
+                account.getDateOfBirth() == null ? null : Period.between(account.getDateOfBirth(), LocalDate.now(clock)).getYears(),
                 country.getCode(), country.getName(), country.getCurrencyCode(), account.getStateCode(),
                 state == null ? null : state.getName(), account.getCity(), account.getAddress(),
                 profession == null ? null : new AccountResponse.Named(profession.getId(), profession.getName()),
                 account.getAnnualIncome(), account.getRiskTolerance(), account.getRiskCapacity(),
                 account.getRetirementTargetAmount(), account.getRetirementTargetYear(),
-                account.getCurrentYearTarget(), focus, account.getCreatedAt());
+                account.getCurrentYearTarget(), focus, account.getCreatedAt(), account.hasRecoveryCode(),
+                account.isMustChangePassword());
     }
 }

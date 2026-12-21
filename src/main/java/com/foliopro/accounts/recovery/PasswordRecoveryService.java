@@ -3,6 +3,7 @@ package com.foliopro.accounts.recovery;
 import com.foliopro.accounts.identity.Account;
 import com.foliopro.accounts.identity.AccountRepository;
 import com.foliopro.accounts.common.security.LoginAttemptLimiter;
+import com.foliopro.accounts.common.security.PasswordPolicy;
 import com.foliopro.accounts.common.exception.InvalidRegistrationException;
 import com.foliopro.accounts.mail.Email;
 import com.foliopro.accounts.mail.EmailSender;
@@ -17,7 +18,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -36,7 +36,6 @@ public class PasswordRecoveryService {
     private static final String LIMIT_KEY = "forgot:";
     private static final Duration LINK_LIFETIME = Duration.ofMinutes(60);
     private static final Duration INVITE_LIFETIME = Duration.ofHours(24);
-    private static final int MAXIMUM_PASSWORD_BYTES = 72;
     static final String EXPIRED = "This link has expired or was already used. Ask for a new one.";
 
     private final AccountRepository accountRepository;
@@ -113,9 +112,10 @@ public class PasswordRecoveryService {
         Account account = accountRepository.findById(found.getAccountId())
                 .filter(candidate -> "ACTIVE".equals(candidate.getStatus()) && role.equals(candidate.getRole()))
                 .orElseThrow(() -> new InvalidRegistrationException(Map.of("token", EXPIRED)));
-        if (newPassword.getBytes(StandardCharsets.UTF_8).length > MAXIMUM_PASSWORD_BYTES) {
-            throw new InvalidRegistrationException(Map.of("newPassword", "Use at most " + MAXIMUM_PASSWORD_BYTES + " bytes"));
-        }
+        PasswordPolicy.problemWith(newPassword, account.getEmail(), account.getFirstName(), account.getLastName())
+                .ifPresent(problem -> {
+                    throw new InvalidRegistrationException(Map.of("newPassword", problem));
+                });
         if (tokenRepository.consume(found.getId(), now) == 0) {
             throw new InvalidRegistrationException(Map.of("token", EXPIRED));
         }

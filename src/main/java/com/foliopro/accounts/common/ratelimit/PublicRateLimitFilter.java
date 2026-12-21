@@ -46,6 +46,7 @@ public class PublicRateLimitFilter extends OncePerRequestFilter {
             "/api/v1/registration", REGISTRATION,
             "/api/v1/auth/forgot-password", RECOVERY,
             "/api/v1/auth/reset-password", RECOVERY,
+            "/api/v1/auth/reset-with-code", RECOVERY,
             "/api/v1/auth/confirm-email", RECOVERY);
 
     private final RateLimitProperties properties;

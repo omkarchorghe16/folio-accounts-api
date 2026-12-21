@@ -76,6 +76,7 @@ class PublicRateLimitFilterTest {
 
         assertEquals(200, call("POST", "/api/v1/auth/forgot-password", "203.0.113.5").getStatus());
         assertEquals(429, call("POST", "/api/v1/auth/reset-password", "203.0.113.5").getStatus());
+        assertEquals(429, call("POST", "/api/v1/auth/reset-with-code", "203.0.113.5").getStatus());
         // The sign in limit of the same address was not used up by them.
         assertEquals(200, call("POST", "/api/v1/auth/login", "203.0.113.5").getStatus());
     }

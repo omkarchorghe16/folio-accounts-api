@@ -38,6 +38,6 @@ Make a key pair: `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -
 `openssl pkcs8 -topk8 -nocrypt -in private.pem -out private-pkcs8.pem` and `openssl rsa -in private.pem -pubout -out public.pem`.
 Put the PEM text in `.env` (never commit it).
 
-**Sending real emails.** Until `MAIL_MODE=smtp` is set with a provider's SMTP details, a reset link is only written to the log: open Grafana > Logs (see the UI repository's `docs/logs.md`) and search for `Email not sent (log mode)`. Never leave `log` on where other people use the app, because the log would hold their reset links. On Kubernetes put the `MAIL_*` and `SPRING_MAIL_*` values in the secret `folio-accounts-secrets`.
+**Sending real emails.** The app does not need email today: a forgotten password is reset with the recovery code and an admin can unlock a sign in or give a temporary password (`docs/accounts.md`). The rest of this paragraph is for the day the emailed links are switched on, and for the admin invitation. Until `MAIL_MODE=smtp` is set with a provider's SMTP details, a reset link is only written to the log: open Grafana > Logs (see the UI repository's `docs/logs.md`) and search for `Email not sent (log mode)`. Never leave `log` on where other people use the app, because the log would hold their reset links. On Kubernetes put the `MAIL_*` and `SPRING_MAIL_*` values in the secret `folio-accounts-secrets`.
 
 Configuration changes take effect only after a restart.

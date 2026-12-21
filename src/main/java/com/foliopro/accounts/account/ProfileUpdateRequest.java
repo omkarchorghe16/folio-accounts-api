@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
@@ -30,7 +29,6 @@ public record ProfileUpdateRequest(
         @Size(max = 60, message = "At most 60 characters")
         @Pattern(regexp = RegistrationRequest.NAME_PATTERN, message = "Use letters, spaces, apostrophes and hyphens")
         String lastName,
-        @NotNull(message = "Date of birth is required")
         @Past(message = "Date of birth must be in the past")
         LocalDate dateOfBirth,
         @NotBlank(message = "Country is required")
@@ -61,7 +59,6 @@ public record ProfileUpdateRequest(
         @DecimalMax(value = "1000000000000", message = "Too large")
         @Digits(integer = 13, fraction = 2, message = "At most 2 decimals")
         BigDecimal currentYearTarget,
-        @NotEmpty(message = "Pick at least one industry")
         @Size(max = 30, message = "Pick at most 30 industries")
         List<@NotNull(message = "Not a known industry") Long> industryIds) implements AccountDetails {
 }

@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -95,7 +96,7 @@ class ProfileApiTest {
         send(put("/api/v1/accounts/me"), person.bearer(),
                 profileJson("Meera", "GB", null, industry).replace("\"industryIds\":[" + industry + "]",
                         "\"industryIds\":[]"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.industryIds").exists());
+                .andExpect(status().isOk()).andExpect(jsonPath("$.investmentFocus", hasSize(0)));
     }
 
     @Test

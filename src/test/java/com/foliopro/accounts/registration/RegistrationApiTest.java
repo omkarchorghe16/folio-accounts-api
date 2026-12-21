@@ -8,11 +8,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -56,11 +58,16 @@ class RegistrationApiTest {
                 .andExpect(jsonPath("$.currencyCode").value("USD"))
                 .andExpect(jsonPath("$.stateName").value("California"))
                 .andExpect(jsonPath("$.age").isNumber())
+                .andExpect(jsonPath("$.recoveryCode").value(matchesPattern("[A-Z2-9]{4}(-[A-Z2-9]{4}){3}")))
+                .andExpect(jsonPath("$.hasRecoveryCode").value(true))
+                .andExpect(jsonPath("$.mustChangePassword").value(false))
                 .andExpect(jsonPath("$.annualIncome").value(120000.50))
                 .andExpect(jsonPath("$.riskTolerance").value(60))
                 .andExpect(jsonPath("$.investmentFocus", hasSize(1)))
                 .andExpect(jsonPath("$.investmentFocus[0].industryId").value(industryId))
-                .andExpect(content().string(not(containsString("assword"))));
+                .andExpect(content().string(not(containsString("passwordHash"))))
+                .andExpect(content().string(not(containsString("\"password\""))))
+                .andExpect(content().string(not(containsString(TestAccounts.PASSWORD))));
     }
 
     @Test
@@ -98,9 +105,64 @@ class RegistrationApiTest {
                 .andExpect(jsonPath("$.details.lastName").exists())
                 .andExpect(jsonPath("$.details.email").exists())
                 .andExpect(jsonPath("$.details.password").exists())
-                .andExpect(jsonPath("$.details.dateOfBirth").exists())
                 .andExpect(jsonPath("$.details.countryCode").exists())
-                .andExpect(jsonPath("$.details.industryIds").exists());
+                .andExpect(jsonPath("$.details.dateOfBirth").doesNotExist())
+                .andExpect(jsonPath("$.details.industryIds").doesNotExist());
+    }
+
+    @Test
+    void onlyNamesEmailPasswordAndCountryAreNeeded() throws Exception {
+        String json = """
+                {"firstName":"Li","lastName":"Wei","email":"%s","password":"Sunrise2026","countryCode":"GB"}"""
+                .formatted(TestAccounts.newEmail());
+
+        mvc.perform(post("/api/v1/registration").contentType("application/json").content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.dateOfBirth").doesNotExist())
+                .andExpect(jsonPath("$.age").doesNotExist())
+                .andExpect(jsonPath("$.investmentFocus", hasSize(0)))
+                .andExpect(jsonPath("$.recoveryCode").isString());
+    }
+
+    @Test
+    void aCommonPasswordOrOneWithTheNameInItIsRefused() throws Exception {
+        long industryId = TestAccounts.firstIndustryId(mvc);
+        mvc.perform(post("/api/v1/registration").contentType("application/json")
+                        .content(TestAccounts.registrationJson(TestAccounts.newEmail(), industryId).replace("Sunrise2026", "Password123")))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.password").value(containsString("too common")));
+        mvc.perform(post("/api/v1/registration").contentType("application/json")
+                        .content(TestAccounts.registrationJson(TestAccounts.newEmail(), industryId).replace("Sunrise2026", "MyAsha2026")))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.password").value(containsString("name or email")));
+    }
+
+    @Test
+    void aFilledHiddenFieldMeansARobotAndIsRefused() throws Exception {
+        String json = TestAccounts.registrationJson(TestAccounts.newEmail(), TestAccounts.firstIndustryId(mvc))
+                .replace("{\"firstName\"", "{\"website\":\"http://spam.example\",\"firstName\"");
+        mvc.perform(post("/api/v1/registration").contentType("application/json").content(json))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.website").exists());
+    }
+
+    @Test
+    void theAdminCanCloseAndReopenRegistration() throws Exception {
+        String admin = "Bearer " + TestAccounts.adminToken(mvc);
+        long industryId = TestAccounts.firstIndustryId(mvc);
+        mvc.perform(put("/api/v1/admin/site").header("Authorization", admin).contentType("application/json")
+                .content("{\"registrationOpen\":false}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.registrationOpen").value(false));
+        try {
+            mvc.perform(get("/api/v1/site")).andExpect(jsonPath("$.registrationOpen").value(false));
+            mvc.perform(post("/api/v1/registration").contentType("application/json")
+                            .content(TestAccounts.registrationJson(TestAccounts.newEmail(), industryId)))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.message").value(containsString("closed")));
+        } finally {
+            mvc.perform(put("/api/v1/admin/site").header("Authorization", admin).contentType("application/json")
+                    .content("{\"registrationOpen\":true}")).andExpect(status().isOk());
+        }
+        mvc.perform(post("/api/v1/registration").contentType("application/json")
+                        .content(TestAccounts.registrationJson(TestAccounts.newEmail(), industryId)))
+                .andExpect(status().isCreated());
     }
 
     @Test

@@ -12,7 +12,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The steps that start from an emailed link, so they need no sign in: forgot password, reset password, confirm email. */
+/**
+ * The steps that need no sign in: reset the password with the recovery code (the way the app uses), and the three that start
+ * from an emailed link (forgot password, reset password, confirm email), which stay for mail that was already sent and for
+ * the admin invitation, but are not offered while no email is sent.
+ */
 @RestController
 @RequestMapping("/api/v1/auth")
 @Tag(name = "Recovery", description = "Forgot password, reset password and confirming a new email address")
@@ -20,10 +24,24 @@ public class RecoveryController {
 
     private final PasswordRecoveryService passwordRecoveryService;
     private final EmailChangeService emailChangeService;
+    private final RecoveryCodeResetService recoveryCodeResetService;
 
-    public RecoveryController(PasswordRecoveryService passwordRecoveryService, EmailChangeService emailChangeService) {
+    public RecoveryController(PasswordRecoveryService passwordRecoveryService, EmailChangeService emailChangeService,
+            RecoveryCodeResetService recoveryCodeResetService) {
         this.passwordRecoveryService = passwordRecoveryService;
         this.emailChangeService = emailChangeService;
+        this.recoveryCodeResetService = recoveryCodeResetService;
+    }
+
+    @PostMapping("/reset-with-code")
+    @Operation(summary = "Choose a new password with the recovery code",
+            description = "No email is sent: the person gives the email of the account and the recovery code kept since "
+                    + "registration. 400 on the field recoveryCode when the email or the code is not right (the answer never "
+                    + "says which), and on newPassword when the password breaks a rule (the code is kept then). 429 (with "
+                    + "Retry-After) after too many wrong codes for one address. On success every sign-in of the account ends, "
+                    + "a sign-in lock is lifted, and the answer holds a NEW recovery code, shown only now.")
+    public ResetWithCodeResponse resetWithCode(@Valid @RequestBody ResetWithCodeRequest request, HttpServletRequest http) {
+        return new ResetWithCodeResponse(recoveryCodeResetService.resetPassword(request, ClientInfo.from(http)));
     }
 
     @PostMapping("/forgot-password")
