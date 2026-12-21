@@ -14,7 +14,7 @@ public record AccountSummaryResponse(Long id, String firstName, String lastName,
         boolean mustChangePassword) {
     static AccountSummaryResponse from(Account account, boolean locked) {
         return new AccountSummaryResponse(account.getId(), account.getFirstName(), account.getLastName(),
-                account.getEmail(), account.getCountryCode(), account.getStatus(), account.getCreatedAt(), account.getRole(),
+                account.getContactEmail(), account.getCountryCode(), account.getStatus(), account.getCreatedAt(), account.getRole(),
                 locked, account.hasRecoveryCode(), account.isMustChangePassword());
     }
 }

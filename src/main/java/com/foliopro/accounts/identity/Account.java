@@ -44,6 +44,10 @@ public class Account {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    /** The address the account had when it was deleted; {@code email} then holds a placeholder so the address is free again. */
+    @Column(name = "email_before_deletion", length = 254)
+    private String emailBeforeDeletion;
+
     /** SHA-256 hash of the recovery code; null until the person has one (accounts older than the code). */
     @Column(name = "recovery_code_hash", length = 64)
     private String recoveryCodeHash;
@@ -318,8 +322,20 @@ public class Account {
         return status;
     }
 
-    /** Soft delete: the data stays, but the account can no longer sign in. */
+    /** The address to show people: the real one, also for a deleted account (whose {@code email} is a placeholder). */
+    public String getContactEmail() {
+        return emailBeforeDeletion != null ? emailBeforeDeletion : email;
+    }
+
+    /**
+     * Soft delete: the data stays, but the account can no longer sign in and its email is free for a new account (the address
+     * moves to {@code emailBeforeDeletion}).
+     */
     public void markDeleted(Instant now) {
+        if (emailBeforeDeletion == null) {
+            this.emailBeforeDeletion = email;
+            this.email = "deleted-" + id + "@deleted.invalid";
+        }
         this.status = "DELETED";
         this.deletedAt = now;
         this.updatedAt = now;

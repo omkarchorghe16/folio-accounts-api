@@ -18,7 +18,7 @@ Keep this file in step with the code: when a controller, table or migration is a
 | `admin/AdminSessionController` | `/api/v1/admin` (`activity`, `sessions`, `sessions/{id}`) | `session/SessionService`, `session/ActivityRecorder` | sessions, login_activity |
 | `admin/AdminProfessionController` | `/api/v1/admin/professions` | `reference/ProfessionService` | professions |
 | `admin/AdminIndustryController` | `/api/v1/admin/industries` | `reference/IndustryService` | investment_industries, investment_sectors |
-| `admin/AdminAccountController` | `/api/v1/admin/accounts` (list, `{id}/temporary-password`, `{id}/unlock`) | `AccountService`, `account/TemporaryPasswordService`, `account/AccountUnlockService` | accounts |
+| `admin/AdminAccountController` | `/api/v1/admin/accounts` (list, `{id}/temporary-password`, `{id}/unlock`, DELETE `{id}`) | `AccountService`, `account/AccountDeletionService`, `account/TemporaryPasswordService`, `account/AccountUnlockService` | accounts |
 | `admin/AdminUserController` | `/api/v1/admin/admins` (list, add, `{id}/invite`, set password) | `account/AdminManagementService`, `recovery/PasswordRecoveryService` (the invitation email) | accounts, account_tokens |
 
 Other code: `auth/AuthInterceptor` (checks the token, and that its session is still active, on `/api/v1/accounts/**` and `/api/v1/admin/**`),
@@ -34,6 +34,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V7__site_settings.sql` | `site_settings`: company contact and app store links for the About page |
 | `V8__account_preferences.sql` | `account_preferences`: start page, default market and hide-amounts choice of the Settings page |
 | `V13__recovery_code.sql` | `accounts.recovery_code_hash` and `recovery_code_created_at` (the recovery code, hashed), `must_change_password` (an admin's temporary password), `date_of_birth` optional, and the `registrationOpen` site setting |
+| `V14__deleted_account_email.sql` | `accounts.email_before_deletion`: a deleted account's address moves here and `email` gets a placeholder, so the address is free again |
 | `V12__market_access.sql` | `feature_flags.has_us/has_india` and `role_feature_access.us_enabled/india_enabled`: a switch per role and market on the pages that have markets |
 | `V11__account_tokens.sql` | `account_tokens`: one-time emailed links (password reset, new email), stored as hashes |
 | `V10__theme_preference.sql` | the colour theme (DARK or LIGHT) of the Settings page |

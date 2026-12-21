@@ -278,7 +278,7 @@ class ProfileApiTest {
         send(delete("/api/v1/accounts/me"), person.bearer(), "{\"password\":\"" + TestAccounts.PASSWORD + "\"}")
                 .andExpect(status().isNoContent());
 
-        // Every sign in of the account ended, and it cannot sign in or renew again; its email stays taken.
+        // Every sign in of the account ended, and it cannot sign in or renew again; its email is free again.
         send(get("/api/v1/accounts/me"), person.bearer(), null).andExpect(status().isUnauthorized());
         send(get("/api/v1/accounts/me"), otherDevice.bearer(), null).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/auth/login").contentType("application/json")
@@ -289,7 +289,7 @@ class ProfileApiTest {
                 .andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/registration").contentType("application/json")
                         .content(TestAccounts.registrationJson(person.email(), TestAccounts.firstIndustryId(mvc))))
-                .andExpect(status().isConflict());
+                .andExpect(status().isCreated());
     }
 
     @Test

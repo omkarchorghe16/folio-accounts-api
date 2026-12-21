@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -273,5 +274,39 @@ class RecoveryCodeApiTest {
 
         mvc.perform(post("/api/v1/admin/accounts/" + person.id() + "/unlock")).andExpect(status().isUnauthorized());
         unlock(admin, 999_999L).andExpect(status().isNotFound());
+    }
+
+    // ---- an admin deletes an account (soft) ----
+
+    @Test
+    void anAdminDeletesAnAccountSoftlyAndItsEmailCanRegisterAgain() throws Exception {
+        Registered person = signUp();
+        String admin = "Bearer " + TestAccounts.adminToken(mvc);
+        String personBearer = bearerOf(person.email());
+
+        mvc.perform(delete("/api/v1/admin/accounts/" + person.id()).header("Authorization", personBearer))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/admin/accounts/" + person.id()).header("Authorization", admin))
+                .andExpect(status().isNoContent());
+
+        // The row stays, with its real email and the status DELETED; every sign in has ended.
+        JsonNode listed = listedAccount(admin, person.id());
+        assertThat(listed.get("status").asText()).isEqualTo("DELETED");
+        assertThat(listed.get("email").asText()).isEqualTo(person.email());
+        assertThat(loginStatus(person.email(), TestAccounts.PASSWORD)).isEqualTo(401);
+        mvc.perform(get("/api/v1/accounts/me").header("Authorization", personBearer)).andExpect(status().isUnauthorized());
+
+        // The same email can register again, as a new account.
+        mvc.perform(post("/api/v1/registration").contentType("application/json")
+                        .content(TestAccounts.registrationJson(person.email(), TestAccounts.firstIndustryId(mvc))))
+                .andExpect(status().isCreated());
+        assertThat(loginStatus(person.email(), TestAccounts.PASSWORD)).isEqualTo(200);
+
+        // A second delete, the admin account and an unknown id are 404s.
+        mvc.perform(delete("/api/v1/admin/accounts/" + person.id()).header("Authorization", admin))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/admin/accounts/1").header("Authorization", admin)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/admin/accounts/999999").header("Authorization", admin)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/admin/accounts/" + person.id())).andExpect(status().isUnauthorized());
     }
 }

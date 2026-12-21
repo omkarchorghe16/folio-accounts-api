@@ -1291,7 +1291,7 @@
     },
     "/api/v1/accounts/me" : {
       "delete" : {
-        "description" : "Needs the password (400 on the field password when it is wrong; 429 after too many wrong ones; 403 for an admin account). The account is marked DELETED and every sign in ends; no data is erased, the email stays taken, and the person can no longer sign in.",
+        "description" : "Needs the password (400 on the field password when it is wrong; 429 after too many wrong ones; 403 for an admin account). The account is marked DELETED and every sign in ends; no data is erased, the email becomes free for a new account, and the person can no longer sign in.",
         "operationId" : "deleteMyAccount",
         "requestBody" : {
           "content" : {
@@ -1614,6 +1614,28 @@
           }
         },
         "summary" : "List accounts, newest first",
+        "tags" : [ "Admin accounts" ]
+      }
+    },
+    "/api/v1/admin/accounts/{accountId}" : {
+      "delete" : {
+        "description" : "The status becomes DELETED and every sign-in of the account ends, but no data is erased. The email becomes free, so the same address can register again. 404 for an id that is not an active person's account (the admin cannot be deleted).",
+        "operationId" : "deleteAccount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "accountId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a person's account (soft)",
         "tags" : [ "Admin accounts" ]
       }
     },

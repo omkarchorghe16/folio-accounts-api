@@ -147,8 +147,8 @@ of `feature_flags`, or empty for the app's own), `defaultMarket` (`US` or `INDIA
 `DELETE /api/v1/accounts/me` with `{"password": "…"}` deletes the caller's own account softly: `accounts.status` becomes
 `DELETED` (`deleted_at` is set), every sign in of the account ends and the activity log records `ACCOUNT_DELETED`. Nothing is
 erased, so the data in the other services stays. Sign in and refresh already accept only `ACTIVE` accounts, so the person
-cannot come back, and the email stays taken. A wrong password is a 400 on `password` and counts against the password limit;
-an admin account answers 403. There is no screen for it yet.
+cannot come back, and the email is free again (the address moves to `email_before_deletion`, V14, and `email` holds a placeholder nobody can use), so the same address can register a new account. A wrong password is a 400 on `password` and counts against the password limit;
+an admin account answers 403. An admin deletes a person's account with `DELETE /api/v1/admin/accounts/{id}` (204; 404 for an admin or an account that is not active); the activity log then says "Deleted by an admin". The web app's Admin, People and recovery page has the button; there is no screen for the person's own delete yet.
 
 ## Website details (table `site_settings`)
 
