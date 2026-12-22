@@ -334,6 +334,37 @@
         "required" : [ "email", "firstName", "lastName", "username" ],
         "type" : "object"
       },
+      "AiUsageResponse" : {
+        "description" : "AI analysis timing, outcomes and fallbacks over a range, from Prometheus; empty when Prometheus is not set",
+        "properties" : {
+          "checkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "kinds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Kind"
+            },
+            "type" : "array"
+          },
+          "prometheusAvailable" : {
+            "type" : "boolean"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Provider"
+            },
+            "type" : "array"
+          },
+          "range" : {
+            "type" : "string"
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/Totals"
+          }
+        },
+        "type" : "object"
+      },
       "Change" : {
         "properties" : {
           "indiaEnabled" : {
@@ -577,6 +608,26 @@
             "type" : "integer"
           },
           "sectorName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Kind" : {
+        "properties" : {
+          "analyses" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "answeredRatio" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "p95Seconds" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "type" : {
             "type" : "string"
           }
         },
@@ -863,6 +914,38 @@
           }
         },
         "required" : [ "countryCode", "firstName", "lastName" ],
+        "type" : "object"
+      },
+      "Provider" : {
+        "properties" : {
+          "medianSeconds" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "p95Seconds" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "rateLimited" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "requests" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "successRatio" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "waitP95Seconds" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
         "type" : "object"
       },
       "RecoveryCodeRequest" : {
@@ -1352,6 +1435,35 @@
           },
           "tokenType" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Totals" : {
+        "properties" : {
+          "fallbacks" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "medianSeconds" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "modelFallbacks" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "p95Seconds" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "requests" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "successRatio" : {
+            "format" : "double",
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -2505,6 +2617,35 @@
         },
         "summary" : "Save the company details and store links",
         "tags" : [ "Admin site" ]
+      }
+    },
+    "/api/v1/admin/system/ai" : {
+      "get" : {
+        "description" : "From Prometheus, over range 1h, 6h, 24h (default), 7d or 30d: requests, the share that gave an answer, median and 95th percentile time, rate limits, fallbacks to the second provider, the wait for a free slot and the whole-analysis time by kind. Every value is null when there is no data; prometheusAvailable is false when Prometheus is not set or does not answer.",
+        "operationId" : "ai",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "range",
+          "required" : false,
+          "schema" : {
+            "default" : "24h",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiUsageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How the AI analyses are doing",
+        "tags" : [ "Admin system status" ]
       }
     },
     "/api/v1/admin/system/status" : {

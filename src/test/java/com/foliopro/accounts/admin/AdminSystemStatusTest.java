@@ -42,4 +42,23 @@ class AdminSystemStatusTest {
                 .andExpect(jsonPath("$.usage.accountsByStatus.ACTIVE").isNumber())
                 .andExpect(jsonPath("$.usage.signInsLast24Hours").isNumber());
     }
+
+    @Test
+    void onlyAnAdminSeesTheAiNumbersAndTheRangeIsChecked() throws Exception {
+        mvc.perform(get("/api/v1/admin/system/ai")).andExpect(status().isUnauthorized());
+        String email = TestAccounts.newEmail();
+        TestAccounts.register(mvc, email);
+        String userToken = TestAccounts.login(mvc, email).get("accessToken").asText();
+        mvc.perform(get("/api/v1/admin/system/ai").header("Authorization", "Bearer " + userToken))
+                .andExpect(status().isForbidden());
+
+        String admin = "Bearer " + TestAccounts.adminToken(mvc);
+        mvc.perform(get("/api/v1/admin/system/ai").header("Authorization", admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.range").value("24h"))
+                .andExpect(jsonPath("$.prometheusAvailable").value(false))
+                .andExpect(jsonPath("$.providers", hasSize(0)));
+        mvc.perform(get("/api/v1/admin/system/ai").param("range", "1h] or vector(1) #").header("Authorization", admin))
+                .andExpect(status().isBadRequest());
+    }
 }
