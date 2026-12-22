@@ -322,6 +322,18 @@ public class Account {
         return status;
     }
 
+    /** Switches an admin off: the account keeps everything but cannot sign in until it is switched on again. */
+    public void disable(Instant now) {
+        this.status = "DISABLED";
+        this.updatedAt = now;
+    }
+
+    /** Switches a disabled admin back on. */
+    public void enable(Instant now) {
+        this.status = "ACTIVE";
+        this.updatedAt = now;
+    }
+
     /** The address to show people: the real one, also for a deleted account (whose {@code email} is a placeholder). */
     public String getContactEmail() {
         return emailBeforeDeletion != null ? emailBeforeDeletion : email;

@@ -195,7 +195,7 @@
             "type" : "string"
           },
           "event" : {
-            "enum" : [ "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGIN_BLOCKED", "LOGOUT", "SESSION_ENDED", "PASSWORD_CHANGED", "PASSWORD_CHANGE_FAILED", "PROFILE_UPDATED", "ACCOUNT_DELETED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET", "EMAIL_CHANGE_REQUESTED", "EMAIL_CHANGED", "RECOVERY_CODE_CREATED", "PASSWORD_RESET_BY_ADMIN", "ACCOUNT_UNLOCKED" ],
+            "enum" : [ "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGIN_BLOCKED", "LOGOUT", "SESSION_ENDED", "PASSWORD_CHANGED", "PASSWORD_CHANGE_FAILED", "PROFILE_UPDATED", "ACCOUNT_DELETED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET", "EMAIL_CHANGE_REQUESTED", "EMAIL_CHANGED", "RECOVERY_CODE_CREATED", "PASSWORD_RESET_BY_ADMIN", "ACCOUNT_UNLOCKED", "ADMIN_DISABLED", "ADMIN_ENABLED" ],
             "type" : "string"
           },
           "id" : {
@@ -1794,6 +1794,64 @@
           }
         },
         "summary" : "Add an admin",
+        "tags" : [ "Admin admins" ]
+      }
+    },
+    "/api/v1/admin/admins/{adminId}/disable" : {
+      "post" : {
+        "description" : "The account is kept but cannot sign in, and every sign-in of it ends. 400 on the field admin for your own account and for the last active admin; 404 for an id that is not an active admin.",
+        "operationId" : "disable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "adminId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switch an admin off",
+        "tags" : [ "Admin admins" ]
+      }
+    },
+    "/api/v1/admin/admins/{adminId}/enable" : {
+      "post" : {
+        "description" : "404 for an id that is not a disabled admin. The admin signs in with their old password.",
+        "operationId" : "enable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "adminId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switch a disabled admin back on",
         "tags" : [ "Admin admins" ]
       }
     },

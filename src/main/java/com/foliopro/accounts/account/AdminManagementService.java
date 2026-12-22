@@ -113,6 +113,45 @@ public class AdminManagementService {
         log.info("Changed an admin password: accountId={} sessionsEnded={}", admin.getId(), ended);
     }
 
+    /**
+     * Switches an admin off without deleting the account: every sign-in of it ends and it cannot sign in again until it is
+     * switched on. Refused for the admin who asks (they would lock themselves out) and for the last active admin.
+     */
+    @Transactional
+    public AdminResponse disable(Long adminId, Long actingAdminId, ClientInfo client) {
+        Account admin = findAdmin(adminId, "ACTIVE");
+        if (adminId.equals(actingAdminId)) {
+            throw new InvalidRegistrationException(Map.of("admin", "You cannot switch off your own account"));
+        }
+        long active = accountRepository.findByRoleOrderByIdAsc(ADMIN_ROLE).stream()
+                .filter(account -> "ACTIVE".equals(account.getStatus())).count();
+        if (active <= 1) {
+            throw new InvalidRegistrationException(Map.of("admin", "The last active admin cannot be switched off"));
+        }
+        admin.disable(clock.instant());
+        int ended = sessionService.endOtherSessions(adminId, null, "ADMIN_DISABLED");
+        activityRecorder.record(adminId, null, ActivityEvent.ADMIN_DISABLED, "Switched off by admin " + actingAdminId + "; "
+                + ended + " sign-in(s) ended", client);
+        log.info("Disabled an admin account: accountId={} by={} sessionsEnded={}", admin.getId(), actingAdminId, ended);
+        return AdminResponse.from(admin);
+    }
+
+    /** Switches a disabled admin back on. */
+    @Transactional
+    public AdminResponse enable(Long adminId, Long actingAdminId, ClientInfo client) {
+        Account admin = findAdmin(adminId, "DISABLED");
+        admin.enable(clock.instant());
+        activityRecorder.record(adminId, null, ActivityEvent.ADMIN_ENABLED, "Switched on by admin " + actingAdminId, client);
+        log.info("Enabled an admin account: accountId={} by={}", admin.getId(), actingAdminId);
+        return AdminResponse.from(admin);
+    }
+
+    private Account findAdmin(Long adminId, String status) {
+        return accountRepository.findById(adminId)
+                .filter(account -> ADMIN_ROLE.equals(account.getRole()) && status.equals(account.getStatus()))
+                .orElseThrow(() -> new ResourceNotFoundException("No " + status.toLowerCase(Locale.ROOT) + " admin with this id"));
+    }
+
     private void checkPasswordBytes(String password) {
         if (password.getBytes(StandardCharsets.UTF_8).length > MAXIMUM_PASSWORD_BYTES) {
             throw new InvalidRegistrationException(Map.of("password", "Use at most " + MAXIMUM_PASSWORD_BYTES + " bytes"));

@@ -54,7 +54,7 @@ folio-market-feed-svc, so the two services do not read each other's tables.
   password). The row is created at start-up by `AdminAccountSeeder` when no admin exists (account 1 in the dev database:
   username `admin`, password `admin` from `ADMIN_USERNAME` / `ADMIN_PASSWORD`, email `admin@folio-pro.local`, placeholder
   details: born 1990-01-01, US, risk 50 / 50, first industry as focus; replace them later). The token has role
-  `ADMIN`; like anyone's sign in it is a session with a refresh token. More admins: `GET/POST /api/v1/admin/admins`, `POST /api/v1/admin/admins/{id}/invite` and `PUT /api/v1/admin/admins/{id}/password` (admin token; a new admin gets placeholder birth date and country; username has no `@`). The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
+  `ADMIN`; like anyone's sign in it is a session with a refresh token. More admins: `GET/POST /api/v1/admin/admins`, `POST /api/v1/admin/admins/{id}/invite`, `POST …/{id}/disable`, `POST …/{id}/enable` and `PUT /api/v1/admin/admins/{id}/password` (admin token; disabling switches an admin off without deleting it: status `DISABLED`, every sign-in ends, the admin sign in refuses it, and enabling brings it back with the old password; you cannot disable yourself or the last active admin (400 on `admin`); a new admin gets placeholder birth date and country; username has no `@`). The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
 - Every sign in is a **session** (table `sessions`: device address and browser text, last active, expiry). The access
   token carries the session id (`sid`); a token works only while its session is active, so signing out, ending a session
   or changing the password stops a token at once, not after 15 minutes. Renewing a sign in keeps the session; `last
@@ -161,7 +161,7 @@ web app's About page. `GET /api/v1/site` is open to everyone (no token; an empty
 
 Events: `LOGIN_SUCCESS`, `LOGIN_FAILED` (detail: unknown email, wrong password, not a person account), `LOGIN_BLOCKED`
 (too many wrong passwords), `LOGOUT`, `SESSION_ENDED` (by the person, from another device, or by an admin),
-`PASSWORD_CHANGED`, `PASSWORD_CHANGE_FAILED`, `PROFILE_UPDATED`, `ACCOUNT_DELETED`, `PASSWORD_RESET_REQUESTED`, `PASSWORD_RESET` (detail: with the recovery code), `PASSWORD_RESET_BY_ADMIN`, `ACCOUNT_UNLOCKED`, `RECOVERY_CODE_CREATED`, `EMAIL_CHANGE_REQUESTED`, `EMAIL_CHANGED`. Each line has the account (empty when the email of a
+`PASSWORD_CHANGED`, `PASSWORD_CHANGE_FAILED`, `PROFILE_UPDATED`, `ACCOUNT_DELETED`, `PASSWORD_RESET_REQUESTED`, `PASSWORD_RESET` (detail: with the recovery code), `PASSWORD_RESET_BY_ADMIN`, `ACCOUNT_UNLOCKED`, `ADMIN_DISABLED`, `ADMIN_ENABLED`, `RECOVERY_CODE_CREATED`, `EMAIL_CHANGE_REQUESTED`, `EMAIL_CHANGED`. Each line has the account (empty when the email of a
 failed sign in is nobody's), the session, the time, the device address and the browser text. The email, password and
 tokens are never stored there. The address is the first `X-Forwarded-For` value or the connection's address; a caller can
 set that header, so it is for people to read and never decides anything. Lines are never deleted yet (see

@@ -238,4 +238,38 @@ class AdminApiTest {
                         .content("{\"newPassword\":\"Moonrise2027\"}"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void anAdminSwitchesAnotherAdminOffAndOnButNeverItselfOrTheLastOne() throws Exception {
+        String username = "second" + System.nanoTime();
+        String created = mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin())
+                        .contentType("application/json").content("{\"username\":\"" + username
+                                + "\",\"firstName\":\"Second\",\"lastName\":\"Admin\",\"email\":\"" + username
+                                + "@example.com\",\"password\":\"Sunrise2026\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = mapper.readTree(created).get("id").asLong();
+        String signIn = "{\"username\":\"" + username + "\",\"password\":\"Sunrise2026\"}";
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json").content(signIn)).andExpect(status().isOk());
+
+        mvc.perform(post("/api/v1/admin/admins/" + id + "/disable").header("Authorization", admin()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DISABLED"));
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json").content(signIn))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/admin/admins/" + id + "/disable").header("Authorization", admin()))
+                .andExpect(status().isNotFound());
+
+        mvc.perform(post("/api/v1/admin/admins/" + id + "/enable").header("Authorization", admin()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json").content(signIn)).andExpect(status().isOk());
+
+        // The admin who asks cannot switch themselves off.
+        mvc.perform(post("/api/v1/admin/admins/1/disable").header("Authorization", admin()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.admin").exists());
+        // A person's token is refused.
+        String email = TestAccounts.newEmail();
+        TestAccounts.register(mvc, email);
+        String userToken = TestAccounts.login(mvc, email).get("accessToken").asText();
+        mvc.perform(post("/api/v1/admin/admins/" + id + "/disable").header("Authorization", "Bearer " + userToken))
+                .andExpect(status().isForbidden());
+    }
 }
