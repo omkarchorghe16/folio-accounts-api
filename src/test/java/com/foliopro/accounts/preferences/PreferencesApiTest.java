@@ -79,6 +79,9 @@ class PreferencesApiTest {
                 .andExpect(jsonPath("$.numberFormat").value("INDIAN"))
                 .andExpect(jsonPath("$.compactTables").value(true))
                 .andExpect(jsonPath("$.aiProvider").value("GROQ"));
+        mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(null, "US", false, "ISO", "INDIAN", true, "CLAUDE")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.aiProvider").value("CLAUDE"));
         for (String bad : new String[] {body(null, "US", false, "XX", "AUTO", false, "GEMINI"),
                 body(null, "US", false, "DMY", "ODD", false, "GEMINI"), body(null, "US", false, "DMY", "AUTO", false, "GPT")}) {
             mvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(bad))

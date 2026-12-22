@@ -718,7 +718,7 @@
       "PreferencesRequest" : {
         "properties" : {
           "aiProvider" : {
-            "pattern" : "GEMINI|GROQ",
+            "pattern" : "GEMINI|GROQ|CLAUDE",
             "type" : "string"
           },
           "compactTables" : {
