@@ -24,4 +24,10 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     List<Object[]> countByStatus();
 
     long countByCreatedAtAfter(Instant since);
+
+    /** Accounts whose email, first name, last name or full name contains the text (lower case), newest first through the pageable. */
+    @Query("select a from Account a where lower(a.email) like :pattern or lower(a.firstName) like :pattern "
+            + "or lower(a.lastName) like :pattern or lower(concat(a.firstName, ' ', a.lastName)) like :pattern")
+    org.springframework.data.domain.Page<Account> search(@org.springframework.data.repository.query.Param("pattern") String pattern,
+            org.springframework.data.domain.Pageable pageable);
 }

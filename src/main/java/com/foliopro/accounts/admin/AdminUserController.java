@@ -4,6 +4,7 @@ import com.foliopro.accounts.account.AdminCreateRequest;
 import com.foliopro.accounts.account.AdminManagementService;
 import com.foliopro.accounts.account.AdminPasswordRequest;
 import com.foliopro.accounts.account.AdminResponse;
+import com.foliopro.accounts.account.AdminUpdateRequest;
 import com.foliopro.accounts.auth.AuthInterceptor;
 import com.foliopro.accounts.common.security.AuthenticatedUser;
 import com.foliopro.accounts.session.ClientInfo;
@@ -76,6 +77,15 @@ public class AdminUserController {
             @Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user,
             HttpServletRequest http) {
         return adminManagementService.enable(adminId, user.accountId(), ClientInfo.from(http));
+    }
+
+    @PutMapping("/{adminId}")
+    @Operation(summary = "Change an admin's username, name and email",
+            description = "All four are required. 400 on the field username or email when another account has it; 404 for an id "
+                    + "that is not an admin.")
+    public AdminResponse update(@PathVariable Long adminId, @Valid @RequestBody AdminUpdateRequest request,
+            HttpServletRequest http) {
+        return adminManagementService.update(adminId, request, ClientInfo.from(http));
     }
 
     @PutMapping("/{adminId}/password")

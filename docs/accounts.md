@@ -176,3 +176,7 @@ framework's request metrics at `/actuator/prometheus`.
 ## System status
 
 `GET /api/v1/admin/system/status` (admin) feeds the web page Admin > System status. It calls `/actuator/health` of the three services (a service that does not answer in `app.monitoring.timeout-millis` is DOWN) and, when `MONITOR_PROMETHEUS_URL` is set, asks Prometheus for each service's last five minutes: calls per second, the share of 5xx, the 95th percentile, heap, database pool and uptime. It also counts accounts by status, open sessions, and sign-ins, failures, blocked sign-ins and registrations of the last 24 hours. In the cluster the URLs are set in `k8s/deployment.yaml`.
+
+## Editing admins and finding people
+
+`PUT /api/v1/admin/admins/{id}` changes an admin's username, first name, last name and email (all required; a username or email another account has is a 409). `GET /api/v1/admin/accounts` takes `page`, `size` and `q`: with `q`, only accounts whose email, first name, last name or full name contains the text (case ignored), newest first.

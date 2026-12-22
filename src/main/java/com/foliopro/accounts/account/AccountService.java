@@ -49,9 +49,11 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public AccountPageResponse listAccounts(int page, int size) {
-        Page<Account> found = accountRepository.findAll(
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
+    public AccountPageResponse listAccounts(int page, int size, String search) {
+        PageRequest paging = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        String text = search == null ? "" : search.trim().toLowerCase(java.util.Locale.ROOT);
+        Page<Account> found = text.isEmpty() ? accountRepository.findAll(paging)
+                : accountRepository.search("%" + text + "%", paging);
         List<AccountSummaryResponse> accounts = found.getContent().stream()
                 .map(account -> AccountSummaryResponse.from(account, UnlockKeys.anyLocked(limiter, account)))
                 .toList();

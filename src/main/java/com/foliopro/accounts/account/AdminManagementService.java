@@ -84,6 +84,32 @@ public class AdminManagementService {
         return AdminResponse.from(saved);
     }
 
+    /**
+     * Changes the username, name and email of an admin. A username or email another account has is refused (400 on that
+     * field). An admin who signs in with the old username keeps their sessions; the new username works at the next sign in.
+     */
+    @Transactional
+    public AdminResponse update(Long adminId, AdminUpdateRequest request, ClientInfo client) {
+        Account admin = accountRepository.findById(adminId)
+                .filter(account -> ADMIN_ROLE.equals(account.getRole()) && !"DELETED".equals(account.getStatus()))
+                .orElseThrow(() -> new ResourceNotFoundException("No admin with this id"));
+        String username = request.username().trim();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (accountRepository.findByUsernameIgnoreCase(username).filter(other -> !other.getId().equals(adminId)).isPresent()) {
+            throw new DuplicateUsernameException();
+        }
+        if (accountRepository.findByEmail(email).filter(other -> !other.getId().equals(adminId)).isPresent()) {
+            throw new DuplicateEmailException();
+        }
+        admin.setUsername(username);
+        admin.setFirstName(request.firstName().trim());
+        admin.setLastName(request.lastName().trim());
+        admin.setEmail(email, clock.instant());
+        activityRecorder.record(adminId, null, ActivityEvent.PROFILE_UPDATED, "Details changed by an admin", client);
+        log.info("Changed the details of an admin account: accountId={}", admin.getId());
+        return AdminResponse.from(admin);
+    }
+
     /** Sends the invitation again (the earlier link stops working). */
     @Transactional
     public void resendInvite(Long adminId) {

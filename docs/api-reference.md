@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 49 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 50 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -14,7 +14,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| GET | `/api/v1/admin/accounts` | List accounts, newest first | page (query), size (query) |  | 200 |
+| GET | `/api/v1/admin/accounts` | List accounts, newest first | page (query), size (query), q (query) |  | 200 |
 | DELETE | `/api/v1/admin/accounts/{accountId}` | Delete a person's account (soft) | accountId* (path) |  | 204 |
 | POST | `/api/v1/admin/accounts/{accountId}/temporary-password` | Give a person a temporary password | accountId* (path) |  | 200 |
 | POST | `/api/v1/admin/accounts/{accountId}/unlock` | Open a locked sign in | accountId* (path) |  | 200 |
@@ -33,6 +33,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/admins` | List the admin accounts |  |  | 200 |
 | POST | `/api/v1/admin/admins` | Add an admin |  | AdminCreateRequest | 201 |
+| PUT | `/api/v1/admin/admins/{adminId}` | Change an admin's username, name and email | adminId* (path) | AdminUpdateRequest | 200 |
 | POST | `/api/v1/admin/admins/{adminId}/disable` | Switch an admin off | adminId* (path) |  | 200 |
 | POST | `/api/v1/admin/admins/{adminId}/enable` | Switch a disabled admin back on | adminId* (path) |  | 200 |
 | POST | `/api/v1/admin/admins/{adminId}/invite` | Send the admin's invitation again | adminId* (path) |  | 202 |

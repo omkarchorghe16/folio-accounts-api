@@ -240,6 +240,51 @@ class AdminApiTest {
     }
 
     @Test
+    void anAdminChangesAnotherAdminsUsernameNameAndEmailButNotToOnesAlreadyTaken() throws Exception {
+        String stamp = String.valueOf(System.nanoTime());
+        String created = mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin())
+                        .contentType("application/json").content("{\"username\":\"editme" + stamp
+                                + "\",\"firstName\":\"Old\",\"lastName\":\"Name\",\"email\":\"editme" + stamp + "@example.com\",\"password\":\"Sunrise2026\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = mapper.readTree(created).get("id").asLong();
+        String body = "{\"username\":\"renamed" + stamp + "\",\"firstName\":\"New\",\"lastName\":\"Person\",\"email\":\"Renamed" + stamp + "@Example.com\"}";
+        mvc.perform(put("/api/v1/admin/admins/" + id).header("Authorization", admin()).contentType("application/json").content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.username").value("renamed" + stamp))
+                .andExpect(jsonPath("$.firstName").value("New")).andExpect(jsonPath("$.email").value("renamed" + stamp + "@example.com"));
+        // The new username signs in; the old one does not.
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
+                .content("{\"username\":\"renamed" + stamp + "\",\"password\":\"Sunrise2026\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
+                .content("{\"username\":\"editme" + stamp + "\",\"password\":\"Sunrise2026\"}")).andExpect(status().isUnauthorized());
+        // Saving the same values again is fine; another account's username or email is not; blanks are refused.
+        mvc.perform(put("/api/v1/admin/admins/" + id).header("Authorization", admin()).contentType("application/json").content(body))
+                .andExpect(status().isOk());
+        mvc.perform(put("/api/v1/admin/admins/" + id).header("Authorization", admin()).contentType("application/json")
+                .content(body.replace("renamed" + stamp + "\"", "admin\""))).andExpect(status().isConflict());
+        String taken = TestAccounts.newEmail();
+        TestAccounts.register(mvc, taken);
+        mvc.perform(put("/api/v1/admin/admins/" + id).header("Authorization", admin()).contentType("application/json")
+                .content(body.replace("Renamed" + stamp + "@Example.com", taken))).andExpect(status().isConflict());
+        mvc.perform(put("/api/v1/admin/admins/" + id).header("Authorization", admin()).contentType("application/json")
+                .content(body.replace("\"New\"", "\" \""))).andExpect(status().isBadRequest());
+        mvc.perform(put("/api/v1/admin/admins/999999").header("Authorization", admin()).contentType("application/json").content(body))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void thePeopleListFindsByNameOrEmailAndPages() throws Exception {
+        String stamp = "zq" + System.nanoTime();
+        String email = stamp + "@example.com";
+        TestAccounts.register(mvc, email);
+        mvc.perform(get("/api/v1/admin/accounts").param("q", stamp.toUpperCase()).header("Authorization", admin()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.accounts[0].email").value(email));
+        mvc.perform(get("/api/v1/admin/accounts").param("q", "no-such-" + stamp).header("Authorization", admin()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get("/api/v1/admin/accounts").param("size", "1").header("Authorization", admin()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.accounts.length()").value(1));
+    }
+
+    @Test
     void anAdminSwitchesAnotherAdminOffAndOnButNeverItselfOrTheLastOne() throws Exception {
         String username = "second" + System.nanoTime();
         String created = mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin())

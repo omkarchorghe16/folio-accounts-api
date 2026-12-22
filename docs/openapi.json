@@ -307,6 +307,33 @@
         },
         "type" : "object"
       },
+      "AdminUpdateRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "lastName" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "username" : {
+            "minLength" : 1,
+            "pattern" : "^[A-Za-z0-9._-]{3,40}$",
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "firstName", "lastName", "username" ],
+        "type" : "object"
+      },
       "Change" : {
         "properties" : {
           "indiaEnabled" : {
@@ -1689,7 +1716,7 @@
     },
     "/api/v1/admin/accounts" : {
       "get" : {
-        "description" : "Names, email, country, status and the recovery state (locked, hasRecoveryCode, mustChangePassword) only: no income, address or targets.",
+        "description" : "With q, only accounts whose email or name contains the text. Names, email, country, status and the recovery state (locked, hasRecoveryCode, mustChangePassword) only: no income, address or targets.",
         "operationId" : "listAccounts",
         "parameters" : [ {
           "in" : "query",
@@ -1711,6 +1738,15 @@
             "maximum" : 100,
             "minimum" : 1,
             "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
           }
         } ],
         "responses" : {
@@ -1906,6 +1942,45 @@
           }
         },
         "summary" : "Add an admin",
+        "tags" : [ "Admin admins" ]
+      }
+    },
+    "/api/v1/admin/admins/{adminId}" : {
+      "put" : {
+        "description" : "All four are required. 400 on the field username or email when another account has it; 404 for an id that is not an admin.",
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "adminId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change an admin's username, name and email",
         "tags" : [ "Admin admins" ]
       }
     },

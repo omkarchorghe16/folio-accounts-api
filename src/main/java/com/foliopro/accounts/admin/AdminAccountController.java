@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -74,10 +75,11 @@ public class AdminAccountController {
 
     @GetMapping
     @Operation(summary = "List accounts, newest first",
-            description = "Names, email, country, status and the recovery state (locked, hasRecoveryCode, "
+            description = "With q, only accounts whose email or name contains the text. Names, email, country, status and the recovery state (locked, hasRecoveryCode, "
                     + "mustChangePassword) only: no income, address or targets.")
     public AccountPageResponse listAccounts(@RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return accountService.listAccounts(page, size);
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+            @RequestParam(required = false) @Size(max = 100) String q) {
+        return accountService.listAccounts(page, size, q);
     }
 }
