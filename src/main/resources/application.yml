@@ -44,6 +44,13 @@ app:
     from: ${MAIL_FROM:no-reply@folio-pro.local}
     # Where people open the web app; the links in emails start with it.
     public-url: ${APP_PUBLIC_URL:http://localhost:4200}
+  monitoring:
+    # Where the admin's system status page looks. Prometheus blank leaves out the performance numbers.
+    accounts-url: ${MONITOR_ACCOUNTS_URL:http://localhost:8083}
+    portfolio-url: ${MONITOR_PORTFOLIO_URL:http://localhost:8081}
+    market-feed-url: ${MONITOR_MARKET_FEED_URL:http://localhost:8082}
+    prometheus-url: ${MONITOR_PROMETHEUS_URL:}
+    timeout-millis: 2000
 ratelimit:
   # Calls an address may make per minute to the endpoints anyone can reach, counted per address as nginx saw it (the last
   # X-Forwarded-For entry). Past the limit the answer is 429 with Retry-After. 0 turns a limit off. This adds to the

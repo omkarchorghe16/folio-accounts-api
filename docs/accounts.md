@@ -172,3 +172,7 @@ set that header, so it is for people to read and never decides anything. Lines a
 Passwords, tokens, emails and request bodies are never logged (the one exception is `MAIL_MODE=log`, a development setting that writes whole emails, links included, to the log); error logs name fields only. The admin account list shows
 no income, address or targets. Metrics: `accounts.registrations` and `accounts.logins` (tag `outcome`), `accounts.activity` (tag `event`), plus the
 framework's request metrics at `/actuator/prometheus`.
+
+## System status
+
+`GET /api/v1/admin/system/status` (admin) feeds the web page Admin > System status. It calls `/actuator/health` of the three services (a service that does not answer in `app.monitoring.timeout-millis` is DOWN) and, when `MONITOR_PROMETHEUS_URL` is set, asks Prometheus for each service's last five minutes: calls per second, the share of 5xx, the 95th percentile, heap, database pool and uptime. It also counts accounts by status, open sessions, and sign-ins, failures, blocked sign-ins and registrations of the last 24 hours. In the cluster the URLs are set in `k8s/deployment.yaml`.

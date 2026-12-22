@@ -11,5 +11,7 @@ public interface UserSessionRepository extends JpaRepository<UserSession, String
     List<UserSession> findByAccountIdAndEndedAtIsNullAndExpiresAtAfterOrderByLastActiveAtDesc(Long accountId,
             Instant now);
 
+    long countByEndedAtIsNullAndExpiresAtAfter(Instant now);
+
     List<UserSession> findByEndedAtIsNullAndExpiresAtAfterOrderByLastActiveAtDesc(Instant now, Pageable pageable);
 }

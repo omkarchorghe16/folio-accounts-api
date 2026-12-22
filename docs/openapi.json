@@ -571,6 +571,43 @@
         "required" : [ "email", "password" ],
         "type" : "object"
       },
+      "Metrics" : {
+        "properties" : {
+          "databaseConnectionsActive" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "databaseConnectionsMax" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "heapMaxMegabytes" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "heapUsedMegabytes" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "p95Millis" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "requestsPerSecond" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "serverErrorRatio" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "uptimeSeconds" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "Named" : {
         "properties" : {
           "id" : {
@@ -1115,6 +1152,27 @@
         },
         "type" : "object"
       },
+      "ServiceStatus" : {
+        "properties" : {
+          "metrics" : {
+            "$ref" : "#/components/schemas/Metrics"
+          },
+          "purpose" : {
+            "type" : "string"
+          },
+          "responseMillis" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "service" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "SessionResponse" : {
         "properties" : {
           "accountId" : {
@@ -1212,6 +1270,28 @@
         },
         "type" : "object"
       },
+      "SystemStatusResponse" : {
+        "description" : "Health of the three services, their performance from Prometheus, and the accounts database in numbers",
+        "properties" : {
+          "checkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "prometheusAvailable" : {
+            "type" : "boolean"
+          },
+          "services" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceStatus"
+            },
+            "type" : "array"
+          },
+          "usage" : {
+            "$ref" : "#/components/schemas/Usage"
+          }
+        },
+        "type" : "object"
+      },
       "TemporaryPasswordResponse" : {
         "properties" : {
           "temporaryPassword" : {
@@ -1253,6 +1333,38 @@
         "properties" : {
           "wasLocked" : {
             "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "Usage" : {
+        "properties" : {
+          "accountsByStatus" : {
+            "additionalProperties" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
+          "activeSessions" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "blockedSignInsLast24Hours" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "failedSignInsLast24Hours" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "registrationsLast24Hours" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "signInsLast24Hours" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -2320,6 +2432,26 @@
         "tags" : [ "Admin site" ]
       }
     },
+    "/api/v1/admin/system/status" : {
+      "get" : {
+        "description" : "Each service's health (UP or DOWN and the time it took), its last five minutes from Prometheus (when it is set), and the accounts database in numbers. A service that is away shows as DOWN.",
+        "operationId" : "status",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SystemStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Health, performance and usage of the system",
+        "tags" : [ "Admin system status" ]
+      }
+    },
     "/api/v1/auth/admin/login" : {
       "post" : {
         "description" : "The admin is an account with the role ADMIN, signed in by username. The token has role ADMIN; like any sign in it is a session with a refresh token.",
@@ -2645,6 +2777,9 @@
   }, {
     "description" : "The industries of the investment focus list. Needs an admin token.",
     "name" : "Admin industries"
+  }, {
+    "description" : "Health and performance of the services. Needs an admin token.",
+    "name" : "Admin system status"
   }, {
     "description" : "Edit the company details and app store links of the About page. Needs an admin token.",
     "name" : "Admin site"

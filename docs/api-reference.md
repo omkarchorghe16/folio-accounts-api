@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 48 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 49 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -68,6 +68,12 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
 | PUT | `/api/v1/admin/site` | Save the company details and store links |  | SiteSettings | 200 |
+
+## Admin system status
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/system/status` | Health, performance and usage of the system |  |  | 200 |
 
 ## Auth
 

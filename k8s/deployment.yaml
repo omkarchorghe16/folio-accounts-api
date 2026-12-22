@@ -35,6 +35,13 @@ spec:
             # log (MAIL_MODE=log) until an SMTP server is set in folio-accounts-secrets (MAIL_MODE=smtp, SPRING_MAIL_*).
             - name: APP_PUBLIC_URL
               value: "http://localhost:8090"
+            # Where the admin's system status page looks: the other services' health, and Prometheus for their numbers.
+            - name: MONITOR_PORTFOLIO_URL
+              value: "http://folio-pro-api.dev.svc.cluster.local:80"
+            - name: MONITOR_MARKET_FEED_URL
+              value: "http://folio-market-feed-svc.dev.svc.cluster.local:80"
+            - name: MONITOR_PROMETHEUS_URL
+              value: "http://folio-prometheus.dev.svc.cluster.local:9090"
           envFrom:
             - secretRef:
                 name: folio-accounts-secrets

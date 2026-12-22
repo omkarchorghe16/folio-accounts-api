@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface LoginActivityRepository extends JpaRepository<LoginActivity, Long> {
 
     Page<LoginActivity> findByAccountId(Long accountId, Pageable pageable);
+
+    long countByEventAndOccurredAtAfter(ActivityEvent event, java.time.Instant since);
 }
