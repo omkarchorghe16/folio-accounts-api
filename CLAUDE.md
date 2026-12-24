@@ -3,6 +3,12 @@
 `README.md` starts with a table of the URLs and commands. Read `docs/INDEX.md` to find the one file that answers a
 question (`docs/code-map.md` maps the code to its files, services and endpoints); do not read the whole README.
 
+## Database
+
+Local and dev (Docker, and Kubernetes namespace `dev`) use one database: `folio_pro` on the Mac's PostgreSQL.
+Never create another one in Docker or Kubernetes (no database service, StatefulSet or volume). Tests keep their
+throwaway databases.
+
 ## Rules
 
 Before any code change, use the `java-coding-standards` skill (`.claude/skills/java-coding-standards/SKILL.md`). It loads the
