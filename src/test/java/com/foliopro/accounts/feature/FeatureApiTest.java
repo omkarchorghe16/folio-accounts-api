@@ -38,7 +38,7 @@ class FeatureApiTest {
         mvc.perform(get("/api/v1/accounts/features")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/accounts/features").header("Authorization", person()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(10))
+                .andExpect(jsonPath("$.length()").value(11))
                 .andExpect(jsonPath("$[0].key").value("dashboard"))
                 .andExpect(jsonPath("$[0].isEnabled").value(true));
     }
@@ -69,7 +69,7 @@ class FeatureApiTest {
                     .contentType("application/json").content(body(true))).andExpect(status().isOk());
         }
         mvc.perform(get("/api/v1/admin/features").header("Authorization", admin)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(10))
+                .andExpect(jsonPath("$.length()").value(11))
                 .andExpect(jsonPath("$[?(@.key=='crypto')].access.USER").value(true));
     }
 

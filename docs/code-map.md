@@ -36,6 +36,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V8__account_preferences.sql` | `account_preferences`: start page, default market and hide-amounts choice of the Settings page |
 | `V13__recovery_code.sql` | `accounts.recovery_code_hash` and `recovery_code_created_at` (the recovery code, hashed), `must_change_password` (an admin's temporary password), `date_of_birth` optional, and the `registrationOpen` site setting |
 | `V14__deleted_account_email.sql` | `accounts.email_before_deletion`: a deleted account's address moves here and `email` gets a placeholder, so the address is free again |
+| `V15__notes_page.sql` | the Notes page switch (`notes`), on for both roles |
 | `V12__market_access.sql` | `feature_flags.has_us/has_india` and `role_feature_access.us_enabled/india_enabled`: a switch per role and market on the pages that have markets |
 | `V11__account_tokens.sql` | `account_tokens`: one-time emailed links (password reset, new email), stored as hashes |
 | `V10__theme_preference.sql` | the colour theme (DARK or LIGHT) of the Settings page |
