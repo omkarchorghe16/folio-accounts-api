@@ -12,10 +12,13 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-/** Instant queries against Prometheus (app.monitoring.prometheus-url). Values that are NaN (no data) are left out. */
+/** Queries against Prometheus (app.monitoring.prometheus-url). Values that are NaN (no data) are left out. */
 @Component
 public class PrometheusQueries {
     private final MonitoringProperties properties;
@@ -56,9 +59,30 @@ public class PrometheusQueries {
         return null;
     }
 
+    /** One series over time: its labels and the times at which it had a value. */
+    public record Series(Map<String, String> labels, List<Instant> times) {
+    }
+
+    /** When each series had a value between two times, looked at every step. */
+    public List<Series> range(String promql, Instant start, Instant end, Duration step) throws IOException, InterruptedException {
+        List<Series> all = new ArrayList<>();
+        for (JsonNode series : ask("/api/v1/query_range?query=" + URLEncoder.encode(promql, StandardCharsets.UTF_8) + "&start="
+                + start.getEpochSecond() + "&end=" + end.getEpochSecond() + "&step=" + step.toSeconds())) {
+            Map<String, String> labels = new HashMap<>();
+            series.path("metric").properties().forEach(label -> labels.put(label.getKey(), label.getValue().asString("")));
+            List<Instant> times = new ArrayList<>();
+            series.path("values").forEach(value -> times.add(Instant.ofEpochSecond((long) value.path(0).asDouble(0))));
+            all.add(new Series(labels, times));
+        }
+        return all;
+    }
+
     private JsonNode results(String promql) throws IOException, InterruptedException {
-        String url = properties.prometheusUrl() + "/api/v1/query?query=" + URLEncoder.encode(promql, StandardCharsets.UTF_8);
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMillis(properties.timeoutMillis())).GET().build();
+        return ask("/api/v1/query?query=" + URLEncoder.encode(promql, StandardCharsets.UTF_8));
+    }
+
+    private JsonNode ask(String path) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(properties.prometheusUrl() + path)).timeout(Duration.ofMillis(properties.timeoutMillis())).GET().build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) {
             throw new IOException("Prometheus answered " + response.statusCode());

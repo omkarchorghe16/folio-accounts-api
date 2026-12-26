@@ -20,6 +20,7 @@ Keep this file in step with the code: when a controller, table or migration is a
 | `admin/AdminIndustryController` | `/api/v1/admin/industries` | `reference/IndustryService` | investment_industries, investment_sectors |
 | `admin/AdminAccountController` | `/api/v1/admin/accounts` (list, `{id}/temporary-password`, `{id}/unlock`, DELETE `{id}`) | `AccountService`, `account/AccountDeletionService`, `account/TemporaryPasswordService`, `account/AccountUnlockService` | accounts |
 | `admin/AdminSystemController` | `GET /api/v1/admin/system/status` | health of the three services (`/actuator/health`), their last five minutes from Prometheus and the accounts in numbers (`admin/system/SystemStatusService`; `app.monitoring.*`, env `MONITOR_*`) | accounts, user_sessions, login_activity |
+| `admin/AdminAlertController` | `/api/v1/admin/alerts` (`GET`, `POST /seen`) | the alerts of the last seven days, read from the rules in Prometheus (`admin/alert/AlertService`, words in `AlertKind`), the last database backup, and when each admin last looked; `BackupMetrics` offers the backup time to Prometheus | alert_views, backup_runs |
 | `admin/AdminUserController` | `/api/v1/admin/admins` (list, add, `PUT {id}` change username, name and email, `{id}/invite`, `{id}/disable`, `{id}/enable`, set password) | `account/AdminManagementService`, `recovery/PasswordRecoveryService` (the invitation email) | accounts, account_tokens |
 
 Other code: `auth/AuthInterceptor` (checks the token, and that its session is still active, on `/api/v1/accounts/**` and `/api/v1/admin/**`),
@@ -37,6 +38,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V13__recovery_code.sql` | `accounts.recovery_code_hash` and `recovery_code_created_at` (the recovery code, hashed), `must_change_password` (an admin's temporary password), `date_of_birth` optional, and the `registrationOpen` site setting |
 | `V14__deleted_account_email.sql` | `accounts.email_before_deletion`: a deleted account's address moves here and `email` gets a placeholder, so the address is free again |
 | `V15__notes_page.sql` | the Notes page switch (`notes`), on for both roles |
+| `V16__alerts_and_backups.sql` | `backup_runs` (written by folio-pro-ui `scripts/backup-db.sh`) and `alert_views` (when an admin last opened the alerts) |
 | `V12__market_access.sql` | `feature_flags.has_us/has_india` and `role_feature_access.us_enabled/india_enabled`: a switch per role and market on the pages that have markets |
 | `V11__account_tokens.sql` | `account_tokens`: one-time emailed links (password reset, new email), stored as hashes |
 | `V10__theme_preference.sql` | the colour theme (DARK or LIGHT) of the Settings page |

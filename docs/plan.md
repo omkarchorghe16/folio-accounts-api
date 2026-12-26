@@ -38,7 +38,7 @@ Tick a box when the task is done and tested; add new tasks as they appear.
 - [x] Filter every endpoint by the signed-in account instead of the fixed user 1 (2026-12-19; `ALLOW_ANONYMOUS=true` still answers a call with no token as user 1, for the iOS app)
 - [x] The existing user 1 data stays with account 1, the admin
 - [x] Attach the token to every web call; handle expiry with a refresh
-- [ ] Set `ALLOW_ANONYMOUS=false` once the iOS app signs in
+- [x] Set `ALLOW_ANONYMOUS=false` once the iOS app signs in (deployments 2026-12-22, code default 2026-12-26)
 
 ## Phase 4: the admin work
 

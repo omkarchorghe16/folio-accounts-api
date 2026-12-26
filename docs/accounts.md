@@ -45,7 +45,7 @@ folio-market-feed-svc, so the two services do not read each other's tables.
 
 ## Sign in and tokens
 
-- `POST /api/v1/auth/login` gives an access token (RS256 JWT, 15 minutes, holds the account id and role) and an opaque
+- `POST /api/v1/auth/login` gives an access token (RS256 JWT, 5 minutes, holds the account id and role) and an opaque
   refresh token (30 days; only its SHA-256 hash is stored). Send `Authorization: Bearer <access token>`.
 - `POST /api/v1/auth/refresh` swaps a refresh token for a new pair; the old one stops working. `logout` ends it.
 - A wrong email and a wrong password give the same 401 and take about the same time. Five wrong passwords for one email
@@ -57,7 +57,7 @@ folio-market-feed-svc, so the two services do not read each other's tables.
   `ADMIN`; like anyone's sign in it is a session with a refresh token. More admins: `GET/POST /api/v1/admin/admins`, `POST /api/v1/admin/admins/{id}/invite`, `POST …/{id}/disable`, `POST …/{id}/enable` and `PUT /api/v1/admin/admins/{id}/password` (admin token; disabling switches an admin off without deleting it: status `DISABLED`, every sign-in ends, the admin sign in refuses it, and enabling brings it back with the old password; you cannot disable yourself or the last active admin (400 on `admin`); a new admin gets placeholder birth date and country; username has no `@`). The admin cannot use the people sign in, and a person cannot use this one. Paths under `/api/v1/admin` need it (403 for a normal token).
 - Every sign in is a **session** (table `sessions`: device address and browser text, last active, expiry). The access
   token carries the session id (`sid`); a token works only while its session is active, so signing out, ending a session
-  or changing the password stops a token at once, not after 15 minutes. Renewing a sign in keeps the session; `last
+  or changing the password stops a token at once, not after 5 minutes. Renewing a sign in keeps the session; `last
   active` is the time of the last renewal.
 - `GET /api/v1/auth/jwks` is the public key as a JWK Set. Other services will check tokens with it, so only this service
   can make one.

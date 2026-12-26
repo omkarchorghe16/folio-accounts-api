@@ -43,7 +43,7 @@ class AuthApiTest {
         assertThat(tokens.get("tokenType").asString("")).isEqualTo("Bearer");
         assertThat(tokens.get("role").asString("")).isEqualTo("USER");
         assertThat(tokens.get("accountId").asLong(0)).isEqualTo(registered.get("id").asLong(0));
-        assertThat(tokens.get("expiresInSeconds").asLong(0)).isEqualTo(900);
+        assertThat(tokens.get("expiresInSeconds").asLong(0)).isEqualTo(300);
         mvc.perform(get("/api/v1/accounts/me").header("Authorization", "Bearer " + tokens.get("accessToken").asString("")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(registered.get("id").asLong(0)))

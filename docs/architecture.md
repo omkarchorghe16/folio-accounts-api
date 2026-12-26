@@ -47,7 +47,7 @@ sequenceDiagram
     C->>A: login (email, password)
     A->>D: account, failed attempts
     A->>D: new session, hash of the refresh token
-    A-->>C: access token (15 min) and refresh token (30 days)
+    A-->>C: access token (5 min) and refresh token (30 days)
     C->>A: refresh (refresh token)
     A->>D: spend the old token, store the hash of the new one
     A-->>C: new pair
@@ -67,7 +67,7 @@ path: [code-map.md](code-map.md). Fields and token rules: [accounts.md](accounts
 |---|---|
 | Asymmetric tokens and a public key endpoint | The other services check a token without a shared secret and without a call per request |
 | A refresh token works once and only its hash is stored | A stolen database gives no usable token |
-| Sessions in the database, checked here on every call | Ending a session works at once here; the other services follow when the access token ends (15 minutes at most) |
+| Sessions in the database, checked here on every call | Ending a session works at once here; the other services follow when the access token ends (5 minutes at most) |
 | Recovery by a code instead of email | No mail provider is needed; the email way is kept dormant |
 | Deleting an account is soft | The data stays and the address becomes free again |
 

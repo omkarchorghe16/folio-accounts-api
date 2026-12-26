@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 51 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 53 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -38,6 +38,13 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/admins/{adminId}/enable` | Switch a disabled admin back on | adminId* (path) |  | 200 |
 | POST | `/api/v1/admin/admins/{adminId}/invite` | Send the admin's invitation again | adminId* (path) |  | 202 |
 | PUT | `/api/v1/admin/admins/{adminId}/password` | Set an admin's password | adminId* (path) | AdminPasswordRequest | 204 |
+
+## Admin alerts
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/alerts` | The alerts of the last seven days |  |  | 200 |
+| POST | `/api/v1/admin/alerts/seen` | Mark every alert as seen by this admin |  |  | 204 |
 
 ## Admin features
 

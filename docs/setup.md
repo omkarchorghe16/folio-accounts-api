@@ -28,7 +28,7 @@ and smoke-tests readiness and the registration lists. There is no ingress: the U
 | `FRONTEND_ORIGIN` | http://localhost:4200 | the origin allowed by CORS |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | admin, admin | the admin account's username and password, used only when the admin account is first created; change outside local use |
 | `AUTH_PRIVATE_KEY_PEM`, `AUTH_PUBLIC_KEY_PEM` | empty | RSA key pair (PKCS#8 and X.509 PEM) that signs tokens. Empty creates a key per start, so tokens stop working after a restart |
-| `AUTH_ACCESS_TOKEN_MINUTES`, `AUTH_REFRESH_TOKEN_DAYS` | 15, 30 | token lifetimes |
+| `AUTH_ACCESS_TOKEN_MINUTES`, `AUTH_REFRESH_TOKEN_DAYS` | 5, 30 | token lifetimes; an ended session works in the other two services until its access token expires |
 | `MAIL_MODE` | `log` | `log` writes each email (a reset or confirmation link included) to the service log instead of sending it, for development; `smtp` sends it |
 | `MAIL_FROM` | no-reply@folio-pro.local | sender address of every email |
 | `APP_PUBLIC_URL` | http://localhost:4200 | where people open the web app; the links in emails start with it (the Kubernetes deployment sets http://localhost:8090) |

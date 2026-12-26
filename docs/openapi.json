@@ -365,6 +365,75 @@
         },
         "type" : "object"
       },
+      "Alert" : {
+        "properties" : {
+          "advice" : {
+            "type" : "string"
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "unread" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "AlertsResponse" : {
+        "properties" : {
+          "alerts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Alert"
+            },
+            "type" : "array"
+          },
+          "available" : {
+            "type" : "boolean"
+          },
+          "checkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastBackup" : {
+            "$ref" : "#/components/schemas/Backup"
+          },
+          "unread" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Backup" : {
+        "properties" : {
+          "finishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "Change" : {
         "properties" : {
           "indiaEnabled" : {
@@ -2208,6 +2277,38 @@
         "tags" : [ "Admin admins" ]
       }
     },
+    "/api/v1/admin/alerts" : {
+      "get" : {
+        "description" : "Those going on first (endedAt is null), then newest first. unread counts the ones that started after this admin last called POST /seen. available is false when Prometheus is not set or does not answer.",
+        "operationId" : "alerts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AlertsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The alerts of the last seven days",
+        "tags" : [ "Admin alerts" ]
+      }
+    },
+    "/api/v1/admin/alerts/seen" : {
+      "post" : {
+        "operationId" : "seen",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark every alert as seen by this admin",
+        "tags" : [ "Admin alerts" ]
+      }
+    },
     "/api/v1/admin/features" : {
       "get" : {
         "operationId" : "listAccess",
@@ -3023,6 +3124,9 @@
   }, {
     "description" : "Who has registered. Needs an admin token.",
     "name" : "Admin accounts"
+  }, {
+    "description" : "What went wrong in the last seven days. Needs an admin token.",
+    "name" : "Admin alerts"
   }, {
     "description" : "The professions of the registration form. Needs an admin token.",
     "name" : "Admin professions"

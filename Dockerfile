@@ -12,4 +12,8 @@ FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 COPY --from=build /build/app.jar app.jar
 EXPOSE 8083
+# A normal user without rights over the container, and at most half of the container's memory for the heap (the rest is for
+# classes, threads and buffers). Out of memory ends the process, so it is started again instead of limping on.
+USER 10001:10001
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

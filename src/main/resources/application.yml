@@ -32,7 +32,7 @@ app:
     allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
   auth:
     issuer: folio-accounts-api
-    access-token-minutes: ${AUTH_ACCESS_TOKEN_MINUTES:15}
+    access-token-minutes: ${AUTH_ACCESS_TOKEN_MINUTES:5}
     refresh-token-days: ${AUTH_REFRESH_TOKEN_DAYS:30}
     # Wrong passwords allowed per email (or the admin name) before sign in is refused for lock-minutes.
     max-failed-attempts: 5
