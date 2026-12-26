@@ -1,11 +1,12 @@
 package com.foliopro.accounts.admin;
 
 import com.foliopro.accounts.TestAccounts;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -23,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class AdminApiTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
 
     @Autowired
     private MockMvc mvc;
@@ -38,7 +39,7 @@ class AdminApiTest {
     void adminPathsNeedAnAdminToken() throws Exception {
         String email = TestAccounts.newEmail();
         TestAccounts.register(mvc, email);
-        String userToken = TestAccounts.login(mvc, email).get("accessToken").asText();
+        String userToken = TestAccounts.login(mvc, email).get("accessToken").asString("");
 
         mvc.perform(get("/api/v1/admin/professions")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/admin/professions").header("Authorization", "Bearer " + userToken))
@@ -56,7 +57,7 @@ class AdminApiTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.isActive").value(true))
                 .andReturn().getResponse().getContentAsString();
-        long id = mapper.readTree(created).get("id").asLong();
+        long id = mapper.readTree(created).get("id").asLong(0);
         mvc.perform(get("/api/v1/registration/options")).andExpect(content().string(containsString(name)));
 
         mvc.perform(post("/api/v1/admin/professions").header("Authorization", admin())
@@ -77,7 +78,7 @@ class AdminApiTest {
     void anAdminAddsAnIndustryToASectorAndItAppearsInTheForm() throws Exception {
         String options = mvc.perform(get("/api/v1/registration/options")).andReturn().getResponse()
                 .getContentAsString();
-        long sectorId = mapper.readTree(options).get("sectors").get(0).get("id").asLong();
+        long sectorId = mapper.readTree(options).get("sectors").get(0).get("id").asLong(0);
         String name = "Space tourism " + System.nanoTime();
 
         String created = mvc.perform(post("/api/v1/admin/industries").header("Authorization", admin())
@@ -85,7 +86,7 @@ class AdminApiTest {
                         .content("{\"sectorId\":" + sectorId + ",\"name\":\"" + name + "\"}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        long id = mapper.readTree(created).get("id").asLong();
+        long id = mapper.readTree(created).get("id").asLong(0);
         mvc.perform(get("/api/v1/registration/options")).andExpect(content().string(containsString(name)));
 
         mvc.perform(post("/api/v1/admin/industries").header("Authorization", admin())
@@ -140,7 +141,7 @@ class AdminApiTest {
                 .andExpect(jsonPath("$.passwordHash").doesNotExist())
                 .andExpect(jsonPath("$.password").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
-        long id = mapper.readTree(created).get("id").asLong();
+        long id = mapper.readTree(created).get("id").asLong(0);
 
         mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
                         .content("{\"username\":\"" + username.toUpperCase() + "\",\"password\":\"Sunrise2026\"}"))
@@ -168,7 +169,7 @@ class AdminApiTest {
         String created = mvc.perform(post("/api/v1/admin/admins").header("Authorization", admin())
                         .contentType("application/json").content(body))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        long id = mapper.readTree(created).get("id").asLong();
+        long id = mapper.readTree(created).get("id").asLong(0);
 
         assertThat(mail.to(email)).hasSize(1);
         String text = mail.to(email).get(0).text();
@@ -199,7 +200,7 @@ class AdminApiTest {
     void anInvitationIsNotAPersonsResetLinkAndAPersonCannotBeInvited() throws Exception {
         String email = TestAccounts.newEmail();
         JsonNode registered = TestAccounts.register(mvc, email);
-        mvc.perform(post("/api/v1/admin/admins/" + registered.get("id").asLong() + "/invite").header("Authorization", admin()))
+        mvc.perform(post("/api/v1/admin/admins/" + registered.get("id").asLong(0) + "/invite").header("Authorization", admin()))
                 .andExpect(status().isNotFound());
         mvc.perform(post("/api/v1/admin/admins/999999/invite").header("Authorization", admin())).andExpect(status().isNotFound());
     }
@@ -228,12 +229,12 @@ class AdminApiTest {
     void passwordResetNeedsAnAdminTokenAndAnAdminId() throws Exception {
         String email = TestAccounts.newEmail();
         JsonNode registered = TestAccounts.register(mvc, email);
-        String userToken = TestAccounts.login(mvc, email).get("accessToken").asText();
+        String userToken = TestAccounts.login(mvc, email).get("accessToken").asString("");
 
         mvc.perform(post("/api/v1/admin/admins").header("Authorization", "Bearer " + userToken)
                         .contentType("application/json").content(newAdminJson("x" + System.nanoTime(), "x@example.com", "Sunrise2026")))
                 .andExpect(status().isForbidden());
-        mvc.perform(put("/api/v1/admin/admins/" + registered.get("id").asLong() + "/password")
+        mvc.perform(put("/api/v1/admin/admins/" + registered.get("id").asLong(0) + "/password")
                         .header("Authorization", admin()).contentType("application/json")
                         .content("{\"newPassword\":\"Moonrise2027\"}"))
                 .andExpect(status().isNotFound());
@@ -246,7 +247,7 @@ class AdminApiTest {
                         .contentType("application/json").content("{\"username\":\"editme" + stamp
                                 + "\",\"firstName\":\"Old\",\"lastName\":\"Name\",\"email\":\"editme" + stamp + "@example.com\",\"password\":\"Sunrise2026\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        long id = mapper.readTree(created).get("id").asLong();
+        long id = mapper.readTree(created).get("id").asLong(0);
         String body = "{\"username\":\"renamed" + stamp + "\",\"firstName\":\"New\",\"lastName\":\"Person\",\"email\":\"Renamed" + stamp + "@Example.com\"}";
         mvc.perform(put("/api/v1/admin/admins/" + id).header("Authorization", admin()).contentType("application/json").content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.username").value("renamed" + stamp))
@@ -292,7 +293,7 @@ class AdminApiTest {
                                 + "\",\"firstName\":\"Second\",\"lastName\":\"Admin\",\"email\":\"" + username
                                 + "@example.com\",\"password\":\"Sunrise2026\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        long id = mapper.readTree(created).get("id").asLong();
+        long id = mapper.readTree(created).get("id").asLong(0);
         String signIn = "{\"username\":\"" + username + "\",\"password\":\"Sunrise2026\"}";
         mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json").content(signIn)).andExpect(status().isOk());
 
@@ -313,7 +314,7 @@ class AdminApiTest {
         // A person's token is refused.
         String email = TestAccounts.newEmail();
         TestAccounts.register(mvc, email);
-        String userToken = TestAccounts.login(mvc, email).get("accessToken").asText();
+        String userToken = TestAccounts.login(mvc, email).get("accessToken").asString("");
         mvc.perform(post("/api/v1/admin/admins/" + id + "/disable").header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isForbidden());
     }

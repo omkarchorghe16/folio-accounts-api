@@ -3,7 +3,7 @@ package com.foliopro.accounts.registration;
 import com.foliopro.accounts.TestAccounts;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -248,11 +248,11 @@ class RegistrationApiTest {
     void aProfessionAndSeveralIndustriesAreSaved() throws Exception {
         String options = mvc.perform(get("/api/v1/registration/options")).andReturn().getResponse()
                 .getContentAsString();
-        com.fasterxml.jackson.databind.JsonNode tree = new com.fasterxml.jackson.databind.ObjectMapper()
+        tools.jackson.databind.JsonNode tree = new tools.jackson.databind.ObjectMapper()
                 .readTree(options);
-        long professionId = tree.get("professions").get(0).get("id").asLong();
-        long first = tree.get("sectors").get(0).get("industries").get(0).get("id").asLong();
-        long second = tree.get("sectors").get(1).get("industries").get(0).get("id").asLong();
+        long professionId = tree.get("professions").get(0).get("id").asLong(0);
+        long first = tree.get("sectors").get(0).get("industries").get(0).get("id").asLong(0);
+        long second = tree.get("sectors").get(1).get("industries").get(0).get("id").asLong(0);
         String json = TestAccounts.registrationJson(TestAccounts.newEmail(), first)
                 .replace("\"industryIds\":[" + first + "]",
                         "\"professionId\":" + professionId + ",\"industryIds\":[" + first + "," + second + ","

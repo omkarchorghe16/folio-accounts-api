@@ -1,7 +1,7 @@
 package com.foliopro.accounts.admin.system;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -36,7 +36,7 @@ public class PrometheusQueries {
     public Map<String, Double> byLabel(String promql, String label) throws IOException, InterruptedException {
         Map<String, Double> values = new HashMap<>();
         for (JsonNode series : results(promql)) {
-            String key = series.path("metric").path(label).asText("");
+            String key = series.path("metric").path(label).asString("");
             Double value = valueOf(series);
             if (!key.isEmpty() && value != null) {
                 values.put(key, value);
@@ -67,7 +67,7 @@ public class PrometheusQueries {
     }
 
     private static Double valueOf(JsonNode series) {
-        double value = Double.parseDouble(series.path("value").path(1).asText("NaN"));
+        double value = Double.parseDouble(series.path("value").path(1).asString("NaN"));
         return Double.isNaN(value) || Double.isInfinite(value) ? null : value;
     }
 }

@@ -1,13 +1,14 @@
 package com.foliopro.accounts.recovery;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.foliopro.accounts.TestAccounts;
 import com.foliopro.accounts.identity.Account;
 import com.foliopro.accounts.identity.AccountRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -29,7 +30,7 @@ class RecoveryCodeApiTest {
     private static final String NEW_PASSWORD = "Moonrise2027";
     private static final String CODE_PATTERN = "[A-Z2-9]{4}(-[A-Z2-9]{4}){3}";
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
 
     @Autowired
     private MockMvc mvc;
@@ -45,7 +46,7 @@ class RecoveryCodeApiTest {
     private Registered signUp() throws Exception {
         String email = TestAccounts.newEmail();
         JsonNode account = TestAccounts.register(mvc, email);
-        return new Registered(email, account.get("recoveryCode").asText(), account.get("id").asLong());
+        return new Registered(email, account.get("recoveryCode").asString(""), account.get("id").asLong(0));
     }
 
     private ResultActions resetWithCode(String email, String code, String password) throws Exception {
@@ -60,12 +61,12 @@ class RecoveryCodeApiTest {
     }
 
     private String bearerOf(String email) throws Exception {
-        return "Bearer " + TestAccounts.login(mvc, email).get("accessToken").asText();
+        return "Bearer " + TestAccounts.login(mvc, email).get("accessToken").asString("");
     }
 
     private String newCodeOf(ResultActions result) throws Exception {
         MvcResult done = result.andExpect(status().isOk()).andExpect(jsonPath("$.recoveryCode").isString()).andReturn();
-        return mapper.readTree(done.getResponse().getContentAsString()).get("recoveryCode").asText();
+        return mapper.readTree(done.getResponse().getContentAsString()).get("recoveryCode").asString("");
     }
 
     @Test
@@ -95,7 +96,7 @@ class RecoveryCodeApiTest {
                 .andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
 
         assertThat(mapper.readTree(wrong).get("details")).isEqualTo(mapper.readTree(unknown).get("details"));
-        assertThat(mapper.readTree(wrong).get("details").get("recoveryCode").asText()).contains("not correct");
+        assertThat(mapper.readTree(wrong).get("details").get("recoveryCode").asString("")).contains("not correct");
         assertThat(loginStatus(person.email(), TestAccounts.PASSWORD)).isEqualTo(200);
     }
 
@@ -176,14 +177,14 @@ class RecoveryCodeApiTest {
         MvcResult issued = temporaryPassword(admin, person.id()).andExpect(status().isOk())
                 .andExpect(jsonPath("$.temporaryPassword").value(org.hamcrest.Matchers.matchesPattern("[A-Za-z2-9]{12}")))
                 .andReturn();
-        String temporary = mapper.readTree(issued.getResponse().getContentAsString()).get("temporaryPassword").asText();
+        String temporary = mapper.readTree(issued.getResponse().getContentAsString()).get("temporaryPassword").asString("");
 
         assertThat(loginStatus(person.email(), TestAccounts.PASSWORD)).isEqualTo(401);
         mvc.perform(get("/api/v1/accounts/me").header("Authorization", oldBearer)).andExpect(status().isUnauthorized());
         MvcResult signIn = mvc.perform(post("/api/v1/auth/login").contentType("application/json")
                         .content("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(person.email(), temporary)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.mustChangePassword").value(true)).andReturn();
-        String bearer = "Bearer " + mapper.readTree(signIn.getResponse().getContentAsString()).get("accessToken").asText();
+        String bearer = "Bearer " + mapper.readTree(signIn.getResponse().getContentAsString()).get("accessToken").asString("");
         mvc.perform(get("/api/v1/accounts/me").header("Authorization", bearer))
                 .andExpect(jsonPath("$.mustChangePassword").value(true));
 
@@ -218,7 +219,7 @@ class RecoveryCodeApiTest {
         String body = mvc.perform(get("/api/v1/admin/accounts?size=100").header("Authorization", adminBearer))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         for (JsonNode account : mapper.readTree(body).get("accounts")) {
-            if (account.get("id").asLong() == accountId) {
+            if (account.get("id").asLong(0) == accountId) {
                 return account;
             }
         }
@@ -230,17 +231,17 @@ class RecoveryCodeApiTest {
         Registered person = signUp();
         String admin = "Bearer " + TestAccounts.adminToken(mvc);
         JsonNode before = listedAccount(admin, person.id());
-        assertThat(before.get("locked").asBoolean()).isFalse();
-        assertThat(before.get("hasRecoveryCode").asBoolean()).isTrue();
-        assertThat(before.get("mustChangePassword").asBoolean()).isFalse();
-        assertThat(before.get("role").asText()).isEqualTo("USER");
+        assertThat(before.get("locked").asBoolean(false)).isFalse();
+        assertThat(before.get("hasRecoveryCode").asBoolean(false)).isTrue();
+        assertThat(before.get("mustChangePassword").asBoolean(false)).isFalse();
+        assertThat(before.get("role").asString("")).isEqualTo("USER");
 
         for (int attempt = 0; attempt < 5; attempt++) {
             assertThat(loginStatus(person.email(), "WrongPass" + attempt)).isEqualTo(401);
         }
-        assertThat(listedAccount(admin, person.id()).get("locked").asBoolean()).isTrue();
+        assertThat(listedAccount(admin, person.id()).get("locked").asBoolean(false)).isTrue();
         temporaryPassword(admin, person.id()).andExpect(status().isOk());
-        assertThat(listedAccount(admin, person.id()).get("mustChangePassword").asBoolean()).isTrue();
+        assertThat(listedAccount(admin, person.id()).get("mustChangePassword").asBoolean(false)).isTrue();
     }
 
     @Test
@@ -255,7 +256,7 @@ class RecoveryCodeApiTest {
         unlock(admin, person.id()).andExpect(status().isOk()).andExpect(jsonPath("$.wasLocked").value(true));
 
         assertThat(loginStatus(person.email(), TestAccounts.PASSWORD)).isEqualTo(200);
-        assertThat(listedAccount(admin, person.id()).get("locked").asBoolean()).isFalse();
+        assertThat(listedAccount(admin, person.id()).get("locked").asBoolean(false)).isFalse();
         unlock(admin, person.id()).andExpect(status().isOk()).andExpect(jsonPath("$.wasLocked").value(false));
     }
 
@@ -291,8 +292,8 @@ class RecoveryCodeApiTest {
 
         // The row stays, with its real email and the status DELETED; every sign in has ended.
         JsonNode listed = listedAccount(admin, person.id());
-        assertThat(listed.get("status").asText()).isEqualTo("DELETED");
-        assertThat(listed.get("email").asText()).isEqualTo(person.email());
+        assertThat(listed.get("status").asString("")).isEqualTo("DELETED");
+        assertThat(listed.get("email").asString("")).isEqualTo(person.email());
         assertThat(loginStatus(person.email(), TestAccounts.PASSWORD)).isEqualTo(401);
         mvc.perform(get("/api/v1/accounts/me").header("Authorization", personBearer)).andExpect(status().isUnauthorized());
 

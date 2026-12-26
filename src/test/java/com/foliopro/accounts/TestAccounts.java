@@ -1,7 +1,8 @@
 package com.foliopro.accounts;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -13,7 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /** Builds requests the tests share. */
 public final class TestAccounts {
     public static final String PASSWORD = "Sunrise2026";
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     private TestAccounts() {
     }
@@ -35,7 +36,7 @@ public final class TestAccounts {
     public static long firstIndustryId(MockMvc mvc) throws Exception {
         MvcResult result = mvc.perform(get("/api/v1/registration/options")).andReturn();
         return MAPPER.readTree(result.getResponse().getContentAsString())
-                .get("sectors").get(0).get("industries").get(0).get("id").asLong();
+                .get("sectors").get(0).get("industries").get(0).get("id").asLong(0);
     }
 
     public static JsonNode register(MockMvc mvc, String email) throws Exception {
@@ -53,6 +54,6 @@ public final class TestAccounts {
     public static String adminToken(MockMvc mvc) throws Exception {
         MvcResult result = mvc.perform(post("/api/v1/auth/admin/login").contentType("application/json")
                 .content("{\"username\":\"admin\",\"password\":\"admin\"}")).andReturn();
-        return MAPPER.readTree(result.getResponse().getContentAsString()).get("accessToken").asText();
+        return MAPPER.readTree(result.getResponse().getContentAsString()).get("accessToken").asString("");
     }
 }

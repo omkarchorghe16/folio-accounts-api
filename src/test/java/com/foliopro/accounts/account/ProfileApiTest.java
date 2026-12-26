@@ -1,11 +1,12 @@
 package com.foliopro.accounts.account;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.foliopro.accounts.TestAccounts;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -24,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class ProfileApiTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
 
     @Autowired
     private MockMvc mvc;
@@ -39,7 +40,7 @@ class ProfileApiTest {
         String email = TestAccounts.newEmail();
         TestAccounts.register(mvc, email);
         JsonNode tokens = TestAccounts.login(mvc, email);
-        return new Person(email, tokens.get("accessToken").asText(), tokens.get("refreshToken").asText());
+        return new Person(email, tokens.get("accessToken").asString(""), tokens.get("refreshToken").asString(""));
     }
 
     private ResultActions send(MockHttpServletRequestBuilder request, String bearer, String body) throws Exception {
@@ -103,8 +104,8 @@ class ProfileApiTest {
     void changingThePasswordNeedsTheCurrentOneAndEndsEveryOtherSignIn() throws Exception {
         Person phone = signUp();
         JsonNode laptopTokens = TestAccounts.login(mvc, phone.email());
-        String laptop = "Bearer " + laptopTokens.get("accessToken").asText();
-        String laptopRefresh = laptopTokens.get("refreshToken").asText();
+        String laptop = "Bearer " + laptopTokens.get("accessToken").asString("");
+        String laptopRefresh = laptopTokens.get("refreshToken").asString("");
 
         send(post("/api/v1/accounts/me/password"), phone.bearer(),
                 "{\"currentPassword\":\"wrong-password1\",\"newPassword\":\"Moonrise2027\"}")
@@ -143,15 +144,15 @@ class ProfileApiTest {
     void sessionsAreListedMarkedCurrentAndEndedOneByOne() throws Exception {
         Person phone = signUp();
         JsonNode laptopTokens = TestAccounts.login(mvc, phone.email());
-        String laptop = "Bearer " + laptopTokens.get("accessToken").asText();
+        String laptop = "Bearer " + laptopTokens.get("accessToken").asString("");
 
         JsonNode sessions = mapper.readTree(send(get("/api/v1/accounts/me/sessions"), phone.bearer(), null)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
                 .andReturn().getResponse().getContentAsString());
         String laptopSession = null;
         for (JsonNode session : sessions) {
-            if (!session.get("current").asBoolean()) {
-                laptopSession = session.get("id").asText();
+            if (!session.get("current").asBoolean(false)) {
+                laptopSession = session.get("id").asString("");
             }
         }
         assertThat(laptopSession).isNotNull();
@@ -169,7 +170,7 @@ class ProfileApiTest {
         Person first = signUp();
         Person second = signUp();
         String firstSession = mapper.readTree(send(get("/api/v1/accounts/me/sessions"), first.bearer(), null)
-                .andReturn().getResponse().getContentAsString()).get(0).get("id").asText();
+                .andReturn().getResponse().getContentAsString()).get(0).get("id").asString("");
 
         send(delete("/api/v1/accounts/me/sessions/" + firstSession), second.bearer(), null)
                 .andExpect(status().isNotFound());
@@ -186,7 +187,7 @@ class ProfileApiTest {
         send(get("/api/v1/accounts/me"), person.bearer(), null).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/auth/refresh").contentType("application/json")
                 .content("{\"refreshToken\":\"" + person.refresh() + "\"}")).andExpect(status().isUnauthorized());
-        String fresh = "Bearer " + TestAccounts.login(mvc, person.email()).get("accessToken").asText();
+        String fresh = "Bearer " + TestAccounts.login(mvc, person.email()).get("accessToken").asString("");
         send(get("/api/v1/accounts/me/activity"), fresh, null).andExpect(status().isOk())
                 .andExpect(jsonPath("$.activity[?(@.event=='LOGOUT')]").isNotEmpty())
                 .andExpect(jsonPath("$.activity[?(@.event=='LOGIN_SUCCESS')]").isNotEmpty());
@@ -196,17 +197,17 @@ class ProfileApiTest {
     void renewingASignInKeepsTheSession() throws Exception {
         Person person = signUp();
         String before = mapper.readTree(send(get("/api/v1/accounts/me/sessions"), person.bearer(), null)
-                .andReturn().getResponse().getContentAsString()).get(0).get("id").asText();
+                .andReturn().getResponse().getContentAsString()).get(0).get("id").asString("");
 
         String renewed = mvc.perform(post("/api/v1/auth/refresh").contentType("application/json")
                         .content("{\"refreshToken\":\"" + person.refresh() + "\"}"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        String newBearer = "Bearer " + mapper.readTree(renewed).get("accessToken").asText();
+        String newBearer = "Bearer " + mapper.readTree(renewed).get("accessToken").asString("");
 
         JsonNode after = mapper.readTree(send(get("/api/v1/accounts/me/sessions"), newBearer, null)
                 .andExpect(jsonPath("$.length()").value(1)).andReturn().getResponse().getContentAsString());
-        assertThat(after.get(0).get("id").asText()).isEqualTo(before);
-        assertThat(after.get(0).get("current").asBoolean()).isTrue();
+        assertThat(after.get(0).get("id").asString("")).isEqualTo(before);
+        assertThat(after.get(0).get("current").asBoolean(false)).isTrue();
     }
 
     @Test
@@ -231,14 +232,14 @@ class ProfileApiTest {
         Person person = signUp();
         String admin = "Bearer " + TestAccounts.adminToken(mvc);
         long accountId = mapper.readTree(send(get("/api/v1/accounts/me"), person.bearer(), null)
-                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+                .andReturn().getResponse().getContentAsString()).get("id").asLong(0);
 
         JsonNode sessions = mapper.readTree(send(get("/api/v1/admin/sessions"), admin, null)
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         String sessionId = null;
         for (JsonNode session : sessions) {
-            if (session.get("accountId").asLong() == accountId) {
-                sessionId = session.get("id").asText();
+            if (session.get("accountId").asLong(0) == accountId) {
+                sessionId = session.get("id").asString("");
             }
         }
         assertThat(sessionId).isNotNull();
@@ -269,7 +270,7 @@ class ProfileApiTest {
     @Test
     void deletingAnAccountKeepsItsDataButStopsEverySignIn() throws Exception {
         Person person = signUp();
-        Person otherDevice = new Person(person.email(), TestAccounts.login(mvc, person.email()).get("accessToken").asText(), null);
+        Person otherDevice = new Person(person.email(), TestAccounts.login(mvc, person.email()).get("accessToken").asString(""), null);
 
         send(delete("/api/v1/accounts/me"), person.bearer(), "{\"password\":\"Wrong1234\"}")
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details.password").exists());

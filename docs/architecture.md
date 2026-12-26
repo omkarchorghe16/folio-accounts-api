@@ -20,7 +20,7 @@ flowchart LR
 
 ## Technologies
 
-Java 21, Spring Boot 3.5, Spring Data JPA with `ddl-auto: validate`, Flyway, Nimbus JOSE (RS256 tokens), BCrypt, Caffeine,
+Java 21, Spring Boot 4.2, Spring Data JPA with `ddl-auto: validate`, Flyway, Nimbus JOSE (RS256 tokens), BCrypt, Caffeine,
 Bucket4j, Micrometer. Checked by JUnit 5, Testcontainers, ArchUnit, SpotBugs, JaCoCo and an OpenAPI snapshot.
 
 ## A request

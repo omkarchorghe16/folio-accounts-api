@@ -1,14 +1,15 @@
 package com.foliopro.accounts.recovery;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.foliopro.accounts.RecordingEmailSender;
 import com.foliopro.accounts.TestAccounts;
 import com.foliopro.accounts.identity.Account;
 import com.foliopro.accounts.identity.AccountRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -27,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RecoveryApiTest {
     private static final String NEW_PASSWORD = "Moonrise2027";
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
 
     @Autowired
     private MockMvc mvc;
@@ -87,7 +88,7 @@ class RecoveryApiTest {
 
         assertThat(loginStatus(email, TestAccounts.PASSWORD)).isEqualTo(401);
         assertThat(loginStatus(email, NEW_PASSWORD)).isEqualTo(200);
-        postJson("/api/v1/auth/refresh", "{\"refreshToken\":\"%s\"}".formatted(oldSession.get("refreshToken").asText()))
+        postJson("/api/v1/auth/refresh", "{\"refreshToken\":\"%s\"}".formatted(oldSession.get("refreshToken").asString("")))
                 .andExpect(status().isUnauthorized());
         assertThat(mail.to(email)).hasSize(2);
         assertThat(mail.to(email).get(1).subject()).contains("password was changed");
@@ -150,7 +151,7 @@ class RecoveryApiTest {
         assertThat(mail.to(adminEmail)).isEmpty();
 
         String email = signUp();
-        String bearer = "Bearer " + TestAccounts.login(mvc, email).get("accessToken").asText();
+        String bearer = "Bearer " + TestAccounts.login(mvc, email).get("accessToken").asString("");
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/v1/accounts/me")
                 .header("Authorization", bearer).contentType("application/json")
                 .content("{\"password\":\"%s\"}".formatted(TestAccounts.PASSWORD))).andExpect(status().isNoContent());
@@ -177,7 +178,7 @@ class RecoveryApiTest {
     // ---- changing the email address ----
 
     private String bearerOf(String email) throws Exception {
-        return "Bearer " + TestAccounts.login(mvc, email).get("accessToken").asText();
+        return "Bearer " + TestAccounts.login(mvc, email).get("accessToken").asString("");
     }
 
     private ResultActions changeEmail(String bearer, String newEmail, String password) throws Exception {

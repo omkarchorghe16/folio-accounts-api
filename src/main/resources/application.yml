@@ -22,6 +22,8 @@ spring:
     default-schema: accounts
     create-schemas: true
   jackson:
+    # Jackson 3 is stricter by default (for one, a missing boolean in a request is refused); keep the API as it was.
+    use-jackson2-defaults: true
     default-property-inclusion: non_null
 server:
   port: ${SERVER_PORT:8083}

@@ -1,6 +1,6 @@
 package com.foliopro.accounts.admin.system;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,7 +90,7 @@ class AiUsageServiceTest {
 
     private AiUsageService service(String url) {
         MonitoringProperties properties = new MonitoringProperties("http://x", "http://x", "http://x", url, 1000);
-        return new AiUsageService(new PrometheusQueries(properties, new ObjectMapper()), Clock.systemUTC());
+        return new AiUsageService(new PrometheusQueries(properties, JsonMapper.builderWithJackson2Defaults().build()), Clock.systemUTC());
     }
 
     @Test

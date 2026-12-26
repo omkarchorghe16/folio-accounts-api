@@ -1,10 +1,10 @@
 package com.foliopro.accounts.auth;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.foliopro.accounts.TestAccounts;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -40,13 +40,13 @@ class AuthApiTest {
         JsonNode registered = TestAccounts.register(mvc, email);
         JsonNode tokens = TestAccounts.login(mvc, email.toUpperCase());
 
-        assertThat(tokens.get("tokenType").asText()).isEqualTo("Bearer");
-        assertThat(tokens.get("role").asText()).isEqualTo("USER");
-        assertThat(tokens.get("accountId").asLong()).isEqualTo(registered.get("id").asLong());
-        assertThat(tokens.get("expiresInSeconds").asLong()).isEqualTo(900);
-        mvc.perform(get("/api/v1/accounts/me").header("Authorization", "Bearer " + tokens.get("accessToken").asText()))
+        assertThat(tokens.get("tokenType").asString("")).isEqualTo("Bearer");
+        assertThat(tokens.get("role").asString("")).isEqualTo("USER");
+        assertThat(tokens.get("accountId").asLong(0)).isEqualTo(registered.get("id").asLong(0));
+        assertThat(tokens.get("expiresInSeconds").asLong(0)).isEqualTo(900);
+        mvc.perform(get("/api/v1/accounts/me").header("Authorization", "Bearer " + tokens.get("accessToken").asString("")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(registered.get("id").asLong()))
+                .andExpect(jsonPath("$.id").value(registered.get("id").asLong(0)))
                 .andExpect(jsonPath("$.email").value(email));
     }
 
@@ -59,7 +59,7 @@ class AuthApiTest {
         JsonNode secondTokens = TestAccounts.login(mvc, second);
 
         mvc.perform(get("/api/v1/accounts/me")
-                        .header("Authorization", "Bearer " + secondTokens.get("accessToken").asText()))
+                        .header("Authorization", "Bearer " + secondTokens.get("accessToken").asString("")))
                 .andExpect(jsonPath("$.email").value(second));
     }
 
@@ -102,7 +102,7 @@ class AuthApiTest {
     void aRefreshTokenWorksOnceThenGivesAFreshPair() throws Exception {
         String email = TestAccounts.newEmail();
         TestAccounts.register(mvc, email);
-        String refreshToken = TestAccounts.login(mvc, email).get("refreshToken").asText();
+        String refreshToken = TestAccounts.login(mvc, email).get("refreshToken").asString("");
 
         String renewed = mvc.perform(post("/api/v1/auth/refresh").contentType("application/json")
                         .content(refreshBody(refreshToken)))
@@ -112,8 +112,8 @@ class AuthApiTest {
         mvc.perform(post("/api/v1/auth/refresh").contentType("application/json").content(refreshBody(refreshToken)))
                 .andExpect(status().isUnauthorized());
 
-        String newRefreshToken = new com.fasterxml.jackson.databind.ObjectMapper().readTree(renewed)
-                .get("refreshToken").asText();
+        String newRefreshToken = new tools.jackson.databind.ObjectMapper().readTree(renewed)
+                .get("refreshToken").asString("");
         assertThat(newRefreshToken).isNotEqualTo(refreshToken);
         mvc.perform(post("/api/v1/auth/refresh").contentType("application/json")
                         .content(refreshBody(newRefreshToken)))
@@ -124,7 +124,7 @@ class AuthApiTest {
     void logoutEndsTheRefreshTokenAndAnUnknownOneIsIgnored() throws Exception {
         String email = TestAccounts.newEmail();
         TestAccounts.register(mvc, email);
-        String refreshToken = TestAccounts.login(mvc, email).get("refreshToken").asText();
+        String refreshToken = TestAccounts.login(mvc, email).get("refreshToken").asString("");
 
         mvc.perform(post("/api/v1/auth/logout").contentType("application/json").content(refreshBody(refreshToken)))
                 .andExpect(status().isNoContent());

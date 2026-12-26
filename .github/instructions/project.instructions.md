@@ -64,6 +64,13 @@ throwaway databases.
 Start from `docs/INDEX.md`. When behavior, routes, services, endpoints or setup change, update the matching file in the
 same commit; `docs/code-map.md` lists the code, and `bash scripts/check-docs.sh` checks it.
 
+## JSON (Jackson 3)
+
+- Spring Boot 4 uses Jackson 3: classes are in `tools.jackson.*` (annotations stay in `com.fasterxml.jackson.annotation`) and
+  its exceptions are unchecked. Read a `JsonNode` with a default (`asString("")`, `asInt(0)`): the forms without one throw on
+  a missing or odd value. Keep `spring.jackson.use-jackson2-defaults: true`; tests build theirs with
+  `JsonMapper.builderWithJackson2Defaults()`.
+
 ## Static checks (SpotBugs and ArchUnit)
 
 Both run in `mvn verify` (and so in CI) and fail the build.

@@ -1,7 +1,7 @@
 # folio-accounts-api
 
 Accounts for Folio Pro: registration, sign in with email and password, tokens, and the admin lists (professions,
-industries, accounts). Spring Boot 3 (Java 21) on port **8083**. The Angular app (`../folio-pro-ui`) calls it; later the
+industries, accounts). Spring Boot 4 (Java 21) on port **8083**. The Angular app (`../folio-pro-ui`) calls it; later the
 other two services (`../folio-portfolio-api`, `../folio-market-feed-svc`) check its tokens so each person sees only their
 own data. All tables live in the schema `accounts` of the shared `folio_pro` PostgreSQL database.
 

@@ -1,7 +1,7 @@
 package com.foliopro.accounts.admin.system;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.foliopro.accounts.admin.system.SystemStatusResponse.Metrics;
 import com.foliopro.accounts.admin.system.SystemStatusResponse.ServiceStatus;
 import com.foliopro.accounts.admin.system.SystemStatusResponse.Usage;
@@ -99,7 +99,7 @@ public class SystemStatusService {
                     .timeout(Duration.ofMillis(properties.timeoutMillis())).GET().build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             JsonNode body = mapper.readTree(response.body());
-            status = response.statusCode() == 200 && "UP".equals(body.path("status").asText()) ? "UP" : "DOWN";
+            status = response.statusCode() == 200 && "UP".equals(body.path("status").asString("")) ? "UP" : "DOWN";
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
         } catch (Exception exception) {
@@ -158,8 +158,8 @@ public class SystemStatusService {
         }
         Map<String, Double> values = new HashMap<>();
         for (JsonNode series : mapper.readTree(response.body()).path("data").path("result")) {
-            String job = series.path("metric").path("job").asText("");
-            double value = Double.parseDouble(series.path("value").path(1).asText("NaN"));
+            String job = series.path("metric").path("job").asString("");
+            double value = Double.parseDouble(series.path("value").path(1).asString("NaN"));
             if (!job.isEmpty() && !Double.isNaN(value)) {
                 values.put(job, value);
             }
