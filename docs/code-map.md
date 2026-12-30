@@ -39,6 +39,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V14__deleted_account_email.sql` | `accounts.email_before_deletion`: a deleted account's address moves here and `email` gets a placeholder, so the address is free again |
 | `V15__notes_page.sql` | the Notes page switch (`notes`), on for both roles |
 | `V16__alerts_and_backups.sql` | `backup_runs` (written by folio-pro-ui `scripts/backup-db.sh`) and `alert_views` (when an admin last opened the alerts) |
+| `V17__compare_page.sql` | the Compare page switch (`compare`), on for both roles |
 | `V12__market_access.sql` | `feature_flags.has_us/has_india` and `role_feature_access.us_enabled/india_enabled`: a switch per role and market on the pages that have markets |
 | `V11__account_tokens.sql` | `account_tokens`: one-time emailed links (password reset, new email), stored as hashes |
 | `V10__theme_preference.sql` | the colour theme (DARK or LIGHT) of the Settings page |
