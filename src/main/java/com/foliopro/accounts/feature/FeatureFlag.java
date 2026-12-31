@@ -6,7 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 
-/** One page of the web app that the admin can give to a role or take away from it. */
+/** One page that the admin can give to a role or take away from it. */
 @Entity
 @Table(name = "feature_flags")
 public class FeatureFlag {

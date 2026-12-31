@@ -1588,8 +1588,19 @@
   "paths" : {
     "/api/v1/accounts/features" : {
       "get" : {
-        "description" : "The web app hides the pages that are off for the role of the signed-in person.",
+        "description" : "Each app hides the pages that are off for the role of the signed-in person. platform is WEB (also when left out), IOS or ANDROID; in a phone app every page is on for an admin.",
         "operationId" : "listFeatures",
+        "parameters" : [ {
+          "description" : "The app that asks",
+          "in" : "query",
+          "name" : "platform",
+          "required" : false,
+          "schema" : {
+            "default" : "WEB",
+            "enum" : [ "WEB", "IOS", "ANDROID" ],
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {
@@ -2311,7 +2322,19 @@
     },
     "/api/v1/admin/features" : {
       "get" : {
+        "description" : "One app at a time: platform is WEB (also when left out), IOS or ANDROID. In a phone app an admin sees every page, so access.ADMIN is always true there.",
         "operationId" : "listAccess",
+        "parameters" : [ {
+          "description" : "The app whose switches are listed",
+          "in" : "query",
+          "name" : "platform",
+          "required" : false,
+          "schema" : {
+            "default" : "WEB",
+            "enum" : [ "WEB", "IOS", "ANDROID" ],
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {
@@ -2331,8 +2354,19 @@
         "tags" : [ "Admin features" ]
       },
       "put" : {
-        "description" : "Used by the Admin page's Submit button. Each change names a page and a role and any of isEnabled, usEnabled and indiaEnabled; only the switches named are changed, every other switch keeps its value. All changes are saved together or none are: 404 for an unknown page; 400 for a role that does not exist, a change that names no switch, or a market the page does not have. Answers the whole matrix.",
+        "description" : "Used by the Admin page's Submit button. Each change names a page and a role and any of isEnabled, usEnabled and indiaEnabled; only the switches named are changed, every other switch keeps its value. All changes are saved together or none are: 404 for an unknown page; 400 for a role that does not exist, a change that names no switch, a market the page does not have, or the role ADMIN for a phone app. platform is the app to change: WEB (also when left out), IOS or ANDROID. Answers the whole matrix of that app.",
         "operationId" : "setAccessInBatch",
+        "parameters" : [ {
+          "description" : "The app whose switches are changed",
+          "in" : "query",
+          "name" : "platform",
+          "required" : false,
+          "schema" : {
+            "default" : "WEB",
+            "enum" : [ "WEB", "IOS", "ANDROID" ],
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2407,7 +2441,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Let a role open a page, or not",
+        "summary" : "Let a role open a page of the web app, or not",
         "tags" : [ "Admin features" ]
       }
     },
@@ -2464,7 +2498,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Let a role use one market (US or INDIA) on a page, or not",
+        "summary" : "Let a role use one market (US or INDIA) on a page of the web app, or not",
         "tags" : [ "Admin features" ]
       }
     },
@@ -3092,6 +3126,9 @@
     "description" : "The signed-in person's Settings choices. Needs a token.",
     "name" : "Preferences"
   }, {
+    "description" : "Which pages of the web app, or of a phone app, the caller's role may open. Needs a token.",
+    "name" : "Features"
+  }, {
     "description" : "The industries of the investment focus list. Needs an admin token.",
     "name" : "Admin industries"
   }, {
@@ -3101,20 +3138,17 @@
     "description" : "Edit the company details and app store links of the About page. Needs an admin token.",
     "name" : "Admin site"
   }, {
-    "description" : "Which pages of the web app the caller's role may open. Needs a token.",
-    "name" : "Features"
-  }, {
     "description" : "The admin accounts. Needs an admin token.",
     "name" : "Admin admins"
-  }, {
-    "description" : "Choose which pages of the web app each role may open. Needs an admin token.",
-    "name" : "Admin features"
   }, {
     "description" : "Company details and app store links for the About page. Open to everyone, no token.",
     "name" : "Site"
   }, {
     "description" : "The signed-in person's own account",
     "name" : "Accounts"
+  }, {
+    "description" : "Choose which pages of the web app and of the phone apps each role may open. Needs an admin token.",
+    "name" : "Admin features"
   }, {
     "description" : "Sign in, renew a sign in, sign out, and the key that checks tokens",
     "name" : "Auth"

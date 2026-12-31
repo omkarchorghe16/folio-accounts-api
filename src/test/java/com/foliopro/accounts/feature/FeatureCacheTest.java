@@ -45,9 +45,9 @@ class FeatureCacheTest {
     @Test
     void theSecondReadOfARoleComesFromTheCacheAndEachRoleHasItsOwnEntry() {
         long hits = stats().hitCount();
-        List<FeatureResponse> first = features.listFeatures(Role.USER);
-        List<FeatureResponse> second = features.listFeatures(Role.USER);
-        features.listFeatures(Role.ADMIN);
+        List<FeatureResponse> first = features.listFeatures(Role.USER, Platform.WEB);
+        List<FeatureResponse> second = features.listFeatures(Role.USER, Platform.WEB);
+        features.listFeatures(Role.ADMIN, Platform.WEB);
 
         assertSame(first, second);
         assertEquals(hits + 1, stats().hitCount());
@@ -55,26 +55,26 @@ class FeatureCacheTest {
 
     @Test
     void savingASwitchDropsTheCachedAnswersSoTheNextReadSeesIt() {
-        assertTrue(enabled(features.listFeatures(Role.USER), "crypto"));
-        features.listFeatures(Role.ADMIN);
+        assertTrue(enabled(features.listFeatures(Role.USER, Platform.WEB), "crypto"));
+        features.listFeatures(Role.ADMIN, Platform.WEB);
         try {
-            features.setEnabled("crypto", Role.USER, false);
+            features.setEnabled("crypto", Role.USER, Platform.WEB, false);
 
-            assertFalse(enabled(features.listFeatures(Role.USER), "crypto"));
+            assertFalse(enabled(features.listFeatures(Role.USER, Platform.WEB), "crypto"));
             // The other role was dropped too: its next read is a miss, not a stale hit.
             long misses = stats().missCount();
-            features.listFeatures(Role.ADMIN);
+            features.listFeatures(Role.ADMIN, Platform.WEB);
             assertEquals(misses + 1, stats().missCount());
         } finally {
-            features.setEnabled("crypto", Role.USER, true);
+            features.setEnabled("crypto", Role.USER, Platform.WEB, true);
         }
-        assertTrue(enabled(features.listFeatures(Role.USER), "crypto"));
+        assertTrue(enabled(features.listFeatures(Role.USER, Platform.WEB), "crypto"));
     }
 
     @Test
     void hitsAndMissesAreReportedToMicrometerForTheDashboard() {
-        features.listFeatures(Role.USER);
-        features.listFeatures(Role.USER);
+        features.listFeatures(Role.USER, Platform.WEB);
+        features.listFeatures(Role.USER, Platform.WEB);
 
         double reported = meters.get("cache.gets").tag("cache", CacheConfig.FEATURES).tag("result", "hit")
                 .functionCounter().count();

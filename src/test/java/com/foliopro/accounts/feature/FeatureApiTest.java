@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -192,5 +193,60 @@ class FeatureApiTest {
                 + "{\"key\":\"ipo\",\"role\":\"USER\",\"indiaEnabled\":true}]}";
         mvc.perform(put("/api/v1/admin/features").header("Authorization", admin).contentType("application/json").content(restore))
                 .andExpect(status().isOk());
+    }
+
+    private ResultActions listFor(String platform, String token) throws Exception {
+        return mvc.perform(get("/api/v1/accounts/features").param("platform", platform).header("Authorization", token))
+                .andExpect(status().isOk());
+    }
+
+    private ResultActions changeFor(String platform, String token, String change) throws Exception {
+        return mvc.perform(put("/api/v1/admin/features").param("platform", platform).header("Authorization", token)
+                .contentType("application/json").content("{\"changes\":[" + change + "]}"));
+    }
+
+    @Test
+    void eachPhoneAppHasItsOwnSwitchesForUsersAndAnAdminSeesEverythingThere() throws Exception {
+        String admin = admin();
+        String someone = person();
+        // iOS starts as the web app is; Android is off until there is an app.
+        listFor("IOS", someone).andExpect(jsonPath("$.length()").value(12))
+                .andExpect(jsonPath("$[?(@.isEnabled==false)]").isEmpty());
+        listFor("ANDROID", someone).andExpect(jsonPath("$[?(@.isEnabled==true)]").isEmpty());
+        listFor("ANDROID", admin).andExpect(jsonPath("$[?(@.isEnabled==false)]").isEmpty());
+
+        try {
+            changeFor("IOS", admin, "{\"key\":\"ipo\",\"role\":\"USER\",\"isEnabled\":false,\"usEnabled\":false}")
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[?(@.key=='ipo')].access.USER").value(false))
+                    .andExpect(jsonPath("$[?(@.key=='ipo')].access.ADMIN").value(true))
+                    .andExpect(jsonPath("$[?(@.key=='ipo')].marketAccess.US.USER").value(false));
+            listFor("IOS", someone).andExpect(jsonPath("$[?(@.key=='ipo')].isEnabled").value(false))
+                    .andExpect(jsonPath("$[?(@.key=='ipo')].usEnabled").value(false))
+                    .andExpect(jsonPath("$[?(@.key=='ipo')].indiaEnabled").value(true));
+            listFor("IOS", admin).andExpect(jsonPath("$[?(@.key=='ipo')].isEnabled").value(true));
+            // The web app, also for a caller that names no app (the iOS app of today), keeps its own switch.
+            listFor("WEB", someone).andExpect(jsonPath("$[?(@.key=='ipo')].isEnabled").value(true));
+            mvc.perform(get("/api/v1/accounts/features").header("Authorization", someone))
+                    .andExpect(jsonPath("$[?(@.key=='ipo')].isEnabled").value(true));
+        } finally {
+            changeFor("IOS", admin, "{\"key\":\"ipo\",\"role\":\"USER\",\"isEnabled\":true,\"usEnabled\":true}")
+                    .andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void anAdminPageCannotBeSwitchedOffInAPhoneAppAndABadAppIsRefused() throws Exception {
+        String admin = admin();
+        // The first change is fine, the second is not: neither is saved.
+        changeFor("IOS", admin, "{\"key\":\"crypto\",\"role\":\"USER\",\"isEnabled\":false},"
+                + "{\"key\":\"crypto\",\"role\":\"ADMIN\",\"isEnabled\":false}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details.role").value("Admins see every page in the phone apps"));
+        listFor("IOS", person()).andExpect(jsonPath("$[?(@.key=='crypto')].isEnabled").value(true));
+        changeFor("WINDOWS", admin, "{\"key\":\"crypto\",\"role\":\"USER\",\"isEnabled\":false}")
+                .andExpect(status().isBadRequest());
+        changeFor("IOS", person(), "{\"key\":\"crypto\",\"role\":\"USER\",\"isEnabled\":false}")
+                .andExpect(status().isForbidden());
     }
 }

@@ -37,7 +37,7 @@ as the last `X-Forwarded-For` entry and that one is used; locally every browser 
 
 ## Tables (schema `accounts`)
 
-`accounts`, `account_investment_focus`, `refresh_tokens`, `sessions`, `login_activity`, `feature_flags`, `role_feature_access`, and the lists `professions`, `countries`, `states`,
+`accounts`, `account_investment_focus`, `refresh_tokens`, `sessions`, `login_activity`, `feature_flags`, `role_feature_access`, `mobile_feature_access`, and the lists `professions`, `countries`, `states`,
 `investment_sectors`, `investment_industries`. The lists are seeded by `V1__create_accounts.sql`; the admin endpoints add,
 rename and hide professions and industries (hidden ones disappear from the form; accounts that chose them keep them).
 The industry list is this service's own (11 sectors, about 55 industries), not a copy of the sector catalog of
@@ -117,10 +117,10 @@ for links already sent and for the admin invitation (`POST /api/v1/admin/admins`
 the web app and the iOS app do not offer them while no email is sent. A token is 256 random bits; only its SHA-256 hash is stored, a
 link works once, and asking again closes the earlier link. Setting `MAIL_MODE=smtp` would turn them on again without code changes.
 
-## Page access by role (tables `feature_flags`, `role_feature_access`)
+## Page access by role and app (tables `feature_flags`, `role_feature_access`, `mobile_feature_access`)
 
 `feature_flags` lists the pages of the web app: `dashboard`, `portfolio`, `sectors`, `stocks`, `ipo`, `etfs`, `crypto`,
-`mutual-funds`, `notes`, `watchlist-us`, `watchlist-india`. `role_feature_access` says, per role (`ADMIN`, `USER`), whether the role may
+`mutual-funds`, `compare`, `notes`, `watchlist-us`, `watchlist-india`. `role_feature_access` says, per role (`ADMIN`, `USER`), whether the role may
 open each page; a missing row means on. `GET /api/v1/accounts/features` (any signed-in person) lists the pages as the caller's
 role sees them (`isEnabled`). Admin only: `GET /api/v1/admin/features` is the matrix (each page with `access.ADMIN` and
 `access.USER`), and `PUT /api/v1/admin/features` with `{"changes": [{"key": "crypto", "role": "USER", "isEnabled": false}, {"key": "ipo", "role": "USER", "indiaEnabled": false}]}` changes
@@ -129,6 +129,12 @@ are saved or none, and the whole matrix is answered. `PUT /api/v1/admin/features
 with `{"isEnabled": false}` still changes one cell. Everything is kept in the database across restarts. The web app hides a page that is off for the person's role from the menus and sends a direct visit
 to the dashboard. **Markets:** a page that shows US or India data (`dashboard`, `portfolio`, `sectors`, `stocks`, `ipo`, `etfs`; `mutual-funds` is India only) also has a switch per role for each market (`role_feature_access.us_enabled`, `india_enabled`; `feature_flags.has_us`, `has_india` say which markets a page has). `GET /api/v1/accounts/features` adds `usEnabled` and `indiaEnabled` (true for a market the page does not have), the admin matrix adds `markets` and `marketAccess` (market, then role), and `PUT /api/v1/admin/features/{key}/roles/{role}/markets/{US|INDIA}` changes one. The page switch and the market switches are separate: turning a page off keeps its market choices. Crypto, Notes and the two watchlist pages have no market switches (the watchlist pages are one market each). Profile, Admin, Logs and Page access are not in the list: they cannot be switched off. This hides pages;
 the data is protected by the token check of folio-portfolio-api (a user only ever gets their own data).
+
+**Phone apps:** iOS and Android have their own switches (`mobile_feature_access`, one row per app and page, with the same market
+switches), apart from the web app's. The three calls above take `platform=WEB`, `IOS` or `ANDROID`; without it they mean the web app.
+In a phone app the switches are for users only: an admin sees every page, `access.ADMIN` is always true and a change for ADMIN is a
+400. iOS started as a copy of the web app's user switches, Android with every page off because there is no Android app yet. The iOS app
+does not send `platform` yet, so until it is updated it follows the web app's switches.
 
 ## Adding an admin (and sending them their login)
 

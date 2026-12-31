@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One page and who may open it.
+ * One page and who may open it in the app that was asked for.
  *
  * @param key     stable name the web app tests, for example {@code ipo}
  * @param label   the menu name

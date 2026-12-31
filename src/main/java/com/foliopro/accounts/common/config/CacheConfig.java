@@ -21,7 +21,7 @@ import java.time.Duration;
 // @CacheEvict then runs after the commit, so no request can load the old rows between the eviction and the commit.
 @EnableCaching(order = Ordered.LOWEST_PRECEDENCE - 1)
 public class CacheConfig {
-    /** Page switches per role, {@code FeatureService.listFeatures}. */
+    /** Page switches per role and app, {@code FeatureService.listFeatures}. */
     public static final String FEATURES = "features";
     static final Duration FEATURES_TTL = Duration.ofMinutes(5);
 

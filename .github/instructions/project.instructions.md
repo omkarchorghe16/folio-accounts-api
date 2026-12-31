@@ -53,9 +53,11 @@ throwaway databases.
   `timestamp` that the web app reads); never a hand-built map or a record. A new handler goes in `ApiExceptionHandler`;
   `ErrorContractTest` shows the shape.
 - Caching: `@Cacheable` on a read that is asked for often and changes rarely, `@CacheEvict` on every method that writes the
-  same data, and a short expiry as the safety net. `FeatureService.listFeatures` (per role) is cached for 5 minutes and
+  same data, and a short expiry as the safety net. `FeatureService.listFeatures` (per role and app) is cached for 5 minutes and
   dropped by `setEnabled`, `setMarketEnabled` and `applyChanges`. The caches live in one instance's memory, so with more
   than one replica a change reaches the others only when their entries expire.
+- Page switches: `role_feature_access` is the web app per role, `mobile_feature_access` the iOS and Android apps for users (an admin
+  sees every page on a phone). A migration that adds a page adds its rows to both; the Android rows stay off until there is an app.
 - The Angular app (`../folio-pro-ui`) calls this service; a contract change also needs its `proxy.conf.json`, nginx
   template and `docs/code-map.md`.
 

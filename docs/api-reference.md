@@ -50,10 +50,10 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| GET | `/api/v1/admin/features` | List every page with the access of each role |  |  | 200 |
-| PUT | `/api/v1/admin/features` | Change several page and market switches at once |  | FeatureBatchRequest | 200 |
-| PUT | `/api/v1/admin/features/{key}/roles/{role}` | Let a role open a page, or not | key* (path), role* (path) | FeatureUpdateRequest | 200 |
-| PUT | `/api/v1/admin/features/{key}/roles/{role}/markets/{market}` | Let a role use one market (US or INDIA) on a page, or not | key* (path), role* (path), market* (path) | FeatureUpdateRequest | 200 |
+| GET | `/api/v1/admin/features` | List every page with the access of each role | platform (query) |  | 200 |
+| PUT | `/api/v1/admin/features` | Change several page and market switches at once | platform (query) | FeatureBatchRequest | 200 |
+| PUT | `/api/v1/admin/features/{key}/roles/{role}` | Let a role open a page of the web app, or not | key* (path), role* (path) | FeatureUpdateRequest | 200 |
+| PUT | `/api/v1/admin/features/{key}/roles/{role}/markets/{market}` | Let a role use one market (US or INDIA) on a page of the web app, or not | key* (path), role* (path), market* (path) | FeatureUpdateRequest | 200 |
 
 ## Admin industries
 
@@ -98,7 +98,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| GET | `/api/v1/accounts/features` | List the pages and whether the caller's role may open them |  |  | 200 |
+| GET | `/api/v1/accounts/features` | List the pages and whether the caller's role may open them | platform (query) |  | 200 |
 
 ## Preferences
 

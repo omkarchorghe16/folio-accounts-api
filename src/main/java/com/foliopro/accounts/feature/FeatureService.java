@@ -8,145 +8,156 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-/** Which pages of the web app each role may open, kept in the database so a change reaches every user of the role. */
+/**
+ * Which pages of each app a role may open, kept in the database so a change reaches every user of the role. The web app has
+ * switches per role; a phone app has them for users only, because an admin sees every page there.
+ */
 @Service
 public class FeatureService {
 
     private final FeatureFlagRepository pages;
-    private final RoleFeatureAccessRepository access;
+    private final RoleFeatureAccessRepository webAccess;
+    private final MobileFeatureAccessRepository mobileAccess;
 
-    public FeatureService(FeatureFlagRepository pages, RoleFeatureAccessRepository access) {
+    public FeatureService(FeatureFlagRepository pages, RoleFeatureAccessRepository webAccess,
+                          MobileFeatureAccessRepository mobileAccess) {
         this.pages = pages;
-        this.access = access;
+        this.webAccess = webAccess;
+        this.mobileAccess = mobileAccess;
     }
 
     /**
-     * The pages as one role sees them. A page or market with no row for the role is on. Every signed-in page load asks
-     * for this and it changes only when an admin saves a switch, so the answer is cached per role (see CacheConfig).
+     * The pages of an app as one role sees them. A page or market with no row is on. Every signed-in page load asks for
+     * this and it changes only when an admin saves a switch, so the answer is cached per role and app (see CacheConfig).
      */
     @Cacheable(CacheConfig.FEATURES)
     @Transactional(readOnly = true)
-    public List<FeatureResponse> listFeatures(Role role) {
-        Map<String, RoleFeatureAccess> byKey = access.findByRole(role).stream()
-                .collect(Collectors.toMap(RoleFeatureAccess::getKey, row -> row));
+    public List<FeatureResponse> listFeatures(Role role, Platform platform) {
+        Map<String, PageSwitches> byKey = switchesOf(role, platform);
         return pages.findAllByOrderBySortOrderAsc().stream().map(page -> {
-            RoleFeatureAccess row = byKey.get(page.getKey());
-            return new FeatureResponse(page.getKey(), page.getLabel(), row == null || row.isEnabled(),
-                    !page.hasUs() || row == null || row.isUsEnabled(),
-                    !page.hasIndia() || row == null || row.isIndiaEnabled(), marketsOf(page));
+            PageSwitches row = byKey.get(page.getKey());
+            return new FeatureResponse(page.getKey(), page.getLabel(), isOn(row, PageSwitches::isEnabled),
+                    !page.hasUs() || isOn(row, switches -> switches.isMarketEnabled(Market.US)),
+                    !page.hasIndia() || isOn(row, switches -> switches.isMarketEnabled(Market.INDIA)),
+                    marketsOf(page).map(Market::name).toList());
         }).toList();
     }
 
-    private static List<String> marketsOf(FeatureFlag page) {
-        List<String> markets = new ArrayList<>();
-        if (page.hasUs()) {
-            markets.add(Market.US.name());
-        }
-        if (page.hasIndia()) {
-            markets.add(Market.INDIA.name());
-        }
-        return markets;
-    }
-
-    /** Every page with the access of every role, and for pages with markets the access of every role to each market. */
+    /** Every page of an app with the access of every role, and for pages with markets the access to each market. */
     @Transactional(readOnly = true)
-    public List<FeatureAccessResponse> listAccess() {
-        Map<Role, Map<String, RoleFeatureAccess>> byRole = new EnumMap<>(Role.class);
+    public List<FeatureAccessResponse> listAccess(Platform platform) {
+        Map<Role, Map<String, PageSwitches>> byRole = new EnumMap<>(Role.class);
         for (Role role : Role.values()) {
-            byRole.put(role, access.findByRole(role).stream()
-                    .collect(Collectors.toMap(RoleFeatureAccess::getKey, row -> row)));
+            byRole.put(role, switchesOf(role, platform));
         }
         return pages.findAllByOrderBySortOrderAsc().stream().map(page -> {
-            Map<String, Boolean> perRole = new LinkedHashMap<>();
             Map<String, Map<String, Boolean>> perMarket = new LinkedHashMap<>();
-            List<String> markets = new ArrayList<>();
-            if (page.hasUs()) {
-                markets.add(Market.US.name());
-                perMarket.put(Market.US.name(), new LinkedHashMap<>());
-            }
-            if (page.hasIndia()) {
-                markets.add(Market.INDIA.name());
-                perMarket.put(Market.INDIA.name(), new LinkedHashMap<>());
-            }
-            for (Role role : Role.values()) {
-                RoleFeatureAccess row = byRole.get(role).get(page.getKey());
-                perRole.put(role.name(), row == null || row.isEnabled());
-                if (page.hasUs()) {
-                    perMarket.get(Market.US.name()).put(role.name(), row == null || row.isUsEnabled());
-                }
-                if (page.hasIndia()) {
-                    perMarket.get(Market.INDIA.name()).put(role.name(), row == null || row.isIndiaEnabled());
-                }
-            }
-            return new FeatureAccessResponse(page.getKey(), page.getLabel(), perRole, markets, perMarket);
+            marketsOf(page).forEach(market -> perMarket.put(market.name(),
+                    perRole(byRole, page, switches -> switches.isMarketEnabled(market))));
+            return new FeatureAccessResponse(page.getKey(), page.getLabel(),
+                    perRole(byRole, page, PageSwitches::isEnabled), List.copyOf(perMarket.keySet()), perMarket);
         }).toList();
     }
 
     @CacheEvict(value = CacheConfig.FEATURES, allEntries = true)
     @Transactional
-    public void setEnabled(String key, Role role, boolean enabled) {
-        if (!pages.existsById(key)) {
-            throw new ResourceNotFoundException("Unknown feature");
-        }
-        Instant now = Instant.now();
-        access.findById(new RoleFeatureAccess.Key(role, key)).ifPresentOrElse(
-                row -> row.setEnabled(enabled, now),
-                () -> access.save(new RoleFeatureAccess(role, key, enabled, now)));
+    public void setEnabled(String key, Role role, Platform platform, boolean enabled) {
+        findPage(key);
+        rowOf(key, role, platform).setEnabled(enabled, Instant.now());
     }
 
     /**
      * Lets a role use one market on a page, or not.
      *
      * @throws ResourceNotFoundException   for an unknown page
-     * @throws InvalidRegistrationException when the page has no such market
+     * @throws InvalidRegistrationException when the page has no such market, or for the admins of a phone app
      */
     @CacheEvict(value = CacheConfig.FEATURES, allEntries = true)
     @Transactional
-    public void setMarketEnabled(String key, Role role, Market market, boolean enabled) {
-        FeatureFlag page = pages.findById(key).orElseThrow(() -> new ResourceNotFoundException("Unknown feature"));
-        boolean has = market == Market.US ? page.hasUs() : page.hasIndia();
-        if (!has) {
+    public void setMarketEnabled(String key, Role role, Platform platform, Market market, boolean enabled) {
+        FeatureFlag page = findPage(key);
+        if (marketsOf(page).noneMatch(market::equals)) {
             throw new InvalidRegistrationException(Map.of("market", page.getLabel() + " has no " + market.name() + " part"));
         }
-        Instant now = Instant.now();
-        RoleFeatureAccess row = access.findById(new RoleFeatureAccess.Key(role, key))
-                .orElseGet(() -> new RoleFeatureAccess(role, key, true, now));
-        row.setMarketEnabled(market, enabled, now);
-        access.save(row);
+        rowOf(key, role, platform).setMarketEnabled(market, enabled, Instant.now());
     }
 
     /**
-     * Changes several switches in one transaction: all of them or none. Only the switches named in a change are touched,
-     * every other switch keeps its value. A later change to the same switch wins.
+     * Changes several switches of one app in one transaction: all of them or none. Only the switches named in a change are
+     * touched, every other switch keeps its value. A later change to the same switch wins.
      *
      * @throws ResourceNotFoundException    for an unknown page
-     * @throws InvalidRegistrationException for a change that names no switch, or a market the page does not have
+     * @throws InvalidRegistrationException for a change that names no switch, a market the page does not have, or the admins
+     *                                      of a phone app
      */
     @CacheEvict(value = CacheConfig.FEATURES, allEntries = true)
     @Transactional
-    public void applyChanges(List<FeatureBatchRequest.Change> changes) {
+    public void applyChanges(Platform platform, List<FeatureBatchRequest.Change> changes) {
         for (FeatureBatchRequest.Change change : changes) {
             if (!change.changesSomething()) {
                 throw new InvalidRegistrationException(Map.of("changes", "Name at least one switch for " + change.key()));
             }
             if (change.isEnabled() != null) {
-                setEnabled(change.key(), change.role(), change.isEnabled());
+                setEnabled(change.key(), change.role(), platform, change.isEnabled());
             }
             if (change.usEnabled() != null) {
-                setMarketEnabled(change.key(), change.role(), Market.US, change.usEnabled());
+                setMarketEnabled(change.key(), change.role(), platform, Market.US, change.usEnabled());
             }
             if (change.indiaEnabled() != null) {
-                setMarketEnabled(change.key(), change.role(), Market.INDIA, change.indiaEnabled());
+                setMarketEnabled(change.key(), change.role(), platform, Market.INDIA, change.indiaEnabled());
             }
         }
+    }
+
+    private FeatureFlag findPage(String key) {
+        return pages.findById(key).orElseThrow(() -> new ResourceNotFoundException("Unknown feature"));
+    }
+
+    /** The saved switches by page; empty (everything on) for an admin in a phone app. */
+    private Map<String, PageSwitches> switchesOf(Role role, Platform platform) {
+        if (role == Role.ADMIN && !platform.hasAdminSwitches()) {
+            return Map.of();
+        }
+        List<? extends PageSwitches> rows = platform == Platform.WEB
+                ? webAccess.findByRole(role) : mobileAccess.findByPlatform(platform);
+        return rows.stream().collect(Collectors.toMap(PageSwitches::getKey, Function.identity()));
+    }
+
+    /** The row to change, added when there is none yet; Hibernate writes it at the end of the transaction. */
+    private PageSwitches rowOf(String key, Role role, Platform platform) {
+        if (platform == Platform.WEB) {
+            return webAccess.findById(new RoleFeatureAccess.Key(role, key))
+                    .orElseGet(() -> webAccess.save(new RoleFeatureAccess(role, key)));
+        }
+        if (role == Role.ADMIN) {
+            throw new InvalidRegistrationException(Map.of("role", "Admins see every page in the phone apps"));
+        }
+        return mobileAccess.findById(new MobileFeatureAccess.Key(platform, key))
+                .orElseGet(() -> mobileAccess.save(new MobileFeatureAccess(platform, key)));
+    }
+
+    private static Map<String, Boolean> perRole(Map<Role, Map<String, PageSwitches>> byRole, FeatureFlag page,
+                                                Predicate<PageSwitches> isSwitchOn) {
+        Map<String, Boolean> access = new LinkedHashMap<>();
+        byRole.forEach((role, byKey) -> access.put(role.name(), isOn(byKey.get(page.getKey()), isSwitchOn)));
+        return access;
+    }
+
+    private static boolean isOn(PageSwitches row, Predicate<PageSwitches> isSwitchOn) {
+        return row == null || isSwitchOn.test(row);
+    }
+
+    private static Stream<Market> marketsOf(FeatureFlag page) {
+        return Stream.of(Market.values()).filter(market -> market == Market.US ? page.hasUs() : page.hasIndia());
     }
 }
