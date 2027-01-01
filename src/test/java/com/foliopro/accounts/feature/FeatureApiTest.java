@@ -39,7 +39,7 @@ class FeatureApiTest {
         mvc.perform(get("/api/v1/accounts/features")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/accounts/features").header("Authorization", person()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(12))
+                .andExpect(jsonPath("$.length()").value(13))
                 .andExpect(jsonPath("$[0].key").value("dashboard"))
                 .andExpect(jsonPath("$[0].isEnabled").value(true));
     }
@@ -70,8 +70,17 @@ class FeatureApiTest {
                     .contentType("application/json").content(body(true))).andExpect(status().isOk());
         }
         mvc.perform(get("/api/v1/admin/features").header("Authorization", admin)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(12))
+                .andExpect(jsonPath("$.length()").value(13))
                 .andExpect(jsonPath("$[?(@.key=='crypto')].access.USER").value(true));
+    }
+
+    @Test
+    void comparingMoreThanTwoIsForAdminsUntilAnAdminOpensItForUsers() throws Exception {
+        mvc.perform(get("/api/v1/accounts/features").header("Authorization", person()))
+                .andExpect(jsonPath("$[?(@.key=='compare')].isEnabled").value(true))
+                .andExpect(jsonPath("$[?(@.key=='compare-more')].isEnabled").value(false));
+        mvc.perform(get("/api/v1/accounts/features").header("Authorization", admin()))
+                .andExpect(jsonPath("$[?(@.key=='compare-more')].isEnabled").value(true));
     }
 
     @Test
@@ -210,8 +219,8 @@ class FeatureApiTest {
         String admin = admin();
         String someone = person();
         // iOS starts as the web app is; Android is off until there is an app.
-        listFor("IOS", someone).andExpect(jsonPath("$.length()").value(12))
-                .andExpect(jsonPath("$[?(@.isEnabled==false)]").isEmpty());
+        listFor("IOS", someone).andExpect(jsonPath("$.length()").value(13))
+                .andExpect(jsonPath("$[?(@.isEnabled==false)].key", org.hamcrest.Matchers.contains("compare-more")));
         listFor("ANDROID", someone).andExpect(jsonPath("$[?(@.isEnabled==true)]").isEmpty());
         listFor("ANDROID", admin).andExpect(jsonPath("$[?(@.isEnabled==false)]").isEmpty());
 

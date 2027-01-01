@@ -40,6 +40,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V15__notes_page.sql` | the Notes page switch (`notes`), on for both roles |
 | `V16__alerts_and_backups.sql` | `backup_runs` (written by folio-pro-ui `scripts/backup-db.sh`) and `alert_views` (when an admin last opened the alerts) |
 | `V17__compare_page.sql` | the Compare page switch (`compare`), on for both roles |
+| `V19__compare_more.sql` | the switch `compare-more` (Compare 3 or 4): on for admins, off for users and the phone apps |
 | `V18__mobile_page_access.sql` | `mobile_feature_access`: page and market switches of the iOS and Android apps, for users only; iOS copied from the web app, Android off |
 | `V12__market_access.sql` | `feature_flags.has_us/has_india` and `role_feature_access.us_enabled/india_enabled`: a switch per role and market on the pages that have markets |
 | `V11__account_tokens.sql` | `account_tokens`: one-time emailed links (password reset, new email), stored as hashes |

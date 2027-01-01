@@ -120,7 +120,7 @@ link works once, and asking again closes the earlier link. Setting `MAIL_MODE=sm
 ## Page access by role and app (tables `feature_flags`, `role_feature_access`, `mobile_feature_access`)
 
 `feature_flags` lists the pages of the web app: `dashboard`, `portfolio`, `sectors`, `stocks`, `ipo`, `etfs`, `crypto`,
-`mutual-funds`, `compare`, `notes`, `watchlist-us`, `watchlist-india`. `role_feature_access` says, per role (`ADMIN`, `USER`), whether the role may
+`mutual-funds`, `compare`, `notes`, `watchlist-us`, `watchlist-india`; and one part of a page, `compare-more` (a third and fourth item on Compare; off for users at first). `role_feature_access` says, per role (`ADMIN`, `USER`), whether the role may
 open each page; a missing row means on. `GET /api/v1/accounts/features` (any signed-in person) lists the pages as the caller's
 role sees them (`isEnabled`). Admin only: `GET /api/v1/admin/features` is the matrix (each page with `access.ADMIN` and
 `access.USER`), and `PUT /api/v1/admin/features` with `{"changes": [{"key": "crypto", "role": "USER", "isEnabled": false}, {"key": "ipo", "role": "USER", "indiaEnabled": false}]}` changes
