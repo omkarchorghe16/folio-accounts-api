@@ -17,6 +17,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class FeatureApiTest {
 
+    /** 12 pages, one part of a page and 18 website links. */
+    private static final int SWITCHES = 31;
+
     @Autowired
     private MockMvc mvc;
 
@@ -39,7 +42,7 @@ class FeatureApiTest {
         mvc.perform(get("/api/v1/accounts/features")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/accounts/features").header("Authorization", person()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(13))
+                .andExpect(jsonPath("$.length()").value(SWITCHES))
                 .andExpect(jsonPath("$[0].key").value("dashboard"))
                 .andExpect(jsonPath("$[0].isEnabled").value(true));
     }
@@ -70,7 +73,7 @@ class FeatureApiTest {
                     .contentType("application/json").content(body(true))).andExpect(status().isOk());
         }
         mvc.perform(get("/api/v1/admin/features").header("Authorization", admin)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(13))
+                .andExpect(jsonPath("$.length()").value(SWITCHES))
                 .andExpect(jsonPath("$[?(@.key=='crypto')].access.USER").value(true));
     }
 
@@ -81,6 +84,25 @@ class FeatureApiTest {
                 .andExpect(jsonPath("$[?(@.key=='compare-more')].isEnabled").value(false));
         mvc.perform(get("/api/v1/accounts/features").header("Authorization", admin()))
                 .andExpect(jsonPath("$[?(@.key=='compare-more')].isEnabled").value(true));
+    }
+
+    @Test
+    void aWebsiteLinkIsOnForEveryoneAndCanBeSwitchedOffForOneRole() throws Exception {
+        String admin = admin();
+        String someone = person();
+        for (String token : new String[] {admin, someone}) {
+            listFor("WEB", token)
+                    .andExpect(jsonPath("$[?(@.key=~/link-.*/ && @.isEnabled==true)]", org.hamcrest.Matchers.hasSize(18)));
+        }
+        try {
+            changeFor("WEB", admin, "{\"key\":\"link-fund-groww\",\"role\":\"USER\",\"isEnabled\":false}").andExpect(status().isOk())
+                    .andExpect(jsonPath("$[?(@.key=='link-fund-groww')].access.USER").value(false))
+                    .andExpect(jsonPath("$[?(@.key=='link-fund-groww')].access.ADMIN").value(true));
+            listFor("WEB", someone).andExpect(jsonPath("$[?(@.key=='link-fund-groww')].isEnabled").value(false));
+            listFor("WEB", admin).andExpect(jsonPath("$[?(@.key=='link-fund-groww')].isEnabled").value(true));
+        } finally {
+            changeFor("WEB", admin, "{\"key\":\"link-fund-groww\",\"role\":\"USER\",\"isEnabled\":true}").andExpect(status().isOk());
+        }
     }
 
     @Test
@@ -219,7 +241,7 @@ class FeatureApiTest {
         String admin = admin();
         String someone = person();
         // iOS starts as the web app is; Android is off until there is an app.
-        listFor("IOS", someone).andExpect(jsonPath("$.length()").value(13))
+        listFor("IOS", someone).andExpect(jsonPath("$.length()").value(SWITCHES))
                 .andExpect(jsonPath("$[?(@.isEnabled==false)].key", org.hamcrest.Matchers.contains("compare-more")));
         listFor("ANDROID", someone).andExpect(jsonPath("$[?(@.isEnabled==true)]").isEmpty());
         listFor("ANDROID", admin).andExpect(jsonPath("$[?(@.isEnabled==false)]").isEmpty());
