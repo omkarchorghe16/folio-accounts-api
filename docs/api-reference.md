@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Accounts API** (v1). 53 endpoints. `*` marks a required parameter.
+**Folio Accounts API** (v1). 55 endpoints. `*` marks a required parameter.
 
 ## Accounts
 
@@ -45,6 +45,13 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/alerts` | The alerts of the last seven days |  |  | 200 |
 | POST | `/api/v1/admin/alerts/seen` | Mark every alert as seen by this admin |  |  | 204 |
+
+## Admin checks
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/checks` | Every check and how its last run went |  |  | 200 |
+| PUT | `/api/v1/admin/checks/{check}` | Save that a check was run just now | check* (path) | CheckRunRequest | 200 |
 
 ## Admin features
 

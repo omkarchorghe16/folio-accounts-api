@@ -38,7 +38,9 @@ public class AdminUserController {
     }
 
     @GetMapping
-    @Operation(summary = "List the admin accounts")
+    @Operation(summary = "List the admin accounts",
+            description = "Every admin with the username, name, email and status, including those that are switched "
+                    + "off.")
     public List<AdminResponse> listAdmins() {
         return adminManagementService.listAdmins();
     }

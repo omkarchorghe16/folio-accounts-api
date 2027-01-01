@@ -30,7 +30,9 @@ public class AdminIndustryController {
     }
 
     @GetMapping
-    @Operation(summary = "List all industries, including hidden ones")
+    @Operation(summary = "List all industries, including hidden ones",
+            description = "For the admin's list. The registration form uses GET /api/v1/registration/options, which "
+                    + "leaves the hidden ones out.")
     public List<IndustryResponse> listIndustries() {
         return industryService.listIndustries();
     }

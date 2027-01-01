@@ -2,6 +2,7 @@ package com.foliopro.accounts.recovery;
 
 import com.foliopro.accounts.session.ClientInfo;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/auth")
+@SecurityRequirements
 @Tag(name = "Recovery", description = "Forgot password, reset password and confirming a new email address")
 public class RecoveryController {
 

@@ -482,6 +482,63 @@
               "raw": "{\n  \"newPassword\": \"Moonrise2027\"\n}"
             }
           }
+        },
+        {
+          "name": "List checks and their last run",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/admin/checks",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "checks"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save that a check was run",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/v1/admin/checks/NEWS_SERVICE_HEALTH",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "checks",
+                "NEWS_SERVICE_HEALTH"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"passed\": true}"
+            }
+          }
         }
       ]
     },

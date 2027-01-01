@@ -4,6 +4,7 @@
       "AccountDeleteRequest" : {
         "properties" : {
           "password" : {
+            "description" : "The account's password, to confirm",
             "maxLength" : 72,
             "minLength" : 0,
             "type" : "string"
@@ -218,31 +219,55 @@
         },
         "type" : "object"
       },
+      "AdminCheckResponse" : {
+        "properties" : {
+          "check" : {
+            "description" : "The check's name, as used in the path of PUT /api/v1/admin/checks/{check}",
+            "enum" : [ "MUTUAL_FUND_SYNC_STATUS", "NEWS_SERVICE_HEALTH", "WATCHLIST_SERVICE" ],
+            "type" : "string"
+          },
+          "lastRunAt" : {
+            "description" : "When an admin last ran it; left out when nobody did",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastRunOk" : {
+            "description" : "Whether it passed that time; left out when it was never run",
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "AdminCreateRequest" : {
         "properties" : {
           "email" : {
+            "description" : "Email address",
             "format" : "email",
             "maxLength" : 254,
             "minLength" : 0,
             "type" : "string"
           },
           "firstName" : {
+            "description" : "First name",
             "maxLength" : 60,
             "minLength" : 0,
             "type" : "string"
           },
           "lastName" : {
+            "description" : "Last name",
             "maxLength" : 60,
             "minLength" : 0,
             "type" : "string"
           },
           "password" : {
+            "description" : "Password of the new admin; leave out to email a link to choose one",
             "maxLength" : 72,
             "minLength" : 8,
             "pattern" : "^(?=.*\\p{L})(?=.*\\d).+$",
             "type" : "string"
           },
           "username" : {
+            "description" : "Sign-in name of the admin: 3 to 40 letters, digits, dots, dashes or underscores",
             "minLength" : 1,
             "pattern" : "^[A-Za-z0-9._-]{3,40}$",
             "type" : "string"
@@ -254,11 +279,13 @@
       "AdminLoginRequest" : {
         "properties" : {
           "password" : {
+            "description" : "Password",
             "maxLength" : 72,
             "minLength" : 0,
             "type" : "string"
           },
           "username" : {
+            "description" : "Sign-in name of the admin",
             "maxLength" : 80,
             "minLength" : 0,
             "type" : "string"
@@ -270,6 +297,7 @@
       "AdminPasswordRequest" : {
         "properties" : {
           "newPassword" : {
+            "description" : "New password: 8 to 72 characters with a letter and a digit, not a common one and without the name or email",
             "maxLength" : 72,
             "minLength" : 8,
             "pattern" : "^(?=.*\\p{L})(?=.*\\d).+$",
@@ -310,22 +338,26 @@
       "AdminUpdateRequest" : {
         "properties" : {
           "email" : {
+            "description" : "Email address",
             "format" : "email",
             "maxLength" : 254,
             "minLength" : 0,
             "type" : "string"
           },
           "firstName" : {
+            "description" : "First name",
             "maxLength" : 60,
             "minLength" : 0,
             "type" : "string"
           },
           "lastName" : {
+            "description" : "Last name",
             "maxLength" : 60,
             "minLength" : 0,
             "type" : "string"
           },
           "username" : {
+            "description" : "Sign-in name of the admin: 3 to 40 letters, digits, dots, dashes or underscores",
             "minLength" : 1,
             "pattern" : "^[A-Za-z0-9._-]{3,40}$",
             "type" : "string"
@@ -445,10 +477,12 @@
             "type" : "boolean"
           },
           "key" : {
+            "description" : "Key of the page, for example ipo",
             "minLength" : 1,
             "type" : "string"
           },
           "role" : {
+            "description" : "ADMIN or USER",
             "enum" : [ "USER", "ADMIN" ],
             "type" : "string"
           },
@@ -460,9 +494,20 @@
         "required" : [ "key", "role" ],
         "type" : "object"
       },
+      "CheckRunRequest" : {
+        "properties" : {
+          "passed" : {
+            "description" : "Whether the service answered without an error",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "passed" ],
+        "type" : "object"
+      },
       "ConfirmEmailRequest" : {
         "properties" : {
           "token" : {
+            "description" : "The token from the emailed link",
             "maxLength" : 100,
             "minLength" : 0,
             "type" : "string"
@@ -502,12 +547,14 @@
       "EmailChangeRequest" : {
         "properties" : {
           "newEmail" : {
+            "description" : "The new address; it must not be used by another account",
             "format" : "email",
             "maxLength" : 254,
             "minLength" : 0,
             "type" : "string"
           },
           "password" : {
+            "description" : "The account's password, to confirm",
             "maxLength" : 72,
             "minLength" : 0,
             "type" : "string"
@@ -554,6 +601,7 @@
       "FeatureBatchRequest" : {
         "properties" : {
           "changes" : {
+            "description" : "The switches to change; one that is not named keeps its value",
             "items" : {
               "$ref" : "#/components/schemas/Change"
             },
@@ -597,6 +645,7 @@
       "FeatureUpdateRequest" : {
         "properties" : {
           "isEnabled" : {
+            "description" : "true switches it on, false off",
             "type" : "boolean"
           }
         },
@@ -621,6 +670,7 @@
       "ForgotPasswordRequest" : {
         "properties" : {
           "email" : {
+            "description" : "Email address of the account",
             "format" : "email",
             "maxLength" : 254,
             "minLength" : 0,
@@ -645,14 +695,17 @@
       "IndustryRequest" : {
         "properties" : {
           "isActive" : {
+            "description" : "false hides it from the form; leave out to keep it (true for a new one)",
             "type" : "boolean"
           },
           "name" : {
+            "description" : "Name shown in the registration form",
             "maxLength" : 100,
             "minLength" : 0,
             "type" : "string"
           },
           "sectorId" : {
+            "description" : "ID of the sector; ignored when an industry is changed",
             "format" : "int64",
             "type" : "integer"
           }
@@ -705,11 +758,13 @@
       "LoginRequest" : {
         "properties" : {
           "email" : {
+            "description" : "Email address of the account",
             "maxLength" : 254,
             "minLength" : 0,
             "type" : "string"
           },
           "password" : {
+            "description" : "Password",
             "maxLength" : 72,
             "minLength" : 0,
             "type" : "string"
@@ -770,11 +825,13 @@
       "PasswordChangeRequest" : {
         "properties" : {
           "currentPassword" : {
+            "description" : "The password in use now",
             "maxLength" : 72,
             "minLength" : 0,
             "type" : "string"
           },
           "newPassword" : {
+            "description" : "New password: 8 to 72 characters with a letter and a digit, not a common one and without the name or email",
             "maxLength" : 72,
             "minLength" : 8,
             "pattern" : "^(?=.*\\p{L})(?=.*\\d).+$",
@@ -787,31 +844,39 @@
       "PreferencesRequest" : {
         "properties" : {
           "aiProvider" : {
+            "description" : "GEMINI, GROQ or CLAUDE (paid, admins only)",
             "pattern" : "GEMINI|GROQ|CLAUDE",
             "type" : "string"
           },
           "compactTables" : {
+            "description" : "true shows tables with tighter rows",
             "type" : "boolean"
           },
           "dateFormat" : {
+            "description" : "DMY (19 Dec 2026), MDY (Dec 19, 2026) or ISO (2026-12-19)",
             "pattern" : "DMY|MDY|ISO",
             "type" : "string"
           },
           "defaultMarket" : {
+            "description" : "Market shown first: US or INDIA",
             "pattern" : "US|INDIA",
             "type" : "string"
           },
           "hideAmounts" : {
+            "description" : "true hides money amounts when a page opens",
             "type" : "boolean"
           },
           "numberFormat" : {
+            "description" : "AUTO (by currency), INTERNATIONAL (1,234,567) or INDIAN (12,34,567)",
             "pattern" : "AUTO|INTERNATIONAL|INDIAN",
             "type" : "string"
           },
           "startPage" : {
+            "description" : "Key of the page to open first, such as sectors; leave out for the default",
             "type" : "string"
           },
           "theme" : {
+            "description" : "DARK or LIGHT; leave out to keep it",
             "pattern" : "DARK|LIGHT",
             "type" : "string"
           }
@@ -863,14 +928,17 @@
       "ProfessionRequest" : {
         "properties" : {
           "isActive" : {
+            "description" : "false hides it from the form; leave out to keep it (true for a new one)",
             "type" : "boolean"
           },
           "name" : {
+            "description" : "Name shown in the registration form",
             "maxLength" : 80,
             "minLength" : 0,
             "type" : "string"
           },
           "sortOrder" : {
+            "description" : "Place in the list, low numbers first; leave out for last",
             "format" : "int32",
             "type" : "integer"
           }
@@ -900,41 +968,49 @@
       "ProfileUpdateRequest" : {
         "properties" : {
           "address" : {
+            "description" : "Address; optional",
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
           },
           "annualIncome" : {
+            "description" : "A year's income before tax, in the currency of the country; optional",
             "maximum" : 1000000000000,
             "minimum" : 0,
             "type" : "number"
           },
           "city" : {
+            "description" : "City; optional",
             "maxLength" : 80,
             "minLength" : 0,
             "type" : "string"
           },
           "countryCode" : {
+            "description" : "Code of the country, from GET /api/v1/registration/options",
             "maxLength" : 5,
             "minLength" : 0,
             "type" : "string"
           },
           "currentYearTarget" : {
+            "description" : "Investment target for this year; optional",
             "maximum" : 1000000000000,
             "minimum" : 0,
             "type" : "number"
           },
           "dateOfBirth" : {
+            "description" : "Date of birth (yyyy-MM-dd)",
             "format" : "date",
             "type" : "string"
           },
           "firstName" : {
+            "description" : "First name",
             "maxLength" : 60,
             "minLength" : 0,
             "pattern" : "^\\p{L}[\\p{L} '.-]*$",
             "type" : "string"
           },
           "industryIds" : {
+            "description" : "IDs of the industries of interest, from the registration options; may be empty",
             "items" : {
               "format" : "int64",
               "type" : "integer"
@@ -944,39 +1020,46 @@
             "type" : "array"
           },
           "lastName" : {
+            "description" : "Last name",
             "maxLength" : 60,
             "minLength" : 0,
             "pattern" : "^\\p{L}[\\p{L} '.-]*$",
             "type" : "string"
           },
           "professionId" : {
+            "description" : "ID of the profession, from the registration options; optional",
             "format" : "int64",
             "type" : "integer"
           },
           "retirementTargetAmount" : {
+            "description" : "Amount wanted for retirement; optional",
             "maximum" : 1000000000000,
             "minimum" : 0,
             "type" : "number"
           },
           "retirementTargetYear" : {
+            "description" : "Year of the planned retirement; optional",
             "format" : "int32",
             "maximum" : 2300,
             "minimum" : 1900,
             "type" : "integer"
           },
           "riskCapacity" : {
+            "description" : "How much loss the person can afford, 0 to 100",
             "format" : "int32",
             "maximum" : 100,
             "minimum" : 0,
             "type" : "integer"
           },
           "riskTolerance" : {
+            "description" : "How much risk the person is willing to take, 0 (none) to 100 (any)",
             "format" : "int32",
             "maximum" : 100,
             "minimum" : 0,
             "type" : "integer"
           },
           "stateCode" : {
+            "description" : "Code of the state, for a country that has states; otherwise leave out",
             "maxLength" : 10,
             "minLength" : 0,
             "type" : "string"
@@ -1020,6 +1103,7 @@
       "RecoveryCodeRequest" : {
         "properties" : {
           "currentPassword" : {
+            "description" : "The account's password, to confirm",
             "maxLength" : 72,
             "minLength" : 0,
             "type" : "string"
@@ -1039,6 +1123,7 @@
       "RefreshRequest" : {
         "properties" : {
           "refreshToken" : {
+            "description" : "The refresh token from the last sign in or refresh",
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
@@ -1073,47 +1158,56 @@
       "RegistrationRequest" : {
         "properties" : {
           "address" : {
+            "description" : "Address; optional",
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
           },
           "annualIncome" : {
+            "description" : "A year's income before tax, in the currency of the country; optional",
             "maximum" : 1000000000000,
             "minimum" : 0,
             "type" : "number"
           },
           "city" : {
+            "description" : "City; optional",
             "maxLength" : 80,
             "minLength" : 0,
             "type" : "string"
           },
           "countryCode" : {
+            "description" : "Code of the country, from GET /api/v1/registration/options",
             "maxLength" : 5,
             "minLength" : 0,
             "type" : "string"
           },
           "currentYearTarget" : {
+            "description" : "Investment target for this year; optional",
             "maximum" : 1000000000000,
             "minimum" : 0,
             "type" : "number"
           },
           "dateOfBirth" : {
+            "description" : "Date of birth (yyyy-MM-dd)",
             "format" : "date",
             "type" : "string"
           },
           "email" : {
+            "description" : "Email address, used to sign in",
             "format" : "email",
             "maxLength" : 254,
             "minLength" : 0,
             "type" : "string"
           },
           "firstName" : {
+            "description" : "First name",
             "maxLength" : 60,
             "minLength" : 0,
             "pattern" : "^\\p{L}[\\p{L} '.-]*$",
             "type" : "string"
           },
           "industryIds" : {
+            "description" : "IDs of the industries of interest, from the registration options; may be empty",
             "items" : {
               "format" : "int64",
               "type" : "integer"
@@ -1123,50 +1217,59 @@
             "type" : "array"
           },
           "lastName" : {
+            "description" : "Last name",
             "maxLength" : 60,
             "minLength" : 0,
             "pattern" : "^\\p{L}[\\p{L} '.-]*$",
             "type" : "string"
           },
           "password" : {
+            "description" : "New password: 8 to 72 characters with a letter and a digit, not a common one and without the name or email",
             "maxLength" : 72,
             "minLength" : 8,
             "pattern" : "^(?=.*\\p{L})(?=.*\\d).+$",
             "type" : "string"
           },
           "professionId" : {
+            "description" : "ID of the profession, from the registration options; optional",
             "format" : "int64",
             "type" : "integer"
           },
           "retirementTargetAmount" : {
+            "description" : "Amount wanted for retirement; optional",
             "maximum" : 1000000000000,
             "minimum" : 0,
             "type" : "number"
           },
           "retirementTargetYear" : {
+            "description" : "Year of the planned retirement; optional",
             "format" : "int32",
             "maximum" : 2300,
             "minimum" : 1900,
             "type" : "integer"
           },
           "riskCapacity" : {
+            "description" : "How much loss the person can afford, 0 to 100",
             "format" : "int32",
             "maximum" : 100,
             "minimum" : 0,
             "type" : "integer"
           },
           "riskTolerance" : {
+            "description" : "How much risk the person is willing to take, 0 (none) to 100 (any)",
             "format" : "int32",
             "maximum" : 100,
             "minimum" : 0,
             "type" : "integer"
           },
           "stateCode" : {
+            "description" : "Code of the state, for a country that has states; otherwise leave out",
             "maxLength" : 10,
             "minLength" : 0,
             "type" : "string"
           },
           "website" : {
+            "description" : "Leave empty: a hidden field that only form-filling robots fill in, and then the registration is refused",
             "maxLength" : 0,
             "minLength" : 0,
             "type" : "string"
@@ -1268,12 +1371,14 @@
       "ResetPasswordRequest" : {
         "properties" : {
           "newPassword" : {
+            "description" : "New password: 8 to 72 characters with a letter and a digit, not a common one and without the name or email",
             "maxLength" : 72,
             "minLength" : 8,
             "pattern" : "^(?=.*\\p{L})(?=.*\\d).+$",
             "type" : "string"
           },
           "token" : {
+            "description" : "The token from the emailed link",
             "maxLength" : 100,
             "minLength" : 0,
             "type" : "string"
@@ -1285,18 +1390,21 @@
       "ResetWithCodeRequest" : {
         "properties" : {
           "email" : {
+            "description" : "Email address of the account",
             "format" : "email",
             "maxLength" : 254,
             "minLength" : 0,
             "type" : "string"
           },
           "newPassword" : {
+            "description" : "New password: 8 to 72 characters with a letter and a digit, not a common one and without the name or email",
             "maxLength" : 72,
             "minLength" : 8,
             "pattern" : "^(?=.*\\p{L})(?=.*\\d).+$",
             "type" : "string"
           },
           "recoveryCode" : {
+            "description" : "The recovery code shown at registration",
             "maxLength" : 40,
             "minLength" : 0,
             "type" : "string"
@@ -1388,48 +1496,57 @@
       "SiteSettings" : {
         "properties" : {
           "address" : {
+            "description" : "Postal address",
             "maxLength" : 500,
             "minLength" : 0,
             "type" : "string"
           },
           "androidUrl" : {
+            "description" : "Link to the app in the Android store",
             "maxLength" : 300,
             "minLength" : 0,
             "pattern" : "^(https?://\\S+)?$",
             "type" : "string"
           },
           "email" : {
+            "description" : "Contact email",
             "format" : "email",
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
           },
           "iosUrl" : {
+            "description" : "Link to the app in the iOS store",
             "maxLength" : 300,
             "minLength" : 0,
             "pattern" : "^(https?://\\S+)?$",
             "type" : "string"
           },
           "legalName" : {
+            "description" : "Legal name of the company",
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
           },
           "phone" : {
+            "description" : "Phone number",
             "maxLength" : 40,
             "minLength" : 0,
             "pattern" : "^[0-9+()\\-. ]*$",
             "type" : "string"
           },
           "registration" : {
+            "description" : "Registration number or text",
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
           },
           "registrationOpen" : {
+            "description" : "Whether new people may register; leave out to keep it",
             "type" : "boolean"
           },
           "website" : {
+            "description" : "Website, with http:// or https://",
             "maxLength" : 300,
             "minLength" : 0,
             "pattern" : "^(https?://\\S+)?$",
@@ -1577,6 +1694,14 @@
         },
         "type" : "object"
       }
+    },
+    "securitySchemes" : {
+      "accessToken" : {
+        "bearerFormat" : "JWT",
+        "description" : "The access token of a sign in. Run POST /api/v1/auth/login (or /api/v1/auth/admin/login) in the Swagger of folio-accounts-api, copy accessToken from the answer and paste it here, without the word Bearer. It is valid for a few minutes.",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
     }
   },
   "info" : {
@@ -1694,6 +1819,7 @@
         "description" : "Newest first.",
         "operationId" : "listMyActivity",
         "parameters" : [ {
+          "description" : "Page to return; the first one is 0",
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -1704,6 +1830,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Number of entries per page",
           "in" : "query",
           "name" : "size",
           "required" : false,
@@ -1890,6 +2017,7 @@
         "description" : "404 for an id that is not one of my active sign-ins. Ending the current one signs me out.",
         "operationId" : "endMySession",
         "parameters" : [ {
+          "description" : "ID of the sign-in, from the list of sessions",
           "in" : "path",
           "name" : "sessionId",
           "required" : true,
@@ -1911,6 +2039,7 @@
         "description" : "With q, only accounts whose email or name contains the text. Names, email, country, status and the recovery state (locked, hasRecoveryCode, mustChangePassword) only: no income, address or targets.",
         "operationId" : "listAccounts",
         "parameters" : [ {
+          "description" : "Page to return; the first one is 0",
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -1921,6 +2050,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Number of entries per page",
           "in" : "query",
           "name" : "size",
           "required" : false,
@@ -1932,6 +2062,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Only accounts whose email or name contains this text; leave out for all",
           "in" : "query",
           "name" : "q",
           "required" : false,
@@ -1962,6 +2093,7 @@
         "description" : "The status becomes DELETED and every sign-in of the account ends, but no data is erased. The email becomes free, so the same address can register again. 404 for an id that is not an active person's account (the admin cannot be deleted).",
         "operationId" : "deleteAccount",
         "parameters" : [ {
+          "description" : "ID of the account",
           "in" : "path",
           "name" : "accountId",
           "required" : true,
@@ -1984,6 +2116,7 @@
         "description" : "For someone who lost both the password and the recovery code. The answer holds the password, shown only now: hand it over. Every sign-in of the account ends, and the person must choose their own password at the next sign in (the token answer says mustChangePassword). 404 for an id that is not an active person's account.",
         "operationId" : "issueTemporaryPassword",
         "parameters" : [ {
+          "description" : "ID of the account",
           "in" : "path",
           "name" : "accountId",
           "required" : true,
@@ -2013,6 +2146,7 @@
         "description" : "Clears the count of wrong passwords and recovery codes of the account, so the person can try again at once instead of waiting out the lock. Changes no password and ends no sign-in. 404 for an id that is not an active person's account.",
         "operationId" : "unlock",
         "parameters" : [ {
+          "description" : "ID of the account",
           "in" : "path",
           "name" : "accountId",
           "required" : true,
@@ -2042,6 +2176,7 @@
         "description" : "Of one account with accountId, else of everyone, including failed sign-ins of unknown emails.",
         "operationId" : "listActivity",
         "parameters" : [ {
+          "description" : "Only the activity of this account; leave out for everyone",
           "in" : "query",
           "name" : "accountId",
           "required" : false,
@@ -2050,6 +2185,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Page to return; the first one is 0",
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -2060,6 +2196,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Number of entries per page",
           "in" : "query",
           "name" : "size",
           "required" : false,
@@ -2089,6 +2226,7 @@
     },
     "/api/v1/admin/admins" : {
       "get" : {
+        "description" : "Every admin with the username, name, email and status, including those that are switched off.",
         "operationId" : "listAdmins",
         "responses" : {
           "200" : {
@@ -2142,6 +2280,7 @@
         "description" : "All four are required. 400 on the field username or email when another account has it; 404 for an id that is not an admin.",
         "operationId" : "update",
         "parameters" : [ {
+          "description" : "ID of the admin account",
           "in" : "path",
           "name" : "adminId",
           "required" : true,
@@ -2181,6 +2320,7 @@
         "description" : "The account is kept but cannot sign in, and every sign-in of it ends. 400 on the field admin for your own account and for the last active admin; 404 for an id that is not an active admin.",
         "operationId" : "disable",
         "parameters" : [ {
+          "description" : "ID of the admin account",
           "in" : "path",
           "name" : "adminId",
           "required" : true,
@@ -2210,6 +2350,7 @@
         "description" : "404 for an id that is not a disabled admin. The admin signs in with their old password.",
         "operationId" : "enable",
         "parameters" : [ {
+          "description" : "ID of the admin account",
           "in" : "path",
           "name" : "adminId",
           "required" : true,
@@ -2239,6 +2380,7 @@
         "description" : "Emails a fresh link to choose a password; the earlier link stops working. 404 for an id that is not an admin.",
         "operationId" : "resendInvite",
         "parameters" : [ {
+          "description" : "ID of the admin account",
           "in" : "path",
           "name" : "adminId",
           "required" : true,
@@ -2261,6 +2403,7 @@
         "description" : "404 for an id that is not an admin.",
         "operationId" : "changePassword",
         "parameters" : [ {
+          "description" : "ID of the admin account",
           "in" : "path",
           "name" : "adminId",
           "required" : true,
@@ -2310,6 +2453,7 @@
     },
     "/api/v1/admin/alerts/seen" : {
       "post" : {
+        "description" : "Everything that has started by now no longer counts as unread for this admin; other admins keep their own count.",
         "operationId" : "seen",
         "responses" : {
           "204" : {
@@ -2318,6 +2462,69 @@
         },
         "summary" : "Mark every alert as seen by this admin",
         "tags" : [ "Admin alerts" ]
+      }
+    },
+    "/api/v1/admin/checks" : {
+      "get" : {
+        "description" : "One entry per check, in a fixed order. lastRunAt and lastRunOk are left out for a check that nobody ran yet.",
+        "operationId" : "checks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminCheckResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every check and how its last run went",
+        "tags" : [ "Admin checks" ]
+      }
+    },
+    "/api/v1/admin/checks/{check}" : {
+      "put" : {
+        "description" : "The web app calls the service itself and then reports here whether it answered. The time is this service's own, and it replaces the run saved before. This call does not run the check.",
+        "operationId" : "saveRun",
+        "parameters" : [ {
+          "description" : "The check that was run: MUTUAL_FUND_SYNC_STATUS, NEWS_SERVICE_HEALTH or WATCHLIST_SERVICE",
+          "in" : "path",
+          "name" : "check",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "MUTUAL_FUND_SYNC_STATUS", "NEWS_SERVICE_HEALTH", "WATCHLIST_SERVICE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CheckRunRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminCheckResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Save that a check was run just now",
+        "tags" : [ "Admin checks" ]
       }
     },
     "/api/v1/admin/features" : {
@@ -2401,6 +2608,7 @@
         "description" : "404 for an unknown page; 400 for a role other than ADMIN or USER. Applies to everyone of the role.",
         "operationId" : "setAccess",
         "parameters" : [ {
+          "description" : "Key of the page, for example ipo; GET /api/v1/admin/features lists them",
           "in" : "path",
           "name" : "key",
           "required" : true,
@@ -2408,6 +2616,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ADMIN or USER",
           "in" : "path",
           "name" : "role",
           "required" : true,
@@ -2450,6 +2659,7 @@
         "description" : "404 for an unknown page; 400 for a role or market that does not exist, and for a market the page does not have (for example India on the US Watchlist). Applies to everyone of the role.",
         "operationId" : "setMarketAccess",
         "parameters" : [ {
+          "description" : "Key of the page, for example ipo; GET /api/v1/admin/features lists them",
           "in" : "path",
           "name" : "key",
           "required" : true,
@@ -2457,6 +2667,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ADMIN or USER",
           "in" : "path",
           "name" : "role",
           "required" : true,
@@ -2465,6 +2676,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "US or INDIA",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2504,6 +2716,7 @@
     },
     "/api/v1/admin/industries" : {
       "get" : {
+        "description" : "For the admin's list. The registration form uses GET /api/v1/registration/options, which leaves the hidden ones out.",
         "operationId" : "listIndustries",
         "responses" : {
           "200" : {
@@ -2557,6 +2770,7 @@
         "description" : "The sector cannot be changed. Accounts that chose a hidden industry keep it.",
         "operationId" : "replaceIndustry",
         "parameters" : [ {
+          "description" : "ID of the industry",
           "in" : "path",
           "name" : "industryId",
           "required" : true,
@@ -2593,6 +2807,7 @@
     },
     "/api/v1/admin/professions" : {
       "get" : {
+        "description" : "For the admin's list. The registration form uses GET /api/v1/registration/options, which leaves the hidden ones out.",
         "operationId" : "listProfessions",
         "responses" : {
           "200" : {
@@ -2646,6 +2861,7 @@
         "description" : "Accounts that chose a hidden profession keep it. 404 for an unknown id.",
         "operationId" : "replaceProfession",
         "parameters" : [ {
+          "description" : "ID of the profession",
           "in" : "path",
           "name" : "professionId",
           "required" : true,
@@ -2708,6 +2924,7 @@
         "description" : "404 for an id that is not an active sign-in.",
         "operationId" : "endSession",
         "parameters" : [ {
+          "description" : "ID of the sign-in, from the list of sessions",
           "in" : "path",
           "name" : "sessionId",
           "required" : true,
@@ -2759,6 +2976,7 @@
         "description" : "From Prometheus, over range 1h, 6h, 24h (default), 7d or 30d: requests, the share that gave an answer, median and 95th percentile time, rate limits, fallbacks to the second provider, the wait for a free slot and the whole-analysis time by kind. Every value is null when there is no data; prometheusAvailable is false when Prometheus is not set or does not answer.",
         "operationId" : "ai",
         "parameters" : [ {
+          "description" : "Period to look back: 1h, 6h, 24h (default), 7d or 30d",
           "in" : "query",
           "name" : "range",
           "required" : false,
@@ -2829,6 +3047,7 @@
             "description" : "OK"
           }
         },
+        "security" : [ ],
         "summary" : "Sign in as the admin",
         "tags" : [ "Auth" ]
       }
@@ -2859,6 +3078,7 @@
             "description" : "OK"
           }
         },
+        "security" : [ ],
         "summary" : "Confirm a new email address with the emailed link",
         "tags" : [ "Recovery" ]
       }
@@ -2882,6 +3102,7 @@
             "description" : "Accepted"
           }
         },
+        "security" : [ ],
         "summary" : "Email a link to reset the password",
         "tags" : [ "Recovery" ]
       }
@@ -2902,6 +3123,7 @@
             "description" : "OK"
           }
         },
+        "security" : [ ],
         "summary" : "Get the public key that checks access tokens",
         "tags" : [ "Auth" ]
       }
@@ -2932,6 +3154,7 @@
             "description" : "OK"
           }
         },
+        "security" : [ ],
         "summary" : "Sign in with email and password",
         "tags" : [ "Auth" ]
       }
@@ -2955,6 +3178,7 @@
             "description" : "No Content"
           }
         },
+        "security" : [ ],
         "summary" : "Sign out",
         "tags" : [ "Auth" ]
       }
@@ -2985,6 +3209,7 @@
             "description" : "OK"
           }
         },
+        "security" : [ ],
         "summary" : "Swap a refresh token for a new access token and refresh token",
         "tags" : [ "Auth" ]
       }
@@ -3008,6 +3233,7 @@
             "description" : "No Content"
           }
         },
+        "security" : [ ],
         "summary" : "Choose a new password with the emailed link",
         "tags" : [ "Recovery" ]
       }
@@ -3038,6 +3264,7 @@
             "description" : "OK"
           }
         },
+        "security" : [ ],
         "summary" : "Choose a new password with the recovery code",
         "tags" : [ "Recovery" ]
       }
@@ -3068,6 +3295,7 @@
             "description" : "Created"
           }
         },
+        "security" : [ ],
         "summary" : "Register a new account",
         "tags" : [ "Registration" ]
       }
@@ -3088,6 +3316,7 @@
             "description" : "OK"
           }
         },
+        "security" : [ ],
         "summary" : "Get the lists of the registration form",
         "tags" : [ "Registration" ]
       }
@@ -3108,11 +3337,15 @@
             "description" : "OK"
           }
         },
+        "security" : [ ],
         "summary" : "The company details and app store links",
         "tags" : [ "Site" ]
       }
     }
   },
+  "security" : [ {
+    "accessToken" : [ ]
+  } ],
   "tags" : [ {
     "description" : "The signed-in person's profile, password, sign-ins and activity",
     "name" : "Profile"
@@ -3140,6 +3373,9 @@
   }, {
     "description" : "The admin accounts. Needs an admin token.",
     "name" : "Admin admins"
+  }, {
+    "description" : "When each health and service check of the Admin page last ran. Needs an admin token.",
+    "name" : "Admin checks"
   }, {
     "description" : "Company details and app store links for the About page. Open to everyone, no token.",
     "name" : "Site"

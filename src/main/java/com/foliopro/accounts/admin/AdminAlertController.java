@@ -35,7 +35,9 @@ public class AdminAlertController {
 
     @PostMapping("/seen")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Mark every alert as seen by this admin")
+    @Operation(summary = "Mark every alert as seen by this admin",
+            description = "Everything that has started by now no longer counts as unread for this admin; other "
+                    + "admins keep their own count.")
     public void seen(@Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user) {
         alertService.markSeen(user.accountId());
     }
