@@ -1,6 +1,7 @@
 package com.foliopro.accounts.common.ratelimit;
 
 import tools.jackson.databind.ObjectMapper;
+import com.foliopro.accounts.common.config.RequestPaths;
 import com.foliopro.accounts.common.exception.Problems;
 import io.github.bucket4j.ConsumptionProbe;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -66,7 +67,7 @@ public class PublicRateLimitFilter extends OncePerRequestFilter {
     }
 
     private static String groupOf(HttpServletRequest request) {
-        String path = request.getRequestURI();
+        String path = RequestPaths.of(request);
         String trimmed = path.endsWith("/") && path.length() > 1 ? path.substring(0, path.length() - 1) : path;
         return GROUP_OF_PATH.get(trimmed);
     }

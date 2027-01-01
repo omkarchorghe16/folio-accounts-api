@@ -43,7 +43,9 @@ throwaway databases.
   entries can be forged, so keep the service port closed to the outside). Past the limit: 429, `Retry-After` and the standard
   problem. It adds to the per-email lock of `LoginAttemptLimiter`. The address is never logged. A new public POST goes into
   `GROUP_OF_PATH` and `PublicRateLimitFilterTest`. Tests run with `ratelimit.enabled=false` (`application-test.yml`);
-  `RateLimitWiringTest` turns it on. Metric `ratelimit_requests_total{group,scope,result}`, panel on the overview dashboard.
+  `RateLimitWiringTest` turns it on. The filter reads the path with
+  `common/config/RequestPaths.of(request)`, never `getRequestURI()`: Spring decodes the path before it finds the controller, so an
+  encoded letter would otherwise get past the limit. Metric `ratelimit_requests_total{group,scope,result}`, panel on the overview dashboard.
 - No email is sent (`MAIL_MODE=log`), so getting back in uses the recovery code (`identity/RecoveryCodes`, only its SHA-256 hash is
   stored; `recovery/RecoveryCodeResetService`; wrong codes count in `LoginAttemptLimiter` under `code:<email>`) and, when both the
   password and the code are lost, an admin's temporary password (`account/TemporaryPasswordService`, flag `must_change_password`). A
