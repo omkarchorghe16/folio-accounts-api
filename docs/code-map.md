@@ -41,6 +41,7 @@ Other code: `auth/AuthInterceptor` (checks the token, and that its session is st
 | `V15__notes_page.sql` | the Notes page switch (`notes`), on for both roles |
 | `V16__alerts_and_backups.sql` | `backup_runs` (written by folio-pro-ui `scripts/backup-db.sh`) and `alert_views` (when an admin last opened the alerts) |
 | `V17__compare_page.sql` | the Compare page switch (`compare`), on for both roles |
+| `V22__website_switches_per_app.sql` | website links: US ETFs apart from US stocks, two for the IPO page, and `mobile_feature_access.admin_enabled` (admins in the phone apps, for website links only); all on, earlier choices copied |
 | `V21__website_link_switches.sql` | a switch for each website icon beside a stock, ETF or mutual fund (`link-…` in `feature_flags`): on in the web app, off for Android |
 | `V20__admin_check_runs.sql` | `admin_check_runs`: the last run of each check of the Admin page |
 | `V19__compare_more.sql` | the switch `compare-more` (Compare 3 or 4): on for admins, off for users and the phone apps |

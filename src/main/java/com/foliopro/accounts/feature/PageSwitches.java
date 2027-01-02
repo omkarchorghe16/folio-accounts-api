@@ -1,5 +1,6 @@
 package com.foliopro.accounts.feature;
 
+import com.foliopro.accounts.common.security.Role;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import java.time.Instant;
@@ -23,7 +24,8 @@ public abstract class PageSwitches {
     /** The page these switches belong to, for example {@code ipo}. */
     public abstract String getKey();
 
-    public boolean isEnabled() {
+    /** Whether people of the role may open the page. The row of a web page is for one role, so the role only matters on a phone. */
+    public boolean isEnabledFor(Role role) {
         return isEnabled;
     }
 
@@ -31,8 +33,12 @@ public abstract class PageSwitches {
         return market == Market.US ? usEnabled : indiaEnabled;
     }
 
-    public void setEnabled(boolean enabled, Instant now) {
+    public void setEnabledFor(Role role, boolean enabled, Instant now) {
         this.isEnabled = enabled;
+        markUpdated(now);
+    }
+
+    protected void markUpdated(Instant now) {
         this.updatedAt = now;
     }
 

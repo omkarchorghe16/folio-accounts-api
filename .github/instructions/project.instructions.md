@@ -60,6 +60,8 @@ throwaway databases.
   than one replica a change reaches the others only when their entries expire.
 - Page switches: `role_feature_access` is the web app per role, `mobile_feature_access` the iOS and Android apps for users (an admin
   sees every page on a phone). A migration that adds a page adds its rows to both; the Android rows stay off until there is an app.
+  Keys that start with `link-` are links to other websites: on everywhere at first, with a switch for both roles in every app
+  (`admin_enabled` in `mobile_feature_access`).
 - The Angular app (`../folio-pro-ui`) calls this service; a contract change also needs its `proxy.conf.json`, nginx
   template and `docs/code-map.md`.
 

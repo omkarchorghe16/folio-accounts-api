@@ -6,8 +6,8 @@ public enum Platform {
     IOS,
     ANDROID;
 
-    /** The web app has switches for admins too; in a phone app an admin sees every page. */
-    public boolean hasAdminSwitches() {
+    /** The web app has page switches for admins too; in a phone app an admin sees every page. */
+    public boolean hasAdminPageSwitches() {
         return this == WEB;
     }
 }

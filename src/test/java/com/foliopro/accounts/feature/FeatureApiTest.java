@@ -17,8 +17,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class FeatureApiTest {
 
-    /** 12 pages, one part of a page and 18 website links. */
-    private static final int SWITCHES = 31;
+    /** 12 pages, one part of a page and the website links. */
+    private static final int LINKS = 25;
+    private static final int SWITCHES = 13 + LINKS;
 
     @Autowired
     private MockMvc mvc;
@@ -92,7 +93,7 @@ class FeatureApiTest {
         String someone = person();
         for (String token : new String[] {admin, someone}) {
             listFor("WEB", token)
-                    .andExpect(jsonPath("$[?(@.key=~/link-.*/ && @.isEnabled==true)]", org.hamcrest.Matchers.hasSize(18)));
+                    .andExpect(jsonPath("$[?(@.key=~/link-.*/ && @.isEnabled==true)]", org.hamcrest.Matchers.hasSize(LINKS)));
         }
         try {
             changeFor("WEB", admin, "{\"key\":\"link-fund-groww\",\"role\":\"USER\",\"isEnabled\":false}").andExpect(status().isOk())
@@ -243,7 +244,9 @@ class FeatureApiTest {
         // iOS starts as the web app is; Android is off until there is an app.
         listFor("IOS", someone).andExpect(jsonPath("$.length()").value(SWITCHES))
                 .andExpect(jsonPath("$[?(@.isEnabled==false)].key", org.hamcrest.Matchers.contains("compare-more")));
-        listFor("ANDROID", someone).andExpect(jsonPath("$[?(@.isEnabled==true)]").isEmpty());
+        listFor("ANDROID", someone)
+                .andExpect(jsonPath("$[?(@.isEnabled==true)]", org.hamcrest.Matchers.hasSize(LINKS)))
+                .andExpect(jsonPath("$[?(@.key=~/link-.*/ && @.isEnabled==false)]").isEmpty());
         listFor("ANDROID", admin).andExpect(jsonPath("$[?(@.isEnabled==false)]").isEmpty());
 
         try {
@@ -263,6 +266,32 @@ class FeatureApiTest {
         } finally {
             changeFor("IOS", admin, "{\"key\":\"ipo\",\"role\":\"USER\",\"isEnabled\":true,\"usEnabled\":true}")
                     .andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void aPhoneAppHasWebsiteSwitchesForBothRolesApartFromTheWebApp() throws Exception {
+        String admin = admin();
+        String someone = person();
+        String link = "$[?(@.key=='link-us-etf-finviz')]";
+        try {
+            changeFor("IOS", admin, "{\"key\":\"link-us-etf-finviz\",\"role\":\"ADMIN\",\"isEnabled\":false}")
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath(link + ".access.ADMIN").value(false))
+                    .andExpect(jsonPath(link + ".access.USER").value(true));
+            listFor("IOS", admin).andExpect(jsonPath(link + ".isEnabled").value(false));
+            listFor("IOS", someone).andExpect(jsonPath(link + ".isEnabled").value(true));
+            for (String platform : new String[] {"WEB", "ANDROID"}) {
+                listFor(platform, admin).andExpect(jsonPath(link + ".isEnabled").value(true));
+            }
+
+            changeFor("IOS", admin, "{\"key\":\"link-us-etf-finviz\",\"role\":\"ADMIN\",\"isEnabled\":true},"
+                    + "{\"key\":\"link-us-etf-finviz\",\"role\":\"USER\",\"isEnabled\":false}").andExpect(status().isOk());
+            listFor("IOS", admin).andExpect(jsonPath(link + ".isEnabled").value(true));
+            listFor("IOS", someone).andExpect(jsonPath(link + ".isEnabled").value(false));
+        } finally {
+            changeFor("IOS", admin, "{\"key\":\"link-us-etf-finviz\",\"role\":\"ADMIN\",\"isEnabled\":true},"
+                    + "{\"key\":\"link-us-etf-finviz\",\"role\":\"USER\",\"isEnabled\":true}").andExpect(status().isOk());
         }
     }
 

@@ -6,10 +6,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 
-/** One page that the admin can give to a role or take away from it. */
+/** One page, or one link to another website, that the admin can give to a role or take away from it. */
 @Entity
 @Table(name = "feature_flags")
 public class FeatureFlag {
+
+    private static final String WEBSITE_LINK_PREFIX = "link-";
 
     @Id
     @Column(name = "feature_key", length = 40)
@@ -32,6 +34,11 @@ public class FeatureFlag {
 
     public String getKey() {
         return key;
+    }
+
+    /** True for the key of a link to another website, which is not a page. */
+    static boolean isWebsiteLink(String key) {
+        return key.startsWith(WEBSITE_LINK_PREFIX);
     }
 
     public String getLabel() {

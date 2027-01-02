@@ -13,6 +13,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -20,7 +21,8 @@ import java.util.stream.Stream;
 
 /**
  * Which pages of each app a role may open, kept in the database so a change reaches every user of the role. The web app has
- * switches per role; a phone app has them for users only, because an admin sees every page there.
+ * switches per role; a phone app has page switches for users only, because an admin sees every page there. The links to other
+ * websites have switches for both roles in every app.
  */
 @Service
 public class FeatureService {
@@ -46,7 +48,7 @@ public class FeatureService {
         Map<String, PageSwitches> byKey = switchesOf(role, platform);
         return pages.findAllByOrderBySortOrderAsc().stream().map(page -> {
             PageSwitches row = byKey.get(page.getKey());
-            return new FeatureResponse(page.getKey(), page.getLabel(), isOn(row, PageSwitches::isEnabled),
+            return new FeatureResponse(page.getKey(), page.getLabel(), isOn(row, switches -> switches.isEnabledFor(role)),
                     !page.hasUs() || isOn(row, switches -> switches.isMarketEnabled(Market.US)),
                     !page.hasIndia() || isOn(row, switches -> switches.isMarketEnabled(Market.INDIA)),
                     marketsOf(page).map(Market::name).toList());
@@ -63,9 +65,9 @@ public class FeatureService {
         return pages.findAllByOrderBySortOrderAsc().stream().map(page -> {
             Map<String, Map<String, Boolean>> perMarket = new LinkedHashMap<>();
             marketsOf(page).forEach(market -> perMarket.put(market.name(),
-                    perRole(byRole, page, switches -> switches.isMarketEnabled(market))));
+                    perRole(byRole, page, (role, switches) -> switches.isMarketEnabled(market))));
             return new FeatureAccessResponse(page.getKey(), page.getLabel(),
-                    perRole(byRole, page, PageSwitches::isEnabled), List.copyOf(perMarket.keySet()), perMarket);
+                    perRole(byRole, page, (role, switches) -> switches.isEnabledFor(role)), List.copyOf(perMarket.keySet()), perMarket);
         }).toList();
     }
 
@@ -73,14 +75,14 @@ public class FeatureService {
     @Transactional
     public void setEnabled(String key, Role role, Platform platform, boolean enabled) {
         findPage(key);
-        rowOf(key, role, platform).setEnabled(enabled, Instant.now());
+        rowOf(key, role, platform).setEnabledFor(role, enabled, Instant.now());
     }
 
     /**
      * Lets a role use one market on a page, or not.
      *
      * @throws ResourceNotFoundException   for an unknown page
-     * @throws InvalidRegistrationException when the page has no such market, or for the admins of a phone app
+     * @throws InvalidRegistrationException when the page has no such market, or for a page and the admins of a phone app
      */
     @CacheEvict(value = CacheConfig.FEATURES, allEntries = true)
     @Transactional
@@ -123,14 +125,12 @@ public class FeatureService {
         return pages.findById(key).orElseThrow(() -> new ResourceNotFoundException("Unknown feature"));
     }
 
-    /** The saved switches by page; empty (everything on) for an admin in a phone app. */
+    /** The saved switches by key; only the website links for an admin in a phone app, where every page is on. */
     private Map<String, PageSwitches> switchesOf(Role role, Platform platform) {
-        if (role == Role.ADMIN && !platform.hasAdminSwitches()) {
-            return Map.of();
-        }
         List<? extends PageSwitches> rows = platform == Platform.WEB
                 ? webAccess.findByRole(role) : mobileAccess.findByPlatform(platform);
-        return rows.stream().collect(Collectors.toMap(PageSwitches::getKey, Function.identity()));
+        boolean hasPages = role != Role.ADMIN || platform.hasAdminPageSwitches();
+        return rows.stream().filter(row -> hasPages || FeatureFlag.isWebsiteLink(row.getKey())).collect(Collectors.toMap(PageSwitches::getKey, Function.identity()));
     }
 
     /** The row to change, added when there is none yet; Hibernate writes it at the end of the transaction. */
@@ -139,7 +139,7 @@ public class FeatureService {
             return webAccess.findById(new RoleFeatureAccess.Key(role, key))
                     .orElseGet(() -> webAccess.save(new RoleFeatureAccess(role, key)));
         }
-        if (role == Role.ADMIN) {
+        if (role == Role.ADMIN && !FeatureFlag.isWebsiteLink(key)) {
             throw new InvalidRegistrationException(Map.of("role", "Admins see every page in the phone apps"));
         }
         return mobileAccess.findById(new MobileFeatureAccess.Key(platform, key))
@@ -147,9 +147,9 @@ public class FeatureService {
     }
 
     private static Map<String, Boolean> perRole(Map<Role, Map<String, PageSwitches>> byRole, FeatureFlag page,
-                                                Predicate<PageSwitches> isSwitchOn) {
+                                                BiPredicate<Role, PageSwitches> isSwitchOn) {
         Map<String, Boolean> access = new LinkedHashMap<>();
-        byRole.forEach((role, byKey) -> access.put(role.name(), isOn(byKey.get(page.getKey()), isSwitchOn)));
+        byRole.forEach((role, byKey) -> access.put(role.name(), isOn(byKey.get(page.getKey()), switches -> isSwitchOn.test(role, switches))));
         return access;
     }
 

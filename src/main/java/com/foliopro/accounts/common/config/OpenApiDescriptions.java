@@ -19,7 +19,7 @@ import java.util.Properties;
  * endpoints. A description in an annotation wins. OpenApiSnapshotTest fails for an endpoint that is not described.
  */
 @Component
-public class OpenApiDescriptions implements OpenApiCustomizer {
+public final class OpenApiDescriptions implements OpenApiCustomizer {
     private static final String FILE = "openapi/descriptions.properties";
 
     private final Properties texts;

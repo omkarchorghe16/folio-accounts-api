@@ -27,7 +27,7 @@ public class FeatureController {
     @GetMapping
     @Operation(summary = "List the pages and whether the caller's role may open them",
             description = "Each app hides the pages that are off for the role of the signed-in person. platform is WEB (also when left "
-                    + "out), IOS or ANDROID; in a phone app every page is on for an admin.")
+                    + "out), IOS or ANDROID; in a phone app every page is on for an admin. The keys that start with link- are links to other websites.")
     public List<FeatureResponse> listFeatures(
             @Parameter(hidden = true) @RequestAttribute(AuthInterceptor.USER_ATTRIBUTE) AuthenticatedUser user,
             @Parameter(description = "The app that asks") @RequestParam(defaultValue = "WEB") Platform platform) {
