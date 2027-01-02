@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Builds the jar inside Docker, so `docker build` and `docker compose up --build` need no local Java or Maven.
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-26 AS build
 WORKDIR /build
 COPY pom.xml .
 COPY src ./src
